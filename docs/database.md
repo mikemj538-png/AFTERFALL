@@ -21,7 +21,7 @@ The migration runner:
 - A provider subject can belong to only one AFTERFALL account.
 - An account can link one identity per supported provider.
 - Platform access and refresh tokens are not stored in `account_identities`.
-- The table is paired with `backend/packages/database/src/identity-service.ts`, which links an already-verified provider subject inside a transaction, locks the account row, enforces one identity per provider per account, prevents one provider subject from belonging to multiple accounts, and writes an audit event. Repeating the same link is idempotent. The service must only be called by a trusted provider adapter after token verification; no OAuth/console adapter or public linking endpoint is implemented yet.
+- The table is paired with `backend/packages/database/src/identity-service.ts`, which provides two internal operations for already-verified provider subjects:\n- `registerAccountFromVerifiedIdentity` creates the account, player profile, provider identity, and audit event in one transaction. It serializes callbacks for the same provider subject and makes repeated verified callbacks idempotent.\n- `linkExternalIdentity` links an additional provider to an existing account, locks the account row, enforces one identity per provider per account, prevents one provider subject from belonging to multiple accounts, and writes an audit event. Repeating the same link is idempotent.\n\nBoth operations must only be called by a trusted provider adapter after token verification. No OAuth/console adapter, token verification, session issuance, or public registration/linking endpoint is implemented yet.
 
 ## Rules
 
