@@ -3,6 +3,9 @@
 This checklist separates implemented foundations from features that have actually been validated. A checked item means code or documentation exists; it does not automatically mean production readiness.
 
 ## Implemented foundation
+- [x] Unreal Engine C++ project descriptor and runtime/editor/dedicated-server target scaffolding
+- [x] Base character with movement defaults and first-/third-person camera toggle
+- [x] Automated static validation for the Unreal project scaffold
 - [x] TypeScript API gateway starter
 - [x] PostgreSQL connection pool with bounded connection settings
 - [x] Redis client and dependency readiness checks
@@ -29,6 +32,7 @@ This checklist separates implemented foundations from features that have actuall
 - [x] GitHub Actions Redis rate-limit integration test passed
 - [x] GitHub Actions API lifecycle test passed (liveness, readiness, validation, rate limit, 404, graceful shutdown)
 - [ ] Run the new migration runner against the user's existing local database
+- [ ] Open and compile the Unreal project in the installed Unreal Editor
 - [x] Verify a clean database can apply every migration from zero in GitHub Actions
 - [x] Add database-backed integration coverage for schema creation and platform identity uniqueness
 - [x] Add identity-linking integration coverage for idempotency, conflict handling, and audit writes
