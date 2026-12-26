@@ -87,11 +87,31 @@ export async function archiveCharacter(
   characterId: string,
   expectedVersion: string
 ): Promise<boolean> {
-  const result = await pool.query(
-    `UPDATE characters
-     SET status = 'archived', updated_at = now(), version = version + 1
-     WHERE id = $1 AND account_id = $2 AND status = 'active' AND version = $3::bigint`,
-    [characterId, accountId, expectedVersion]
-  );
-  return result.rowCount === 1;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await client.query<{ id: string }>(
+      `UPDATE characters
+       SET status = 'archived', updated_at = now(), version = version + 1
+       WHERE id = $1 AND account_id = $2 AND status = 'active' AND version = $3::bigint
+       RETURNING id`,
+      [characterId, accountId, expectedVersion]
+    );
+    if (!result.rowCount) {
+      await client.query('COMMIT');
+      return false;
+    }
+    await client.query(
+      `INSERT INTO audit_events (actor_account_id, event_type, target_type, target_id)
+       VALUES ($1, 'character.archived', 'character', $2)`,
+      [accountId, characterId]
+    );
+    await client.query('COMMIT');
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }

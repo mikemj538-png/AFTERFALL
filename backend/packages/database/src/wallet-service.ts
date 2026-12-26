@@ -39,6 +39,7 @@ export async function applyCurrencyDelta(
   const client: PoolClient = await pool.connect();
   try {
     await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`afterfall:currency:${input.idempotencyKey}`]);
 
     const prior = await client.query<CurrencyLedgerRecord>(
       'SELECT * FROM currency_ledger WHERE idempotency_key = $1',

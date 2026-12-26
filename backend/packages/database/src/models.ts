@@ -129,3 +129,112 @@ export interface CreateCharacterInput {
   classKey: CharacterClass;
   preferredWorldRegion?: WorldRegionKey;
 }
+
+export interface AccountRecord {
+  id: string;
+  status: 'pending' | 'active' | 'suspended' | 'closed';
+  created_at: Date;
+}
+
+export interface PlayerProfileRecord {
+  account_id: string;
+  display_name: string;
+  preferred_region: RegionId;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface AccountIdentityRecord {
+  id: string;
+  account_id: string;
+  provider: 'steam' | 'epic' | 'playstation' | 'xbox';
+  provider_subject: string;
+  linked_at: Date;
+  last_authenticated_at: Date | null;
+}
+
+export interface AuditEventRecord {
+  id: string;
+  actor_account_id: string | null;
+  event_type: string;
+  target_type: string | null;
+  target_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: Date;
+}
+
+export interface WorldRegionRecord {
+  region_key: WorldRegionKey;
+  display_name: string;
+  pvp_policy: PvpPolicy;
+  is_active: boolean;
+  created_at: Date;
+}
+
+export interface CharacterClassRecord {
+  class_key: CharacterClass;
+  display_name: string;
+  description: string;
+  is_active: boolean;
+}
+
+export interface FactionRecord {
+  faction_key: FactionKey;
+  display_name: string;
+  description: string;
+  is_active: boolean;
+}
+
+export interface MissionDefinitionRecord {
+  mission_key: string;
+  title: string;
+  description: string;
+  region_key: WorldRegionKey | null;
+  mission_type: MissionType;
+  repeatable: boolean;
+  requirements: Record<string, unknown>;
+  rewards: Record<string, unknown>;
+  is_active: boolean;
+  created_at: Date;
+}
+
+export interface AchievementDefinitionRecord {
+  achievement_key: string;
+  title: string;
+  description: string;
+  criteria: Record<string, unknown>;
+  rewards: Record<string, unknown>;
+  is_active: boolean;
+}
+
+export interface CraftingRecipeRecord {
+  recipe_key: string;
+  display_name: string;
+  output_item_key: string;
+  output_quantity: number;
+  required_character_level: number;
+  station_key: string | null;
+  is_active: boolean;
+}
+
+export interface CraftingRecipeIngredientRecord {
+  recipe_key: string;
+  item_key: string;
+  quantity: number;
+}
+
+export interface PartyMemberRecord {
+  party_id: string;
+  character_id: string;
+  joined_at: Date;
+  left_at: Date | null;
+}
+
+export interface AccountRelationshipRecord {
+  id: string;
+  account_id: string;
+  related_account_id: string;
+  status: 'pending' | 'accepted' | 'blocked';
+  created_at: Date;
+  updated_at: Date;
+}
