@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "database/migrations/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "database/migrations/**"
       - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
 
@@ -19,9 +21,27 @@ jobs:
   validate:
     name: Typecheck, build, and test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: afterfall
+          POSTGRES_PASSWORD: afterfall_ci
+          POSTGRES_DB: afterfall
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U afterfall -d afterfall"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
+    env:
+      DATABASE_URL: postgres://afterfall:afterfall_ci@localhost:5432/afterfall
+      REDIS_URL: redis://localhost:6379
+      LOG_LEVEL: silent
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,5 +57,9 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
-      - name: Test
+      - name: Unit tests
         run: npm test
+      - name: Apply database migrations
+        run: npm run db:migrate
+      - name: Database integration tests
+        run: npm run test:integration
