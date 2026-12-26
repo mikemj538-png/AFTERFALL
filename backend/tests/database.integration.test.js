@@ -24,8 +24,8 @@ test('migrations create account tables and enforce platform identity uniqueness'
     const secondAccount = await client.query(
       'INSERT INTO accounts DEFAULT VALUES RETURNING id'
     );
-    const firstId = firstAccount.rows[0].id as string;
-    const secondId = secondAccount.rows[0].id as string;
+    const firstId = firstAccount.rows[0].id;
+    const secondId = secondAccount.rows[0].id;
     const displayName = `ci_${randomUUID().replaceAll('-', '').slice(0, 16)}`;
     const providerSubject = `ci_${randomUUID()}`;
 
@@ -43,7 +43,7 @@ test('migrations create account tables and enforce platform identity uniqueness'
         'INSERT INTO account_identities (account_id, provider, provider_subject) VALUES ($1, $2, $3)',
         [secondId, 'steam', providerSubject]
       ),
-      (error: unknown) => typeof error === 'object' && error !== null &&
+      (error) => typeof error === 'object' && error !== null &&
         'code' in error && error.code === '23505'
     );
   } finally {
