@@ -1,45 +1,52 @@
-# AFTERFALL — Phase 1 Foundation
+# AFTERFALL
 
 > The world ended. Your story didn't.
 
-This repository is the **Phase 1 architecture foundation** for AFTERFALL. It is a starter implementation, not a production-ready global game backend. It establishes service boundaries, API contracts, local development infrastructure, database migrations, observability hooks, and CI.
+AFTERFALL is planned as a persistent post-collapse PvPvE action RPG with first-person and third-person play, co-op expeditions, exploration, progression, and regional multiplayer worlds.
 
-## Stack
-- Unreal Engine 5 client/game project placeholder (`game/unreal/`)
-- TypeScript + Node.js backend API
-- PostgreSQL for durable account/profile data
-- Redis for ephemeral cache/session coordination
-- Docker Compose for local dependencies
-- OpenTelemetry-ready service instrumentation
-- GitHub Actions CI
+**This repository currently contains the Phase 1 foundation only.** It is not a playable game, production backend, or deployed global service.
 
-## Quick start
+## Current technology foundation
+- Unreal Engine 5 project placeholder and setup notes
+- TypeScript / Node.js API gateway
+- PostgreSQL account/profile schema
+- Redis dependency and health check
+- Docker Compose local development
+- Architecture, API, networking, security, regional topology, and operations documentation
+- GitHub Actions backend typecheck/build workflow
+
+## Quick start (Windows PowerShell)
 Requirements: Node.js 20+, npm, Docker Desktop.
 
-```bash
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 docker compose up -d postgres redis
-cd backend
-npm install
-npm run dev
+Set-Location backend
+npm.cmd ci
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd run dev
 ```
 
-Health check: `GET http://localhost:4000/health`
+Health endpoint: http://localhost:4000/health
 
-## Repository map
-- `game/unreal/` — Unreal project setup notes and module boundary placeholder
+## Project structure
 - `backend/apps/api-gateway/` — initial HTTP API
-- `backend/packages/contracts/` — shared API contracts
-- `database/migrations/` — initial PostgreSQL schema
-- `infrastructure/` — local containers and operational notes
-- `docs/` — architecture, networking, security, and regional design
+- `backend/packages/` — database, cache, and shared contracts
+- `database/migrations/` — PostgreSQL schema migrations
+- `game/unreal/` — Unreal project bootstrap notes
+- `docs/` — architecture and engineering specifications
+- `infrastructure/` — local and future deployment guidance
+- `.github/workflows/` — automated backend validation
 
-## Important architecture rules
-1. The dedicated game server is authoritative for moment-to-moment gameplay.
-2. Never trust client-submitted inventory, currency, damage, position, or mission-completion outcomes.
-3. The API gateway is a control-plane entry point; it is not the real-time gameplay transport.
-4. Keep global identity/profile data separate from regional runtime world state.
-5. All economy-changing operations must be validated, idempotent, and auditable.
+## Architecture principles
+1. Dedicated game servers own real-time gameplay authority.
+2. Clients are untrusted; validate movement, combat outcomes, inventory, and progression server-side.
+3. Keep global identity/profile data separate from regional simulation state.
+4. Durable inventory/economy operations must be transactional, idempotent, and auditable.
+5. Do not place secrets in source control.
 
-## Not included yet
-No Unreal gameplay, live multiplayer server, platform authentication SDKs, anti-cheat vendor integration, production secrets, cloud deployment, or platform certification is implemented in Phase 1.
+## Current limitations
+The registration-intent endpoint is a validation stub, not real registration. There is no Unreal gameplay implementation, live multiplayer server, platform authentication, matchmaking, anti-cheat integration, cloud deployment, or console certification yet.
+
+See [Phase 1 checklist](docs/phase-1-checklist.md) for what remains before this foundation can be considered production-ready.

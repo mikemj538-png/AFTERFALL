@@ -1,0 +1,28 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.local
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+.npm/
+
+# Unreal Engine generated content
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.xcodeproj
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
