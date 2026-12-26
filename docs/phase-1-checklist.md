@@ -10,7 +10,7 @@ This checklist separates implemented foundations from features that have actuall
 - [x] Checksummed, transaction-based migration runner with advisory locking
 - [x] External platform identity-link schema (provider subject only; no tokens)
 - [x] Registration-intent contract and automated unit tests
-- [x] Backend CI workflow (typecheck + build + unit tests)
+- [x] Backend CI workflow (typecheck, build, unit tests, PostgreSQL/Redis/API integration tests)
 - [x] Centralized Zod environment validation; injected host variables take precedence over local .env
 - [x] Structured request logs, generated request IDs, and sensitive-header redaction
 - [x] Liveness and readiness endpoints
@@ -26,6 +26,7 @@ This checklist separates implemented foundations from features that have actuall
 - [x] GitHub Actions unit tests passed
 - [x] GitHub Actions clean-PostgreSQL migration and integration test passed
 - [x] GitHub Actions Redis rate-limit integration test passed
+- [x] GitHub Actions API lifecycle test passed (liveness, readiness, validation, rate limit, 404, graceful shutdown)
 - [ ] Run the new migration runner against the user's existing local database
 - [x] Verify a clean database can apply every migration from zero in GitHub Actions
 - [x] Add database-backed integration coverage for schema creation and platform identity uniqueness
