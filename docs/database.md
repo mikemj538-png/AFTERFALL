@@ -1,17 +1,31 @@
 # Database design — Phase 1
 
 ## Current implementation
+
 PostgreSQL is the durable relational store for the initial account foundation.
 
-Migration: `database/migrations/001_initial.sql`
+Migrations are stored in `database/migrations` and applied in filename order by the backend migration runner.
 
-Tables:
-- `accounts` — account identity record and lifecycle status.
-- `player_profiles` — display name and preferred region, linked to an account.
-- `audit_events` — append-oriented record of important administrative or account events.
+- `001_initial.sql` — accounts, player profiles, and audit events.
+- `002_account_identities.sql` — links an account to an external platform identity.
+
+The migration runner:
+- Acquires a PostgreSQL transaction-scoped advisory lock.
+- Records each applied migration in `schema_migrations`.
+- Stores a SHA-256 checksum and refuses to run if an already-applied migration file was changed.
+- Applies each pending migration in a transaction.
+
+## Identity-linking rules
+
+- Provider subjects are opaque identifiers returned by a verified platform identity flow.
+- A provider subject can belong to only one AFTERFALL account.
+- An account can link one identity per supported provider.
+- Platform access and refresh tokens are not stored in `account_identities`.
+- The table is a persistence foundation only; platform OAuth/console integrations and verified account linking are not implemented yet.
 
 ## Rules
-1. Schema changes are forward migrations; do not edit an already-applied migration in shared environments.
+
+1. Schema changes are forward migrations; never edit an already-applied migration in a shared environment.
 2. Use transactions for multi-row state changes.
 3. Add unique constraints and foreign keys in the database, not only in application code.
 4. Keep passwords, platform access tokens, and payment credentials out of ordinary profile tables.
@@ -19,11 +33,15 @@ Tables:
 6. Economy and inventory mutations must later be owned by authoritative backend services, protected by idempotency and audit records.
 
 ## Future separation
+
 Global account/profile data belongs in the control plane. Regional simulation state, active sessions, AI state, and temporary world events belong to regional runtime systems and should not be written on every frame to the global database.
 
 ## Local migration
-From PowerShell at the repository root:
+
+Start the repository's PostgreSQL and Redis services, then run this from the `backend` directory:
+
 ```powershell
-Get-Content .\database\migrations\001_initial.sql | docker compose exec -T postgres psql -U afterfall -d afterfall
+npm run db:migrate
 ```
-Only apply a migration once per database unless it is designed to be safely repeatable.
+
+The runner applies pending migrations and safely skips migrations whose checksums already match. If a migration has already been applied and its file is later edited, the runner stops rather than silently changing history.
