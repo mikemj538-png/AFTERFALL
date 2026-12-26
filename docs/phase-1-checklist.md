@@ -23,9 +23,10 @@ This checklist separates implemented foundations from features that have actuall
 - [x] GitHub Actions typecheck passed
 - [x] GitHub Actions production build passed
 - [x] GitHub Actions unit tests passed
+- [x] GitHub Actions clean-PostgreSQL migration and integration test passed
 - [ ] Run the new migration runner against the user's existing local database
-- [ ] Verify a clean database can apply every migration from zero
-- [ ] Add database-backed integration tests for readiness and identity persistence
+- [x] Verify a clean database can apply every migration from zero in GitHub Actions
+- [x] Add database-backed integration coverage for schema creation and platform identity uniqueness
 
 ## Still required before calling Phase 1 production-ready
 - [ ] Authentication provider integration and token verification
