@@ -1,28 +1,42 @@
 # Phase 1 completion checklist
 
-This checklist separates the repository foundation from later game production.
+This checklist separates implemented foundations from features that have actually been validated. A checked item means code or documentation exists; it does not automatically mean production readiness.
 
-## Repository foundation
+## Implemented foundation
 - [x] TypeScript API gateway starter
-- [x] PostgreSQL connection pool
-- [x] Redis client and health check
+- [x] PostgreSQL connection pool with bounded connection settings
+- [x] Redis client and dependency readiness checks
 - [x] Initial account/profile/audit schema
+- [x] Checksummed, transaction-based migration runner with advisory locking
+- [x] External platform identity-link schema (provider subject only; no tokens)
+- [x] Registration-intent contract and automated unit tests
+- [x] Backend CI workflow (typecheck + build + unit tests)
+- [x] Centralized Zod environment validation; injected host variables take precedence over local .env
+- [x] Structured request logs, generated request IDs, and sensitive-header redaction
+- [x] Liveness and readiness endpoints
+- [x] Graceful shutdown for HTTP, PostgreSQL, and Redis
 - [x] Local Docker Compose dependencies
-- [x] Architecture, networking, security, and operations notes
+- [x] Architecture, networking, security, database, and operations notes
 - [x] Environment template and secret-safe ignore rules
-- [x] Backend CI workflow (typecheck + build)
+
+## Validation completed
+- [x] GitHub Actions typecheck passed
+- [x] GitHub Actions production build passed
+- [x] GitHub Actions unit tests passed
+- [ ] Run the new migration runner against the user's existing local database
+- [ ] Verify a clean database can apply every migration from zero
+- [ ] Add database-backed integration tests for readiness and identity persistence
 
 ## Still required before calling Phase 1 production-ready
-- [ ] Automated unit and integration test suite
-- [ ] Migration runner and migration history table
-- [ ] Structured request correlation and metrics/tracing export
 - [ ] Authentication provider integration and token verification
 - [ ] Authorization policies and admin audit workflow
 - [ ] Rate limiting and abuse controls
+- [ ] Metrics/tracing export and operational dashboards
 - [ ] Secret manager and separate development/staging/production configuration
 - [ ] Backup/restore drill and operational runbooks
-- [ ] Deployment infrastructure and health/readiness probes
-- [ ] Threat model and security review
+- [ ] Deployment infrastructure and production health probes
+- [ ] Threat model and independent security review
+- [ ] Cross-platform identity provider decisions and integration tests
 
 ## Exit criteria
-Phase 1 is complete only when the contracts are reviewed, the CI pipeline is green, migrations are repeatable in a clean environment, dependency failures are observable, and security controls have tests. A successful local health check alone is not a production-readiness claim.
+Phase 1 is complete only when contracts are reviewed, CI is green, migrations are repeatable in a clean environment, dependency failures are observable, and security controls have tests. A successful local health check alone is not a production-readiness claim.
