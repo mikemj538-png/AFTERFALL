@@ -14,8 +14,9 @@ The backend is a TypeScript/Node.js service foundation for AFTERFALL.
 2. Set a private local database password in `.env`.
 3. Start PostgreSQL and Redis with the repository Docker Compose configuration.
 4. From this directory, run `npm ci`.
-5. Run `npm run typecheck`, `npm run build`, and `npm test`.
-6. Start the API with `npm run dev`.
+5. Run `npm run db:migrate` to apply pending SQL migrations.
+6. Run `npm run typecheck`, `npm run build`, and `npm test`.
+7. Start the API with `npm run dev`.
 
 Never commit `.env` or production credentials. Hosted environments should inject secrets through their secret manager; the application does not overwrite injected environment variables with values from a local file.
 
