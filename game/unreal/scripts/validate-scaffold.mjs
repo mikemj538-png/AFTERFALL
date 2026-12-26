@@ -34,5 +34,5 @@ const characterSource = await read('Source/Afterfall/Player/AfterfallCharacter.c
 assert.match(characterHeader, /AFTERFALL_API AAfterfallCharacter/, 'Exported character class declaration is missing.');
 assert.match(characterSource, /ToggleCameraPerspective/, 'Camera perspective toggle implementation is missing.');
 const gameModeConfig = await read('Config/DefaultEngine.ini');
-assert.match(gameModeConfig, /GlobalDefaultGameMode=\\/Script\\/Afterfall\\.AfterfallGameMode/, 'Default game mode configuration is missing.');
+assert.ok(gameModeConfig.includes('GlobalDefaultGameMode=/Script/Afterfall.AfterfallGameMode'), 'Default game mode configuration is missing.');
 process.stdout.write('AFTERFALL Unreal project scaffold validation passed.\\n');
