@@ -10,7 +10,7 @@ This directory now contains a C++ Unreal project scaffold, not just an architect
 - Default game-mode configuration.
 
 ## Open the project
-1. Install a supported Unreal Engine 5 release and Visual Studio with the C++ game development workload.
+1. Install Unreal Engine 5.4 or newer and Visual Studio with the C++ game development workload.
 2. Open `AFTERFALL.uproject` and associate it with the installed Unreal Engine version if prompted.
 3. Allow Unreal to generate project files and compile the C++ module.
 4. Create a test level, set up a PlayerStart, and press Play.
