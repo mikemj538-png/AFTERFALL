@@ -25,6 +25,7 @@ This checklist separates implemented foundations from features that have actuall
 - [x] GitHub Actions production build passed
 - [x] GitHub Actions unit tests passed
 - [x] GitHub Actions clean-PostgreSQL migration and integration test passed
+- [x] GitHub Actions Redis rate-limit integration test passed
 - [ ] Run the new migration runner against the user's existing local database
 - [x] Verify a clean database can apply every migration from zero in GitHub Actions
 - [x] Add database-backed integration coverage for schema creation and platform identity uniqueness
