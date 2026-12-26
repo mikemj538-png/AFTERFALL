@@ -209,14 +209,11 @@ export async function registerAccountFromVerifiedIdentity(
       [createdAccount.id, profile.displayName, profile.region]
     );
 
-    const identity = await client.query<{ id: string }>(
+    await client.query(
       `INSERT INTO account_identities (account_id, provider, provider_subject)
-       VALUES ($1, $2, $3)
-       RETURNING id`,
+       VALUES ($1, $2, $3)`,
       [createdAccount.id, provider, providerSubject]
     );
-    const createdIdentity = identity.rows[0];
-    if (!createdIdentity) throw new Error('Identity insert did not return an identifier.');
 
     await client.query(
       `INSERT INTO audit_events (actor_account_id, event_type, target_type, target_id, metadata)
