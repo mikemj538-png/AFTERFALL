@@ -1,29 +1,17 @@
-
-import dotenv from 'dotenv';
-import path from 'node:path';
 import pg from 'pg';
-
-const envPath = path.resolve(process.cwd(), '../.env');
-const envResult = dotenv.config({ path: envPath, override: true });
-
-if (envResult.error) {
-  throw envResult.error;
-}
-
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error('DATABASE_URL was not loaded from ' + envPath);
-}
-
-console.log('AFTERFALL database configuration loaded from:', envPath);
-console.log('DATABASE_URL present:', Boolean(connectionString));
+import { env } from '../../config/src/env.js';
 
 const { Pool } = pg;
 
 export const pool = new Pool({
-  connectionString,
+  connectionString: env.DATABASE_URL,
   max: 10,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000
+  connectionTimeoutMillis: 5_000,
+  application_name: 'afterfall-api-gateway'
+});
+
+pool.on('error', (error) => {
+  // Idle-client errors are logged without exposing connection credentials.
+  process.stderr.write(`PostgreSQL pool error: ${error.message}\n`);
 });
