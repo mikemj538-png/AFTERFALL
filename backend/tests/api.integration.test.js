@@ -14,7 +14,10 @@ async function waitForApi(child, getStartupError) {
     }
     try {
       const response = await fetch(`${baseUrl}/health/live`);
-      if (response.ok) return;
+      if (response.ok) {
+        await response.arrayBuffer();
+        return;
+      }
     } catch {
       // The server may still be starting.
     }
@@ -38,6 +41,7 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
     const live = await fetch(`${baseUrl}/health/live`);
     assert.equal(live.status, 200);
     assert.ok(live.headers.get('x-request-id'));
+    await live.arrayBuffer();
 
     const ready = await fetch(`${baseUrl}/health/ready`);
     assert.equal(ready.status, 200);
@@ -46,6 +50,7 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
 
     const missing = await fetch(`${baseUrl}/does-not-exist`);
     assert.equal(missing.status, 404);
+    await missing.arrayBuffer();
 
     const malformed = await fetch(`${baseUrl}/v1/identity/registration-intent`, {
       method: 'POST',
@@ -53,6 +58,7 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
       body: '{'
     });
     assert.equal(malformed.status, 400);
+    await malformed.arrayBuffer();
 
     const displayName = `CI_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
     for (let request = 0; request < 8; request += 1) {
@@ -62,6 +68,7 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
         body: JSON.stringify({ displayName, region: 'sa-east' })
       });
       assert.equal(response.status, 202);
+      await response.arrayBuffer();
     }
 
     const limited = await fetch(`${baseUrl}/v1/identity/registration-intent`, {
