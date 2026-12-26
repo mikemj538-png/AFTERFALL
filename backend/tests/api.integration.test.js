@@ -6,8 +6,9 @@ import { spawn } from 'node:child_process';
 const port = 4100;
 const baseUrl = `http://127.0.0.1:${port}`;
 
-async function waitForApi(child) {
+async function waitForApi(child, getStartupError) {
   for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (getStartupError()) throw getStartupError();
     if (child.exitCode !== null) {
       throw new Error(`API process exited early with code ${child.exitCode}`);
     }
@@ -32,7 +33,7 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
   child.once('error', (error) => { startupError = error; });
 
   try {
-    await waitForApi(child);
+    await waitForApi(child, () => startupError);
 
     const live = await fetch(`${baseUrl}/health/live`);
     assert.equal(live.status, 200);
