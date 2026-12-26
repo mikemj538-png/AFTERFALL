@@ -1,53 +1,21 @@
-# Phase 1 completion checklist
+# Phase 1 checklist
 
-This checklist separates implemented foundations from features that have actually been validated. A checked item means code or documentation exists; it does not automatically mean production readiness.
+## Repository and backend foundation
+- [x] TypeScript API gateway scaffold
+- [x] PostgreSQL and Redis local development services
+- [x] Environment validation and structured logging
+- [x] Health and readiness endpoints
+- [x] Transactional account and verified identity-linking foundation
+- [x] Checksummed database migration runner
+- [x] Initial persistent game-domain schema (characters, inventory, economy ledger, factions, missions, achievements, parties, crafting, session leases)
+- [x] Typed database record contracts for the persistent game-domain schema
+- [ ] Provider OAuth / console identity adapters and secure session issuance
+- [ ] Transactional character lifecycle and inventory services
+- [ ] Transactional wallet / economy service with idempotent ledger writes
+- [ ] Mission, faction, crafting, and party application services
+- [ ] Authoritative Unreal dedicated-server integration
+- [ ] Unreal project compiled and smoke-tested in UE 5.4+
+- [ ] End-to-end multiplayer test with two clients
 
-## Implemented foundation
-- [x] Unreal Engine C++ project descriptor and runtime/editor/dedicated-server target scaffolding
-- [x] Base character with movement defaults and first-/third-person camera toggle
-- [x] Automated static validation for the Unreal project scaffold
-- [x] TypeScript API gateway starter
-- [x] PostgreSQL connection pool with bounded connection settings
-- [x] Redis client and dependency readiness checks
-- [x] Initial account/profile/audit schema
-- [x] Checksummed, transaction-based migration runner with advisory locking
-- [x] External platform identity-link schema (provider subject only; no tokens)
-- [x] Transactional verified-identity account registration and identity-link services with idempotency, uniqueness enforcement, and audit events
-- [x] Registration-intent contract and automated unit tests
-- [x] Backend CI workflow (typecheck, build, unit tests, PostgreSQL/Redis/API integration tests)
-- [x] Centralized Zod environment validation; injected host variables take precedence over local .env
-- [x] Structured request logs, generated request IDs, and sensitive-header redaction
-- [x] Liveness and readiness endpoints
-- [x] Graceful shutdown for HTTP, PostgreSQL, and Redis
-- [x] Redis-backed fixed-window rate limiting on registration-intent validation
-- [x] Local Docker Compose dependencies
-- [x] Architecture, networking, security, database, and operations notes
-- [x] Environment template and secret-safe ignore rules
-
-## Validation completed
-- [x] GitHub Actions typecheck passed
-- [x] GitHub Actions production build passed
-- [x] GitHub Actions unit tests passed
-- [x] GitHub Actions clean-PostgreSQL migration and integration test passed
-- [x] GitHub Actions Redis rate-limit integration test passed
-- [x] GitHub Actions API lifecycle test passed (liveness, readiness, validation, rate limit, 404, graceful shutdown)
-- [ ] Run the new migration runner against the user's existing local database
-- [ ] Open and compile the Unreal project in the installed Unreal Editor
-- [x] Verify a clean database can apply every migration from zero in GitHub Actions
-- [x] Add database-backed integration coverage for schema creation and platform identity uniqueness
-- [x] Add identity-linking integration coverage for idempotency, conflict handling, and audit writes
-- [x] Add account-registration integration coverage for idempotent provider callbacks, display-name conflicts, and audit writes
-
-## Still required before calling Phase 1 production-ready
-- [ ] Authentication provider integration and token verification
-- [ ] Authorization policies and admin audit workflow
-- [ ] Broader per-route rate limits, abuse monitoring, and production proxy trust configuration
-- [ ] Metrics/tracing export and operational dashboards
-- [ ] Secret manager and separate development/staging/production configuration
-- [ ] Backup/restore drill and operational runbooks
-- [ ] Deployment infrastructure and production health probes
-- [ ] Threat model and independent security review
-- [ ] Cross-platform identity provider decisions and integration tests
-
-## Exit criteria
-Phase 1 is complete only when contracts are reviewed, CI is green, migrations are repeatable in a clean environment, dependency failures are observable, and security controls have tests. A successful local health check alone is not a production-readiness claim.
+## Important boundary
+The database schema is a foundation, not a complete online game. Live world simulation, physics, AI, and moment-to-moment gameplay must run on authoritative regional game servers. The checked-in Unreal scaffold has not yet been compiled in Unreal Editor.

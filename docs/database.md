@@ -1,47 +1,38 @@
-# Database design — Phase 1
+# Database design — persistent game foundation
 
 ## Current implementation
 
-PostgreSQL is the durable relational store for the initial account foundation.
-
-Migrations are stored in `database/migrations` and applied in filename order by the backend migration runner.
+PostgreSQL is the durable relational store for global account data and player progression. Migrations live in `database/migrations` and are applied in filename order by the backend migration runner.
 
 - `001_initial.sql` — accounts, player profiles, and audit events.
-- `002_account_identities.sql` — links an account to an external platform identity.
+- `002_account_identities.sql` — verified external platform identity links.
+- `003_game_domain.sql` — world-region and class catalogs, factions, item and mission definitions, characters, stats, inventory, wallets and currency ledger, faction memberships, mission/achievement progress, parties, account relationships, crafting recipes, and short-lived character session leases.
 
-The migration runner:
-- Acquires a PostgreSQL transaction-scoped advisory lock.
-- Records each applied migration in `schema_migrations`.
-- Stores a SHA-256 checksum and refuses to run if an already-applied migration file was changed.
-- Applies each pending migration in a transaction.
+The migration runner uses a transaction-scoped advisory lock, records SHA-256 checksums, and refuses to silently run a changed version of an already-applied migration.
 
-## Identity-linking rules
+## Ownership boundaries
 
-- Provider subjects are opaque identifiers returned by a verified platform identity flow.
-- A provider subject can belong to only one AFTERFALL account.
-- An account can link one identity per supported provider.
-- Platform access and refresh tokens are not stored in `account_identities`.
-- The table is paired with `backend/packages/database/src/identity-service.ts`, which provides two internal operations for already-verified provider subjects:\n- `registerAccountFromVerifiedIdentity` creates the account, player profile, provider identity, and audit event in one transaction. It serializes callbacks for the same provider subject and makes repeated verified callbacks idempotent.\n- `linkExternalIdentity` links an additional provider to an existing account, locks the account row, enforces one identity per provider per account, prevents one provider subject from belonging to multiple accounts, and writes an audit event. Repeating the same link is idempotent.\n\nBoth operations must only be called by a trusted provider adapter after token verification. No OAuth/console adapter, token verification, session issuance, or public registration/linking endpoint is implemented yet.
+- The global control plane owns accounts, platform identity links, character slots and persistent progression.
+- Regional authoritative game servers own live simulation, movement, AI state, physics, and transient encounter state.
+- Session leases record which regional server currently owns a character. They are expiring coordination records, not frame-by-frame telemetry.
+- Game clients must never connect directly to PostgreSQL. All mutations go through trusted backend services or authenticated authoritative game servers.
 
-## Rules
+## Data integrity rules
 
-1. Schema changes are forward migrations; never edit an already-applied migration in a shared environment.
-2. Use transactions for multi-row state changes.
-3. Add unique constraints and foreign keys in the database, not only in application code.
-4. Keep passwords, platform access tokens, and payment credentials out of ordinary profile tables.
-5. Never allow game clients to connect directly to PostgreSQL.
-6. Economy and inventory mutations must later be owned by authoritative backend services, protected by idempotency and audit records.
-
-## Future separation
-
-Global account/profile data belongs in the control plane. Regional simulation state, active sessions, AI state, and temporary world events belong to regional runtime systems and should not be written on every frame to the global database.
+- Character slots are unique per account; active character names are case-insensitively unique.
+- Inventory and equipment slots are unique per character and container.
+- A character can have only one current faction membership.
+- A character can occupy only one party at a time.
+- Wallet balances cannot be negative. Currency ledger entries require a unique idempotency key and must be written in the same transaction as the wallet balance update.
+- Provider subjects remain opaque verified identifiers; provider access and refresh tokens are not stored in identity tables.
+- Economy, inventory, crafting, mission completion, and trading operations must be implemented as transactional server-side services. The tables alone do not authorize client-side rewards or currency changes.
 
 ## Local migration
 
-Start the repository's PostgreSQL and Redis services, then run this from the `backend` directory:
+From the `backend` directory, with PostgreSQL available:
 
 ```powershell
-npm run db:migrate
+npm.cmd run db:migrate
 ```
 
-The runner applies pending migrations and safely skips migrations whose checksums already match. If a migration has already been applied and its file is later edited, the runner stops rather than silently changing history.
+This applies only pending migrations. It does not modify existing migration files or delete player data.
