@@ -1,11 +1,20 @@
 import { Router } from 'express';
+import { env } from '../../../../packages/config/src/env.js';
 import { pool } from '../../../../packages/database/src/pool.js';
 import { redis } from '../../../../packages/cache/src/redis.js';
 import { logger } from '../logger.js';
 
 export const healthRouter = Router();
 
-healthRouter.get('/', async (_req, res) => {
+healthRouter.get('/live', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: env.SERVICE_NAME,
+    timestamp: new Date().toISOString()
+  });
+});
+
+const readinessHandler = async (_req: express.Request, res: express.Response) => {
   const dependencies = {
     postgres: 'unavailable',
     redis: 'unavailable'
@@ -15,21 +24,24 @@ healthRouter.get('/', async (_req, res) => {
     await pool.query('SELECT 1');
     dependencies.postgres = 'ok';
   } catch (error) {
-    logger.warn({ err: error }, 'PostgreSQL health check failed');
+    logger.warn({ err: error }, 'PostgreSQL readiness check failed');
   }
 
   try {
     await redis.ping();
     dependencies.redis = 'ok';
   } catch (error) {
-    logger.warn({ err: error }, 'Redis health check failed');
+    logger.warn({ err: error }, 'Redis readiness check failed');
   }
 
   const healthy = dependencies.postgres === 'ok' && dependencies.redis === 'ok';
   res.status(healthy ? 200 : 503).json({
     status: healthy ? 'ok' : 'degraded',
-    service: process.env.SERVICE_NAME ?? 'afterfall-api-gateway',
+    service: env.SERVICE_NAME,
     dependencies,
     timestamp: new Date().toISOString()
   });
-});
+};
+
+healthRouter.get('/', readinessHandler);
+healthRouter.get('/ready', readinessHandler);

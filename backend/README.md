@@ -1,37 +1,39 @@
-# AFTERFALL backend
+# AFTERFALL Backend
 
-The backend is currently a Phase 1 control-plane starter. It is not the real-time multiplayer simulation server.
+The backend is a TypeScript/Node.js service foundation for AFTERFALL.
 
 ## Requirements
-- Node.js 20 or newer
-- npm
-- Docker Desktop (for local PostgreSQL and Redis)
 
-## Local setup (PowerShell)
-From the repository root:
+- Node.js 22 or newer
+- PostgreSQL 16 or newer
+- Redis 7 or newer
 
-```powershell
-Copy-Item .env.example .env
-docker compose up -d postgres redis
-Set-Location backend
-npm.cmd ci
-npm.cmd run typecheck
-npm.cmd run build
-npm.cmd run dev
-```
+## Local setup
 
-The API listens on `http://localhost:4000`. Check `GET /health`.
+1. Copy the repository-root `.env.example` to `.env`.
+2. Set a private local database password in `.env`.
+3. Start PostgreSQL and Redis with the repository Docker Compose configuration.
+4. From this directory, run `npm ci`.
+5. Run `npm run typecheck`, `npm run build`, and `npm test`.
+6. Start the API with `npm run dev`.
 
-## Current routes
-- `GET /health` — checks PostgreSQL and Redis.
-- `POST /v1/identity/registration-intent` — validates a registration-intent payload only. It does not create an account or authenticate a player.
+Never commit `.env` or production credentials. Hosted environments should inject secrets through their secret manager; the application does not overwrite injected environment variables with values from a local file.
 
-## Environment
-The API loads the repository-root `.env` file when started from this directory. Never commit `.env`, credentials, access tokens, or production secrets.
+## API endpoints
 
-## Engineering rules
-- Keep gameplay authority on dedicated game servers.
-- Treat client input as untrusted.
-- Use migrations for schema changes.
-- Add request validation and authorization before exposing new routes.
-- Add integration tests before connecting persistent player/economy writes.
+- `GET /health/live` — process liveness; does not depend on external services.
+- `GET /health/ready` — readiness; checks PostgreSQL and Redis.
+- `GET /health` — backwards-compatible readiness endpoint.
+- `POST /v1/identity/registration-intent` — validates a proposed display name and preferred region. This is a contract-validation endpoint only; it does not create an account or authenticate a player.
+
+## Runtime behavior
+
+- JSON request bodies are limited to 256 KiB.
+- Responses include a generated `X-Request-Id`.
+- Logs are structured and redact authorization and cookie headers.
+- SIGINT/SIGTERM trigger graceful HTTP and dependency shutdown.
+- Unknown routes return a stable JSON 404 response.
+
+## Current scope
+
+This is an infrastructure and API foundation, not a complete player identity system. Account creation, platform identity linking, sessions, character lifecycle, and authoritative game-server integration must be implemented and tested before public use.

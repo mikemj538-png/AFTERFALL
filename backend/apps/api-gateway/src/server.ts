@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from '../../../packages/config/src/env.js';
@@ -12,8 +13,8 @@ const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(express.json({ limit: '256kb', strict: true }));
-app.use((req, res, next) => {
-  res.setHeader('X-Request-Id', req.header('x-request-id')?.slice(0, 128) ?? crypto.randomUUID());
+app.use((_req, res, next) => {
+  res.setHeader('X-Request-Id', randomUUID());
   next();
 });
 app.use((req, res, next) => {
@@ -23,15 +24,35 @@ app.use((req, res, next) => {
       method: req.method,
       path: req.path,
       statusCode: res.statusCode,
+      requestId: res.getHeader('X-Request-Id'),
       durationMs: Number(process.hrtime.bigint() - startedAt) / 1_000_000
     }, 'HTTP request completed');
   });
   next();
 });
+
 app.use('/health', healthRouter);
 app.use('/v1/identity', identityRouter);
 
+app.use((_req, res) => {
+  res.status(404).json({
+    error: { code: 'NOT_FOUND', message: 'The requested endpoint does not exist.' }
+  });
+});
+
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const status = typeof err === 'object' && err !== null && 'status' in err &&
+    typeof err.status === 'number' ? err.status : 500;
+
+  if (status === 400 || status === 413) {
+    return res.status(status).json({
+      error: {
+        code: status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_JSON',
+        message: status === 413 ? 'Request body is too large.' : 'Request body must contain valid JSON.'
+      }
+    });
+  }
+
   logger.error({ err }, 'Unhandled request error');
   if (res.headersSent) return;
   res.status(500).json({
@@ -51,7 +72,7 @@ const shutdown = (signal: NodeJS.Signals) => {
 
   server.close((error) => {
     if (error) logger.error({ err: error }, 'HTTP server close failed');
-    void Promise.allSettled([pool.end(), redis.quit()]).then((results) => {
+    void Promise.allSettled([pool.end(), Promise.resolve(redis.disconnect())]).then((results) => {
       for (const result of results) {
         if (result.status === 'rejected') logger.error({ err: result.reason }, 'Dependency shutdown failed');
       }
