@@ -75,7 +75,7 @@ export async function grantItem(input: GrantItemInput): Promise<CharacterItemRec
 
     await client.query(
       `INSERT INTO audit_events (actor_account_id, event_type, target_type, target_id, metadata)
-       SELECT account_id, 'inventory.item_granted', 'character', $1, $2::jsonb
+       SELECT account_id, 'inventory.item_granted', 'character', id::text, $2::jsonb
        FROM characters WHERE id = $1`,
       [input.characterId, JSON.stringify({ itemKey: input.itemKey, quantity: input.quantity })]
     );

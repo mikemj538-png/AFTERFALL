@@ -86,7 +86,7 @@ export async function applyCurrencyDelta(
 
     await client.query(
       `INSERT INTO audit_events (actor_account_id, event_type, target_type, target_id, metadata)
-       SELECT account_id, 'currency.changed', 'character', $1, $2::jsonb
+       SELECT account_id, 'currency.changed', 'character', id::text, $2::jsonb
        FROM characters WHERE id = $1`,
       [input.characterId, JSON.stringify({ currencyCode: input.currencyCode, delta: input.delta.toString(), reason: input.reason })]
     );
