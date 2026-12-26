@@ -52,3 +52,11 @@ The runner applies pending migrations and safely skips migrations whose checksum
 The game-domain models are defined in `backend/packages/database/src/models.ts`. Migration `003_game_domain.sql` adds the tables listed above and seeds the six world regions, four character classes, and four factions. Character names and slots, inventory slots, current faction membership, and active party membership are protected by database constraints and indexes.
 
 Wallet writes must update `character_wallets` and insert the corresponding idempotent `currency_ledger` entry in one transaction. Inventory, crafting, mission rewards, and progression still require trusted server-side services; the schema does not make client-submitted changes authoritative. The `character_session_leases` table is a short-lived regional ownership lease, not a store for per-frame simulation data.
+
+## Initial transactional services
+
+- `character-service.ts` creates a character under an account-row lock, validates the selected class and starting region, initializes both wallets, and writes an audit event. It also lists and archives characters with an optimistic version check.
+- `wallet-service.ts` applies signed currency changes under a row lock, rejects negative balances, writes an idempotent ledger entry in the same transaction, and audits the change.
+- `inventory-service.ts` grants stack-aware inventory items atomically and equips compatible items while safely moving any replaced item back into inventory.
+
+These are internal server-side services, not public routes. They must only be called after the caller has authenticated and authorized the account/character. Provider authentication, authorization middleware, and game-server integration remain separate work.

@@ -58,4 +58,5 @@ Phase 1 is complete only when contracts are reviewed, CI is green, migrations ar
 - [x] Expand PostgreSQL integration coverage for game-domain tables, seeded regions, character creation, and wallet constraints
 - [ ] Confirm the new migration and integration suite pass in GitHub Actions
 - [ ] Apply migration `003_game_domain.sql` to the user's local database
-- [ ] Implement transactional character, inventory, currency, crafting, mission, faction, and party services
+- [x] Implement transactional character creation/archive, inventory grants/equipment, and idempotent wallet mutation services
+- [ ] Implement mission, faction, crafting, and party application services
