@@ -51,10 +51,11 @@ export async function linkExternalIdentity(
       'SELECT status FROM accounts WHERE id = $1 FOR UPDATE',
       [input.accountId]
     );
-    if (!account.rowCount) {
+    const accountStatus = account.rows[0]?.status;
+    if (!accountStatus) {
       throw new IdentityLinkError('ACCOUNT_NOT_FOUND', 'Account does not exist.');
     }
-    if (!['pending', 'active'].includes(account.rows[0].status)) {
+    if (!['pending', 'active'].includes(accountStatus)) {
       throw new IdentityLinkError('ACCOUNT_UNAVAILABLE', 'Account cannot link identities.');
     }
 
@@ -91,7 +92,9 @@ export async function linkExternalIdentity(
        RETURNING id`,
       [input.accountId, input.provider, providerSubject]
     );
-    const identityId = inserted.rows[0].id;
+    const insertedIdentity = inserted.rows[0];
+    if (!insertedIdentity) throw new Error('Identity insert did not return an identifier.');
+    const identityId = insertedIdentity.id;
 
     await client.query(
       `INSERT INTO audit_events (actor_account_id, event_type, target_type, target_id, metadata)
