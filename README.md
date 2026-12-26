@@ -11,7 +11,7 @@ AFTERFALL is planned as a persistent post-collapse PvPvE action RPG with first-p
 - TypeScript / Node.js API gateway
 - PostgreSQL account/profile/audit schema
 - Checksummed SQL migration runner
-- External platform identity-link schema
+- External platform identity-link schema and transactional linking service
 - Redis dependency and health/readiness checks
 - Docker Compose local development
 - Architecture, API, networking, security, regional topology, and operations documentation

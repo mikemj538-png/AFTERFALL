@@ -9,6 +9,7 @@ This checklist separates implemented foundations from features that have actuall
 - [x] Initial account/profile/audit schema
 - [x] Checksummed, transaction-based migration runner with advisory locking
 - [x] External platform identity-link schema (provider subject only; no tokens)
+- [x] Transactional identity-link service with account locking, idempotency, uniqueness enforcement, and audit event
 - [x] Registration-intent contract and automated unit tests
 - [x] Backend CI workflow (typecheck, build, unit tests, PostgreSQL/Redis/API integration tests)
 - [x] Centralized Zod environment validation; injected host variables take precedence over local .env
@@ -30,6 +31,7 @@ This checklist separates implemented foundations from features that have actuall
 - [ ] Run the new migration runner against the user's existing local database
 - [x] Verify a clean database can apply every migration from zero in GitHub Actions
 - [x] Add database-backed integration coverage for schema creation and platform identity uniqueness
+- [x] Add identity-linking integration coverage for idempotency, conflict handling, and audit writes
 
 ## Still required before calling Phase 1 production-ready
 - [ ] Authentication provider integration and token verification
