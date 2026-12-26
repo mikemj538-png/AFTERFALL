@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registrationIntentSchema } from '../dist/packages/contracts/src/identity.js';
+import { registrationIntentSchema, identityProviderSchema } from '../dist/packages/contracts/src/identity.js';
 
 test('accepts a valid registration intent', () => {
   const result = registrationIntentSchema.safeParse({
@@ -35,4 +35,11 @@ test('rejects unsupported regions', () => {
     displayName: 'Wanderer',
     region: 'moon-base'
   }).success, false);
+});
+
+test('accepts only supported platform identity providers', () => {
+  for (const provider of ['steam', 'epic', 'playstation', 'xbox']) {
+    assert.equal(identityProviderSchema.safeParse(provider).success, true);
+  }
+  assert.equal(identityProviderSchema.safeParse('unknown-provider').success, false);
 });

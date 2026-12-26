@@ -7,3 +7,6 @@ export const registrationIntentSchema = z.object({
 });
 
 export type RegistrationIntent = z.infer<typeof registrationIntentSchema>;
+
+export const identityProviderSchema = z.enum(['steam', 'epic', 'playstation', 'xbox']);
+export type IdentityProvider = z.infer<typeof identityProviderSchema>;
