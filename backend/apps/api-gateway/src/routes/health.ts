@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { env } from '../../../../packages/config/src/env.js';
 import { pool } from '../../../../packages/database/src/pool.js';
 import { redis } from '../../../../packages/cache/src/redis.js';
@@ -14,7 +14,7 @@ healthRouter.get('/live', (_req, res) => {
   });
 });
 
-const readinessHandler = async (_req: express.Request, res: express.Response) => {
+const readinessHandler = async (_req: Request, res: Response) => {
   const dependencies = {
     postgres: 'unavailable',
     redis: 'unavailable'
