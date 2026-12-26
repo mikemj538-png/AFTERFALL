@@ -15,6 +15,7 @@ This checklist separates implemented foundations from features that have actuall
 - [x] Structured request logs, generated request IDs, and sensitive-header redaction
 - [x] Liveness and readiness endpoints
 - [x] Graceful shutdown for HTTP, PostgreSQL, and Redis
+- [x] Redis-backed fixed-window rate limiting on registration-intent validation
 - [x] Local Docker Compose dependencies
 - [x] Architecture, networking, security, database, and operations notes
 - [x] Environment template and secret-safe ignore rules
@@ -31,7 +32,7 @@ This checklist separates implemented foundations from features that have actuall
 ## Still required before calling Phase 1 production-ready
 - [ ] Authentication provider integration and token verification
 - [ ] Authorization policies and admin audit workflow
-- [ ] Rate limiting and abuse controls
+- [ ] Broader per-route rate limits, abuse monitoring, and production proxy trust configuration
 - [ ] Metrics/tracing export and operational dashboards
 - [ ] Secret manager and separate development/staging/production configuration
 - [ ] Backup/restore drill and operational runbooks

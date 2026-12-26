@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --test tests/identity.test.js",
     "db:migrate": "tsx apps/api-gateway/src/scripts/migrate.ts",
-    "test:integration": "node --test tests/database.integration.test.js"
+    "test:integration": "node --test tests/*.integration.test.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
