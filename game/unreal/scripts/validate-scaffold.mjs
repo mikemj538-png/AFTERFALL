@@ -9,8 +9,7 @@ const exists = async (relativePath) => access(path.join(root, relativePath));
 
 const project = JSON.parse(await read('AFTERFALL.uproject'));
 assert.equal(project.FileVersion, 3, 'Unexpected Unreal project file version.');
-assert.ok(project.Modules.some((module) => module.Name === 'Afterfall' && module.Type === 'Runtime'),
-  'AFTERFALL runtime module is missing from the project descriptor.');
+assert.ok(project.Modules.some((module) => module.Name === 'Afterfall' && module.Type === 'Runtime'), 'AFTERFALL runtime module is missing.');
 
 const requiredFiles = [
   'Source/Afterfall.Target.cs',
@@ -27,12 +26,11 @@ const requiredFiles = [
 for (const file of requiredFiles) await exists(file);
 
 const serverTarget = await read('Source/AfterfallServer.Target.cs');
-assert.match(serverTarget, /Type\\s*=\\s*TargetType\\.Server/,
-  'Dedicated server target must use TargetType.Server.');
+assert.ok(serverTarget.includes('Type = TargetType.Server'), 'Dedicated server target must use TargetType.Server.');
 const characterHeader = await read('Source/Afterfall/Player/AfterfallCharacter.h');
 const characterSource = await read('Source/Afterfall/Player/AfterfallCharacter.cpp');
-assert.match(characterHeader, /AFTERFALL_API AAfterfallCharacter/, 'Exported character class declaration is missing.');
-assert.match(characterSource, /ToggleCameraPerspective/, 'Camera perspective toggle implementation is missing.');
+assert.ok(characterHeader.includes('AFTERFALL_API AAfterfallCharacter'), 'Exported character class declaration is missing.');
+assert.ok(characterSource.includes('ToggleCameraPerspective'), 'Camera perspective toggle implementation is missing.');
 const gameModeConfig = await read('Config/DefaultEngine.ini');
 assert.ok(gameModeConfig.includes('GlobalDefaultGameMode=/Script/Afterfall.AfterfallGameMode'), 'Default game mode configuration is missing.');
-process.stdout.write('AFTERFALL Unreal project scaffold validation passed.\\n');
+process.stdout.write('AFTERFALL Unreal project scaffold validation passed.');
