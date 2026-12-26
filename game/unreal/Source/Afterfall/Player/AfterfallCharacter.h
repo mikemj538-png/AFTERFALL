@@ -1,0 +1,40 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "AfterfallCharacter.generated.h"
+
+class UCameraComponent;
+class USpringArmComponent;
+
+UCLASS()
+class AFTERFALL_API AAfterfallCharacter : public ACharacter
+{
+    GENERATED_BODY()
+
+public:
+    AAfterfallCharacter();
+
+    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+    UFUNCTION(BlueprintCallable, Category = "AFTERFALL|Camera")
+    void ToggleCameraPerspective();
+
+protected:
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AFTERFALL|Camera")
+    TObjectPtr<USpringArmComponent> CameraBoom;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AFTERFALL|Camera")
+    TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AFTERFALL|Camera", meta = (ClampMin = "0.0"))
+    float ThirdPersonCameraDistance = 320.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AFTERFALL|Camera", meta = (ClampMin = "0.0"))
+    float FirstPersonCameraHeight = 64.0f;
+
+private:
+    bool bIsFirstPerson = false;
+
+    void ApplyCameraPerspective();
+};

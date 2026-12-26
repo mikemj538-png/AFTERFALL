@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "",
+  "Category": "Games",
+  "Description": "AFTERFALL - persistent post-collapse multiplayer action RPG",
+  "Modules": [
+    {
+      "Name": "Afterfall",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
