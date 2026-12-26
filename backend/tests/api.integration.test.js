@@ -28,6 +28,8 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
     env: { ...process.env, PORT: String(port), LOG_LEVEL: 'silent' },
     stdio: 'ignore'
   });
+  let startupError;
+  child.once('error', (error) => { startupError = error; });
 
   try {
     await waitForApi(child);
@@ -74,11 +76,18 @@ test('API starts, reports dependency readiness, validates requests, and shuts do
         child.once('exit', (code, signal) => resolve({ code, signal }));
       });
       child.kill('SIGTERM');
-      const result = await Promise.race([
-        exited,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('API shutdown timed out.')), 15_000))
-      ]);
-      assert.equal(result.code, 0);
+      let timeout;
+      try {
+        const result = await Promise.race([
+          exited,
+          new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('API shutdown timed out.')), 15_000);
+          })
+        ]);
+        assert.equal(result.code, 0);
+      } finally {
+        clearTimeout(timeout);
+      }
     }
   }
 });
