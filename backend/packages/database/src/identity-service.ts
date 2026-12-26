@@ -220,8 +220,8 @@ export async function registerAccountFromVerifiedIdentity(
 
     await client.query(
       `INSERT INTO audit_events (actor_account_id, event_type, target_type, target_id, metadata)
-       VALUES ($1, 'account.created', 'account', $1, $2::jsonb)`,
-      [createdAccount.id, JSON.stringify({ provider, preferredRegion: profile.region })]
+       VALUES ($1, 'account.created', 'account', $2, $3::jsonb)`,
+      [createdAccount.id, createdAccount.id, JSON.stringify({ provider, preferredRegion: profile.region })]
     );
 
     await client.query('COMMIT');
