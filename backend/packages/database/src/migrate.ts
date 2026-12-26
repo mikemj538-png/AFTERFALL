@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pool } from './pool.js';
-import { logger } from '../../../apps/api-gateway/src/logger.js';
+import pino from 'pino';
+
+const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
 
 const migrationsDirectory = path.resolve(process.cwd(), '../database/migrations');
 const migrationFilePattern = /^\d+_[a-z0-9_-]+\.sql$/;
