@@ -4,16 +4,11 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const INFECTED_SCRIPT = preload("res://scripts/infected.gd")
 const PICKUP_SCRIPT = preload("res://scripts/pickup.gd")
 const INVENTORY_SCRIPT = preload("res://scripts/field_inventory.gd")
+const TACTICAL_HUD_SCRIPT = preload("res://scripts/tactical_hud.gd")
 
 var player: AfterfallPlayer
 var district: AfterfallDistrict
 var world_map: AfterfallFrontierMap
-var energy_bar: ProgressBar
-var hydration_bar: ProgressBar
-var energy_label: Label
-var hydration_label: Label
-var sector_label: Label
-var clock_label: Label
 var notice_label: Label
 var explored: Array = []
 var world_minutes := 570.0
@@ -26,23 +21,15 @@ var _autosave := 0.0
 var _world_tick := 0.0
 var _map_tick := 0.0
 var hud: CanvasLayer
-var status_label: Label
-var health_bar: ProgressBar
-var health_label: Label
-var stamina_label: Label
 var _check_saved_position := false
 var _restore_wait_frames := 3
-var stamina_bar: ProgressBar
 var prompt_label: Label
-var route_label: Label
 var extraction_locked_until := 0
 var _nearest_pickup: Area3D
-var objective_label: Label
 var inventory_panel: PanelContainer
 var _hud_shell: Control
+var tactical_hud: AfterfallTacticalHUD
 var _nearby_inventory: Array = []
-var _quick_ration: Label
-var _quick_water: Label
 var extraction_zone: Area3D
 var completed := false
 var failed := false
@@ -215,12 +202,11 @@ func _panel(parent: Control, anchor: Vector2, offset: Vector2, extent: Vector2) 
     panel.offset_right = offset.x + extent.x
     panel.offset_bottom = offset.y + extent.y
     var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.055, 0.065, 0.055, 0.86)
-    style.border_color = Color(0.33, 0.35, 0.29, 0.68)
+    style.bg_color = Color(0.0549, 0.0627, 0.0667, 0.58)
+    style.border_color = Color(1, 1, 1, 0.06)
     style.set_border_width_all(1)
-    style.border_width_left = 2
-    style.content_margin_left = 18
-    style.content_margin_right = 18
+    style.content_margin_left = 12
+    style.content_margin_right = 12
     style.content_margin_top = 8
     style.content_margin_bottom = 8
     style.set_corner_radius_all(0)
@@ -236,21 +222,6 @@ func _label(parent: Node, value: String, size: int, color := Color(0.88, 0.92, 0
     parent.add_child(label)
     return label
 
-func _bar(parent: Node, fill_color: Color) -> ProgressBar:
-    var bar := ProgressBar.new()
-    bar.max_value = 100
-    bar.show_percentage = false
-    bar.custom_minimum_size = Vector2(0, 8)
-    bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    var bg := StyleBoxFlat.new()
-    bg.bg_color = Color(0.18, 0.22, 0.22)
-    var fill := StyleBoxFlat.new()
-    fill.bg_color = fill_color
-    bar.add_theme_stylebox_override("background", bg)
-    bar.add_theme_stylebox_override("fill", fill)
-    parent.add_child(bar)
-    return bar
-
 func _build_hud() -> void:
     hud = CanvasLayer.new()
     add_child(hud)
@@ -259,81 +230,22 @@ func _build_hud() -> void:
     ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud.add_child(ui)
     ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var theme := Theme.new()
+    theme.default_font = AfterfallTacticalHUD.FONT
+    ui.theme = theme
 
     _hud_shell = Control.new()
     _hud_shell.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui.add_child(_hud_shell)
     _hud_shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-    var brief := _panel(_hud_shell, Vector2.ZERO, Vector2(24, 22), Vector2(346, 92))
-    var brief_column := VBoxContainer.new()
-    brief.add_child(brief_column)
-    _label(brief_column, "AFTERFALL", 23, Color("e9e6dc"))
-    sector_label = _label(brief_column, "FRONTIER", 15, Color(0.63, 0.76, 0.69))
-    clock_label = _label(brief_column, "", 15, Color(0.76,0.80,0.68))
-    route_label = _label(brief_column, "", 16, Color(0.71, 0.83, 0.76))
-
-    if AfterfallArt.missing_count() > 0:
-        _label(brief_column, "[MISSING_ASSET] %d entries — see ASSET_PIPELINE.md" % AfterfallArt.missing_count(), 13, Color(1.0, 0.67, 0.39))
-
-    var mission := _panel(_hud_shell, Vector2(1, 0), Vector2(-362, 22), Vector2(338, 90))
-    var mission_column := VBoxContainer.new()
-    mission.add_child(mission_column)
-    _label(mission_column, "RECOVERY OBJECTIVE", 14, Color(0.73, 0.82, 0.63))
-    objective_label = _label(mission_column, "", 17)
-    objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-    var stamina := _panel(_hud_shell, Vector2(0, 1), Vector2(24, -106), Vector2(252, 82))
-    var movement := VBoxContainer.new()
-    stamina.add_child(movement)
-    status_label = _label(movement, "", 15, Color("e9e6dc"))
-    stamina_label = _label(movement, "STAMINA", 13, Color("a9ada3"))
-    stamina_bar = _bar(movement, Color("d8b378"))
-
-    var vitals := _panel(_hud_shell, Vector2(1, 1), Vector2(-382, -106), Vector2(358, 82))
-    var gauges := HBoxContainer.new()
-    gauges.add_theme_constant_override("separation", 12)
-    vitals.add_child(gauges)
-    var condition := VBoxContainer.new()
-    condition.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    gauges.add_child(condition)
-    _label(condition, "CONDITION", 12, Color("a9ada3"))
-    health_label = _label(condition, "", 21)
-    health_bar = _bar(condition, Color("9ab08c"))
-    var energy := VBoxContainer.new()
-    energy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    gauges.add_child(energy)
-    _label(energy, "ENERGY", 12, Color("a9ada3"))
-    energy_label = _label(energy, "", 21)
-    energy_bar = _bar(energy, Color("d8b378"))
-    var hydration := VBoxContainer.new()
-    hydration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    gauges.add_child(hydration)
-    _label(hydration, "WATER", 12, Color("a9ada3"))
-    hydration_label = _label(hydration, "", 21)
-    hydration_bar = _bar(hydration, Color("91acba"))
-
-    var prompt := _panel(_hud_shell, Vector2(0.5, 1), Vector2(-230, -166), Vector2(460, 54))
-    prompt_label = _label(prompt, "", 20)
+    tactical_hud = TACTICAL_HUD_SCRIPT.new()
+    _hud_shell.add_child(tactical_hud)
+    tactical_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var prompt := _panel(_hud_shell, Vector2(0.5, 1), Vector2(-175, -100), Vector2(350, 38))
+    prompt_label = _label(prompt, "", 20, Color("c9cec4"))
     prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     prompt.visible = false
-
-    var quick := _panel(_hud_shell, Vector2(0.5, 1), Vector2(-226, -95), Vector2(452, 71))
-    var quick_row := HBoxContainer.new()
-    quick_row.add_theme_constant_override("separation", 22)
-    quick.add_child(quick_row)
-    for entry in [["1", "RATION"], ["2", "WATER"], ["I", "PACK"], ["M", "MAP"]]:
-        var group := VBoxContainer.new()
-        group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        quick_row.add_child(group)
-        _label(group, entry[0], 15, Color("d8b378"))
-        var item := _label(group, entry[1], 14)
-        if entry[0] == "1":
-            _quick_ration = item
-        elif entry[0] == "2":
-            _quick_water = item
-    var keys := _panel(_hud_shell, Vector2(1, 0), Vector2(-362, 125), Vector2(338, 40))
-    _label(keys, "V view   ·   B camp   ·   H rest   ·   C crouch", 13, Color("a9ada3"))
 
     inventory_panel = INVENTORY_SCRIPT.new()
     ui.add_child(inventory_panel)
@@ -347,7 +259,7 @@ func _build_hud() -> void:
     inventory_panel.consume_requested.connect(_on_inventory_use)
     inventory_panel.close_requested.connect(_close_inventory)
 
-    var notice := _panel(ui,Vector2(0.5,0),Vector2(-275,22),Vector2(550,46))
+    var notice := _panel(ui,Vector2(0.5,0),Vector2(-200,80),Vector2(400,38))
     notice_label = _label(notice,"",18,Color(0.91,0.79,0.51))
     notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     notice.visible = false
@@ -362,7 +274,7 @@ func _build_hud() -> void:
     world_map.visible = false
 
 func _process(delta: float) -> void:
-    if player == null or status_label == null:
+    if player == null or tactical_hud == null:
         return
     world_minutes = fposmod(world_minutes+delta*0.8,1440.0)
     _world_tick += delta
@@ -421,39 +333,28 @@ func _physics_process(_delta: float) -> void:
         prompt_label.text = "[ E ]   Collect " + _nearest_pickup.display_name
 
 func _refresh_hud() -> void:
-    if status_label == null or player == null:
+    if tactical_hud == null or player == null:
         return
-    status_label.text = "%s   /   %s" % ["FPS" if player.first_person else "TPS", "CROUCHED" if player.crouched else "STANDING"]
-    health_bar.value = player.health
-    stamina_bar.value = player.stamina
-    health_label.text = "%d%%" % int(player.health)
-    stamina_label.text = "STAMINA  %d%%" % int(player.stamina)
-    energy_bar.value = player.energy
-    hydration_bar.value = player.hydration
-    energy_label.text = "%d%%" % int(player.energy)
-    hydration_label.text = "%d%%" % int(player.hydration)
-    _quick_ration.text = "RATION ×%d" % player.rations
-    _quick_water.text = "WATER ×%d" % player.water
+    tactical_hud.sync_player(player)
+    var title := "RECOVERY  %d / %d" % [player.supplies, supply_goal]
+    var detail := ""
     if extraction_zone != null:
         var offset := extraction_zone.global_position - player.global_position
         var local := player.global_basis.inverse() * offset
         var direction: String = "AHEAD" if local.z < 0 and absf(local.x) < absf(local.z) else ("BEHIND" if local.z > 0 and absf(local.x) < absf(local.z) else ("LEFT" if local.x < 0 else "RIGHT"))
-        route_label.text = "EXTRACTION  %d m  /  %s" % [roundi(Vector2(offset.x, offset.z).length()), direction]
+        detail = "EXTRACT  %d M  /  %s" % [roundi(Vector2(offset.x, offset.z).length()), direction]
     if completed:
-        objective_label.text = "Recovery complete
-Explore the Frontier  •  R new run"
+        title = "RECOVERY COMPLETE"
+        detail = "EXPLORE  /  R NEW RUN"
     elif failed:
-        objective_label.text = "Survivor down
-R to start a new run"
+        title = "SURVIVOR DOWN"
+        detail = "R  /  NEW RUN"
     elif Time.get_ticks_msec() < extraction_locked_until:
-        objective_label.text = "Extraction locked
-%d more caches required" % maxi(0, supply_goal - player.supplies)
+        title = "EXTRACTION LOCKED"
+        detail = "%d CACHES REMAIN" % maxi(0, supply_goal - player.supplies)
     elif player.supplies >= supply_goal:
-        objective_label.text = "All caches secured
-Reach the green extraction beacon"
-    else:
-        objective_label.text = "Recover supply caches   %d / %d
-Then reach extraction" % [player.supplies, supply_goal]
+        title = "ALL CACHES SECURED"
+    tactical_hud.set_objective(title, detail)
 
 func _refresh_inventory() -> void:
     if inventory_panel == null or player == null or not player.inventory_open:
@@ -573,7 +474,7 @@ func _on_player_died() -> void:
 func _update_world_clock() -> void:
     var hour := int(world_minutes/60.0)
     var minute := int(world_minutes)%60
-    clock_label.text = "%02d:%02d   /   LOCAL TIME" % [hour,minute]
+    tactical_hud.set_location(tactical_hud.zone, "%02d:%02d" % [hour,minute])
     # A complete day takes 30 real minutes. Use compatibility-renderer lighting.
     var solar := sin((world_minutes-360.0)/1440.0*TAU)
     var day := smoothstep(-0.10,0.56,solar)
@@ -589,7 +490,7 @@ func _update_world_clock() -> void:
 
 func _discover_location() -> void:
     var location := AfterfallFrontier.nearest_location(Vector2(player.global_position.x,player.global_position.z))
-    sector_label.text = location.to_upper() + "   /   %d OF 7" % explored.size()
+    tactical_hud.set_location(location, tactical_hud.clock)
     if location != "The Backcountry" and not explored.has(location):
         explored.append(location)
         _notify("Discovered: "+location)

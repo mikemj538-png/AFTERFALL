@@ -90,3 +90,21 @@ Character fitting now evaluates the actual rest-pose skinned vertices,
 including inverse bind transforms, and normalizes to the existing 1.80 m
 survivor and 1.75 m infected collision heights without replacing import
 root transforms. Bounds are cached per model slot, not computed per frame.
+
+## Native tactical HUD
+
+The game now launches with the compact AFTERFALL tactical HUD directly in
+Godot; no browser, webview, or plugin is required. The compass uses the
+player view direction and the same north convention as the field map.
+The four icon-only vitals read the existing survival simulation, with
+short eased fill transitions and conditional status ticks. The lower-edge
+item counts are connected to the existing ration/water inventory. The
+objective and route remain visible in the upper left; inventory and map
+still temporarily hide the main HUD.
+
+Barlow Condensed is bundled with its SIL Open Font License (see
+`assets/ui/fonts/OFL.txt`). SVG icons are original project artwork.
+Frosted panels use a small screen-texture blur shader with 58% charcoal
+tint. The equipment/ammo display is modular and hidden until supplied by
+a real equipment system. No weapon, ammo or bleeding gameplay is added
+or simulated by this presentation-only change.

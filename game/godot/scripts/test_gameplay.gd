@@ -67,6 +67,50 @@ func _run() -> void:
                 break
         check(found_infected, "Infected spawned for character validation")
 
+    var tactical: AfterfallTacticalHUD = game.tactical_hud
+    check(tactical != null and tactical.visible and tactical.equipment.is_empty(), "Native tactical HUD starts with no invented equipment")
+    check(absf(tactical.heading) < 0.1 and tactical.zone == "Ashen District", "Compass and location reflect the starting world orientation")
+    var saved_yaw := player.rotation.y
+    player.rotation.y = -PI / 2.0
+    game._refresh_hud()
+    check(absf(tactical.heading - 90.0) < 0.1, "Live view rotation points the compass east")
+    player.rotation.y = saved_yaw
+    var original := [player.health, player.stamina, player.energy, player.hydration]
+    player.health = 15.0
+    player.stamina = 20.0
+    player.energy = 5.0
+    player.hydration = 24.0
+    game._refresh_hud()
+    check(tactical.values[0] == 15.0 and tactical.values[1] == 20.0 and tactical.values[2] == 5.0 and tactical.values[3] == 24.0, "Tactical HUD reads the four actual survival meters")
+    check(tactical._status_icons.has(4) and tactical._status_icons.has(1) and tactical._status_icons.has(2) and tactical._status_icons.has(3), "Critical and low-state indicators reflect actual vitals")
+    tactical.set_bleeding(true)
+    check(tactical._status_icons.has(5), "Optional bleeding state can be supplied by future game systems")
+    tactical.set_bleeding(false)
+    player.health = original[0]
+    player.stamina = original[1]
+    player.energy = original[2]
+    player.hydration = original[3]
+    game._refresh_hud()
+    check(tactical._status_icons.is_empty(), "Restored vitals clear temporary status ticks")
+    tactical.set_equipment_readout({"name":"TEST EQUIPMENT","mode":"SAFE","magazine":4,"reserve":12})
+    check(tactical._panels["equipment"].visible and tactical.equipment.magazine == 4 and tactical.equipment.reserve == 12, "Equipment readout accepts supplied inventory data")
+    tactical.set_equipment_readout({})
+    check(not tactical._panels["equipment"].visible, "Unequipped readout is hidden")
+    var layout_probe := AfterfallTacticalHUD.new()
+    root.add_child(layout_probe)
+    for resolution in [Vector2(1920,1080), Vector2(3840,2160), Vector2(3440,1440), Vector2(2560,1080)]:
+        layout_probe.size = resolution
+        layout_probe._layout()
+        var area := 0.0
+        var within_bounds := true
+        for key in layout_probe._rects:
+            if layout_probe._panels[key].visible:
+                var rect: Rect2 = layout_probe._rects[key]
+                area += rect.get_area()
+                within_bounds = within_bounds and Rect2(Vector2.ZERO, resolution).encloses(rect)
+        check(within_bounds and area < resolution.x * resolution.y * 0.10, "HUD occupies <10%% and fits %s" % str(resolution))
+    layout_probe.queue_free()
+
     var anim_probe := AnimationPlayer.new()
     var lib := AnimationLibrary.new()
     for clip in ["Standing_Idle", "Walk Forward", "Imported_Run_02"]:

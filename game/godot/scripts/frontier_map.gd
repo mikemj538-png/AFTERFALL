@@ -24,7 +24,7 @@ func _draw() -> void:
     var muted := Color(0.39,0.49,0.43)
     var gold := Color(0.91,0.79,0.51)
     draw_rect(Rect2(Vector2.ZERO,size),bg)
-    var font := ThemeDB.fallback_font
+    var font := AfterfallTacticalHUD.FONT
     draw_string(font,Vector2(26,38),"FRONTIER   /   FIELD MAP",HORIZONTAL_ALIGNMENT_LEFT,-1,25,ink)
     draw_string(font,Vector2(26,62),"600 m x 600 m   •   NORTH UP",HORIZONTAL_ALIGNMENT_LEFT,-1,14,muted)
     var chart := Rect2(Vector2(26,80),Vector2(size.x-52,size.y-126))
