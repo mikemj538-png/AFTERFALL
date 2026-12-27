@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "client_engine": "Godot 4.6",
+  "client_engine": "Godot 4.8",
   "assets": [
     {
       "asset_id": "poi_ruin_block_a",
