@@ -79,3 +79,8 @@ These models are loaded remotely for this browser test and are not yet vendored 
 The survivor equipment update now changes visible meshes when you equip it: reinforced outerwear adds armor plates, the helmet replaces the cap, the utility pack adds a larger pack, and trail boots use a distinct boot mesh. These are visible prototype attachments, not final fitted character clothing.
 
 Asset policy: use assets with a clear reusable licence (prefer CC0/public-domain), keep source/licence records, and check model scale, rig, texture quality and runtime compatibility before adoption. Additional survivor, clothing, backpack, medical-prop, street and building assets will be integrated in stages rather than treating every downloaded model as production-ready.
+
+
+## Infected facing and movement correction
+
+The imported zombie model's local forward axis is aligned with the survivor-facing direction before the infected AI applies its heading. This removes the previous 180-degree offset that made infected appear to walk backwards. The loader now prefers a walk animation clip over an idle clip when the model provides both. Procedural infected remain the fallback if the model cannot load.
