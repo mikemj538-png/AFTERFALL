@@ -1,12 +1,12 @@
 # AFTERFALL — Godot client MVP
 
-**Client target:** Godot 4.6, GDScript, GL Compatibility renderer.  
+**Client target:** Godot 4.8, GDScript, GL Compatibility renderer.  
 **Backend:** existing TypeScript API + PostgreSQL remain separate.  
 **Scope:** local, single-player Ashen District field test. This is not yet online multiplayer or a production open world.
 
 ## Run
 
-1. Install Godot 4.6 Standard from https://godotengine.org/download/.
+1. Install Godot 4.8 Standard from https://godotengine.org/download/.
 2. Open `game/godot/project.godot` in Godot.
 3. Press F6/F5 or click Run Project.
 
