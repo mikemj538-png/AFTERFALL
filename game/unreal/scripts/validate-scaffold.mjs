@@ -53,7 +53,7 @@ assert.ok(characterHeader.includes('AFTERFALL_API AAfterfallCharacter'), 'Export
 assert.ok(characterHeader.includes('UCLASS()'), 'Character must be a reflected Unreal class.');
 assert.ok(characterHeader.includes('UPROPERTY(VisibleAnywhere'), 'Camera components must be exposed for editor inspection.');
 assert.ok(characterSource.includes('ToggleCameraPerspective'), 'Camera perspective toggle implementation is missing.');
-assert.ok(characterSource.includes('BindKey(EKeys::V'), 'Temporary perspective input binding is missing.');
+assert.ok(characterSource.includes('BindAction(TEXT("ToggleCamera")'), 'Camera perspective action binding is missing.');
 assert.ok(characterSource.includes('CreateDefaultSubobject<USpringArmComponent>'), 'Third-person camera boom is missing.');
 assert.ok(characterSource.includes('CreateDefaultSubobject<UCameraComponent>'), 'Follow camera is missing.');
 assert.ok(characterSource.includes('ProxyTorso') && characterSource.includes('ProxyHead'), 'Visible placeholder survivor body is missing.');
