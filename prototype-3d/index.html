@@ -26,8 +26,12 @@ button{width:100%;border:0;padding:14px;background:var(--acid);color:#11170f;fon
 </div>
 <div class="overlay" id="start"><div class="card"><div class="eyebrow">A PERSISTENT WORLD SURVIVAL PROJECT</div><div class="brand">AFTERFALL</div><div class="sub">THE WORLD ENDED. YOUR STORY DIDN'T.</div><div class="rule"></div><p class="desc">ASHEN DISTRICT // 3D SURVIVOR TEST<br>Explore a ruined city in third person. Recover three supply crates, scavenge scrap, craft medical supplies at the field workbench, keep your distance from the infected, and reach extraction.</p><div class="controls"><div><kbd>W A S D</kbd> Move</div><div><kbd>MOUSE</kbd> Orbit camera</div><div><kbd>SHIFT</kbd> Sprint</div><div><kbd>SPACE</kbd> Jump</div><div><kbd>E</kbd> Scavenge / craft</div><div><kbd>Q</kbd> Use medical</div><div><kbd>ESC</kbd> Release mouse</div></div><button id="startBtn">Enter the district</button><div class="note">3D FIELD TEST · DETAILED PROCEDURAL CHARACTER PROXIES · INTERNET REQUIRED TO LOAD THREE.JS</div></div></div>
 <div class="overlay hidden" id="end"><div class="card"><div class="eyebrow" id="endEyebrow">FIELD TEST COMPLETE</div><div class="brand" id="endTitle">EXTRACTED</div><p class="desc" id="endDesc">You made it out.</p><button id="restartBtn">Run it again</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
@@ -164,6 +168,23 @@ for(let i=0;i<7;i++){
  z.position.set(-30+i*9,0,-4-(i%3)*12);scene.add(z);
  infected.push({group:z,speed:1.45+(i%3)*.22,attack:0,phase:i*1.7,home:new THREE.Vector3(z.position.x,0,z.position.z),state:"patrol",alert:0,patrolAngle:i*2.4,patrolRadius:4+(i%3)*2,arms:armParts});
 }
+// Licensed external GLB assets: a modular quarantine street scene and a rigged
+// Kenney zombie. Procedural meshes remain as a fallback if a CDN request fails.
+const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+assetLoader.load('https://cdn.3dassets.dev/assets/19362/v1/model.glb',(gltf)=>{
+ const safehouse=gltf.scene;safehouse.position.set(-58,0,53);
+ safehouse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ scene.add(safehouse);obstacles.push({x:-51.55,z:53.6,w:12.9,d:13.75});
+},undefined,error=>console.warn('AFTERFALL street asset unavailable; using procedural district.',error));
+assetLoader.load('https://3d.verdagris.com/assets/character-zombie/model.glb',(gltf)=>{
+ const walkClip=gltf.animations.find(a=>/walk|idle/i.test(a.name))||gltf.animations[0];
+ infected.forEach((z)=>{
+  const model=cloneSkeleton(gltf.scene);model.scale.setScalar(2.35);model.rotation.y=Math.PI;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  z.group.clear();z.group.add(model);z.modelMixer=new THREE.AnimationMixer(model);
+  if(walkClip)z.modelMixer.clipAction(walkClip).play();
+ });
+},undefined,error=>console.warn('AFTERFALL zombie asset unavailable; using procedural infected.',error));
 const player={health:100,stamina:100,supplies:0,scrap:0,medkits:0,gearInventory:['field_jacket','standard_pack','work_boots','cloth_cap'],equipped:{outerwear:'field_jacket',backpack:'standard_pack',footwear:'work_boots',headgear:'cloth_cap'},vy:0,onGround:true,yaw:0,pitch:-.18,invuln:0};const keys={};let active=false,ended=false,last=0,toastTimer=0,camDistance=6,mouseDown=false,prevX=0,prevY=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2}
 function hud(){ $('healthText').textContent=Math.ceil(player.health)+' / 100';$('healthFill').style.width=player.health+'%';$('staminaText').textContent=Math.ceil(player.stamina)+'%';$('staminaFill').style.width=player.stamina+'%';$('supplyText').textContent=player.supplies+' / 3';$('scrapText').textContent=player.scrap;$('medText').textContent=player.medkits;$('objectiveText').textContent=player.supplies===3?'Reach the extraction beacon':'Recover 3 supply crates';$('objectiveHint').textContent=player.supplies===3?'Extraction unlocked. Reach the green beacon.':'Search the marked crates. Stay alert.'}
@@ -215,8 +236,10 @@ for(const z of infected){
    z.patrolAngle+=dt*.22;const tx=z.home.x+Math.cos(z.patrolAngle)*z.patrolRadius,tz=z.home.z+Math.sin(z.patrolAngle)*z.patrolRadius;
    const px=tx-p.x,pz=tz-p.z,pd=Math.hypot(px,pz)||1;if(pd>.65){p.x+=px/pd*z.speed*.27*dt;p.z+=pz/pd*z.speed*.27*dt;z.group.rotation.y=Math.atan2(px,pz)}
  }
- z.group.children[0].rotation.z=Math.sin(tNow()*5+z.phase)*.08;
- z.arms[0].rotation.x=Math.sin(tNow()*3+z.phase)*.12;z.arms[1].rotation.x=-z.arms[0].rotation.x;
+ if(z.modelMixer)z.modelMixer.update(dt);else{
+  z.group.children[0].rotation.z=Math.sin(tNow()*5+z.phase)*.08;
+  z.arms[0].rotation.x=Math.sin(tNow()*3+z.phase)*.12;z.arms[1].rotation.x=-z.arms[0].rotation.x;
+ }
  if(d<18)nearbyThreat++;if(d<1.5&&z.attack<=0&&player.invuln<=0){const armor=gearCatalog[player.equipped.outerwear].armor+gearCatalog[player.equipped.headgear].armor;player.health=Math.max(0,player.health-Math.max(3,8-armor));player.invuln=.85;z.attack=1.15;toast("INFECTED TOO CLOSE — BREAK CONTACT")}
  z.attack=Math.max(0,z.attack-dt);
 }
