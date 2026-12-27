@@ -44,7 +44,7 @@ jobs:
           mkdir -p artifacts
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)"
-          xvfb-run -a Godot_v4.8-stable_linux.x86_64 --path game/godot --script res://scripts/capture_preview.gd 2>&1 | tee /tmp/afterfall-preview.log
+          xvfb-run -a Godot_v4.8-stable_linux.x86_64 --audio-driver Dummy --path game/godot --script res://scripts/capture_preview.gd 2>&1 | tee /tmp/afterfall-preview.log
           if grep -E 'SCRIPT ERROR|^ERROR:|SHADER ERROR' /tmp/afterfall-preview.log; then exit 1; fi
       - name: Upload gameplay screenshot
         uses: actions/upload-artifact@v4
