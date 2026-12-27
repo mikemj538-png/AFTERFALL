@@ -26,3 +26,8 @@ Saved/
 Thumbs.db
 .vscode/
 .idea/
+
+# Godot editor/import cache and local export output
+game/godot/.godot/
+game/godot/builds/
+game/godot/*.tmp
