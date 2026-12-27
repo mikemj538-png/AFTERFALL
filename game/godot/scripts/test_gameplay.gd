@@ -35,8 +35,17 @@ func _run() -> void:
     player = game.player
     check(player.is_on_floor() and absf(player.global_position.y) < 0.15, "Spawn settles on continuous terrain")
     check(player.spring_arm.collision_mask == AfterfallArt.WORLD_LAYER and player.spring_arm.shape != null, "Camera sweeps world geometry, excluding actors")
-    check(game.get_node("AshenDistrict").find_children("*", "MeshInstance3D", true, false).size() > 100, "Imported environmental geometry exists")
-    check(player._animator != null and player._animator.has_animation("walk"), "Character scene includes vendor locomotion clips")
+    check(AfterfallArt.slots().has("character/survivor") and AfterfallArt.slots().has("retro-urban/wall-a-flat"), "Realistic asset slot registry loaded")
+    check(game.get_node("AshenDistrict").find_children("*", "MeshInstance3D", true, false).size() > 100, "Environment has imported meshes or explicit diagnostic geometry")
+    check(player._animator != null or not player.find_children("MISSING_ASSET*", "Label3D", true, false).is_empty(), "Character has imported animation or explicit missing label")
+    for asset in ["retro-urban/detail-barrier-strong-damaged", "survival/box-large"]:
+        var row: Dictionary = AfterfallArt.slots()[asset]
+        var gltf: String = AfterfallArt.ROOT + String(row["path"]).get_basename() + ".gltf"
+        if ResourceLoader.exists(gltf):
+            check(AfterfallArt._scene(asset) != null, "Real downloaded PBR scene passes import validation: " + asset)
+        else:
+            check(AfterfallArt._scene(asset) == null, "Absent model is not silently replaced: " + asset)
+
     for infected in game.get_children():
         if infected is AfterfallInfected:
             infected.set_physics_process(false)

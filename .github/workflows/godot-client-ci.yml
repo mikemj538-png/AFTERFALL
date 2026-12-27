@@ -38,13 +38,24 @@ jobs:
           export XDG_DATA_HOME="$(mktemp -d)"
           Godot_v4.8-stable_linux.x86_64 --headless --path game/godot --script res://scripts/test_gameplay.gd 2>&1 | tee /tmp/afterfall-test.log
           if grep -E 'SCRIPT ERROR|^ERROR:' /tmp/afterfall-test.log; then exit 1; fi
+      - name: Install licensed starter art and verify checksums
+        shell: pwsh
+        run: ./game/godot/install-realistic-assets.ps1
+      - name: Import real PBR art
+        run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path game/godot --quit
+      - name: Run gameplay regression with real starter assets
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          Godot_v4.8-stable_linux.x86_64 --headless --path game/godot --script res://scripts/test_gameplay.gd 2>&1 | tee /tmp/afterfall-art-test.log
+          if grep -E 'SCRIPT ERROR|^ERROR:' /tmp/afterfall-art-test.log; then exit 1; fi
       - name: Capture actual gameplay screenshot
         run: |
           sudo apt-get install -y xvfb
           mkdir -p artifacts
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)"
-          xvfb-run -a Godot_v4.8-stable_linux.x86_64 --audio-driver Dummy --path game/godot --script res://scripts/capture_preview.gd 2>&1 | tee /tmp/afterfall-preview.log
+          xvfb-run -a Godot_v4.8-stable_linux.x86_64 --rendering-method gl_compatibility --audio-driver Dummy --path game/godot --script res://scripts/capture_preview.gd 2>&1 | tee /tmp/afterfall-preview.log
           if grep -E 'SCRIPT ERROR|^ERROR:|SHADER ERROR' /tmp/afterfall-preview.log; then exit 1; fi
       - name: Upload gameplay screenshot
         uses: actions/upload-artifact@v4

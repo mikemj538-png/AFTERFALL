@@ -31,3 +31,14 @@ Thumbs.db
 game/godot/.godot/
 game/godot/builds/
 game/godot/*.tmp
+
+# AFTERFALL locally licensed art; commit asset binaries only after provenance review.
+game/godot/public/assets/models/**
+!game/godot/public/assets/models/**/
+!game/godot/public/assets/models/**/README.md
+game/godot/public/assets/textures/**
+!game/godot/public/assets/textures/**/
+!game/godot/public/assets/textures/**/README.md
+game/godot/public/assets/hdri/**
+!game/godot/public/assets/hdri/**/
+!game/godot/public/assets/hdri/**/README.md

@@ -19,24 +19,32 @@ func _ready() -> void:
 
 func _lighting() -> void:
     var env := Environment.new()
-    var sky := Sky.new()
-    var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.22, 0.30, 0.34)
-    sky_mat.sky_horizon_color = Color(0.58, 0.61, 0.58)
-    sky_mat.ground_horizon_color = Color(0.58, 0.61, 0.58)
-    sky_mat.ground_bottom_color = Color(0.16, 0.19, 0.18)
-    sky_mat.sun_angle_max = 12.0
-    sky.sky_material = sky_mat
-    env.sky = sky
-    env.background_mode = Environment.BG_SKY
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.66, 0.75, 0.78)
+    var hdr := ART.texture("hdri/overcast.hdr")
+    env.background_mode = Environment.BG_COLOR
+    env.background_color = Color(0.36, 0.39, 0.40)
+    if hdr != null:
+        var sky := Sky.new()
+        var sky_mat := PanoramaSkyMaterial.new()
+        sky_mat.panorama = hdr
+        sky.sky_material = sky_mat
+        env.sky = sky
+        env.background_mode = Environment.BG_SKY
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if hdr != null else Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color(0.68, 0.73, 0.77)
+    env.ambient_light_sky_contribution = 0.75 if hdr != null else 0.0
     env.ambient_light_energy = 0.62
-    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.tonemap_mode = Environment.TONE_MAPPER_ACES
+    env.tonemap_exposure = 1.0
+    env.adjustment_enabled = true
+    env.adjustment_saturation = 0.78
+    env.adjustment_contrast = 1.05
     env.fog_enabled = true
-    env.fog_light_color = Color(0.49, 0.55, 0.55)
-    env.fog_density = 0.0048
-    env.fog_sky_affect = 0.45
+    env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+    env.fog_light_color = Color(0.45, 0.49, 0.51)
+    env.fog_density = 0.0042
+    env.fog_sky_affect = 0.25
+    env.fog_height = 2.0
+    env.fog_height_density = 0.035
     var world := WorldEnvironment.new()
     world.name = "WorldEnvironment"
     world.environment = env
@@ -44,10 +52,14 @@ func _lighting() -> void:
     var sun := DirectionalLight3D.new()
     sun.name = "Sun"
     sun.rotation_degrees = Vector3(-28.0, -42.0, 0.0)
-    sun.light_color = Color(1.0, 0.88, 0.70)
-    sun.light_energy = 1.2
+    sun.light_color = Color(0.80, 0.86, 0.91)
+    sun.light_energy = 0.55
     sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 115.0
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+    sun.directional_shadow_blend_splits = true
+    sun.directional_shadow_max_distance = 150.0
+    sun.shadow_blur = 2.0
+    sun.light_angular_distance = 2.2
     add_child(sun)
 
 func _terrain() -> void:
@@ -56,18 +68,7 @@ func _terrain() -> void:
     add_child(frontier)
 
 func _street() -> void:
-    # A single continuous route connects the original spawn and extraction.
-    for i in range(13):
-        var z := 47.0 - i * 8.0
-        for x in [-3.0, 3.0]:
-            if (i + int(x)) % 4 == 0:
-                for dz in [-2.0, 2.0]:
-                    ART.instance(self, URBAN + "road-asphalt-damaged", Vector3(x, -0.015, z + dz), Vector3(6, 0.015, 4), 0, ASH)
-            else:
-                ART.instance(self, URBAN + "road-asphalt-straight", Vector3(x, -0.015, z), Vector3(6, 0.015, 8), 0 if x < 0 else PI, ASH)
-        for x in [-8.0, 8.0]:
-            for dz in [-2.0, 2.0]:
-                ART.instance(self, URBAN + "road-asphalt-pavement", Vector3(x, 0.012, z + dz), Vector3(4, 0, 4), 0, CONCRETE)
+    # Road and shoulder surfaces are blended in the terrain shader.
     for i in range(6):
         var z := 18.0 - i * 13.0
         var x := -9.7 if i % 2 == 0 else 9.7

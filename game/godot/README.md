@@ -1,6 +1,6 @@
 # AFTERFALL — Frontier sandbox
 
-**Godot 4.8 / GDScript / GL Compatibility**. Original single-player survival
+**Godot 4.8 / GDScript / Forward+ (Compatibility fallback)**. Original single-player survival
 sandbox, not a clone of another game. The separate TypeScript/PostgreSQL
 backend is unchanged and is not connected to this local client.
 
@@ -33,10 +33,9 @@ Ashen District, cache coordinates, stairway and extraction are preserved.
 Six new named locations connect through a road network: North Relay,
 Pinewatch, Ironhaven Depot, Briarfield, East Junction and South Refuge.
 The terrain has rolling hills, woodland, rocks, grass and open roads.
-Imported assets form solid exterior buildings and six open walk-in shelters;
+Authored collision forms solid exterior buildings and six open walk-in shelters;
 most other buildings are exterior-only. MultiMesh batches group vegetation
-in spatial chunks; distant infected stop movement and the renderer remains
-GL Compatibility for modest PCs.
+in spatial chunks; distant infected stop movement and the Compatibility renderer remains available for modest PCs.
 
 ## Survival
 
@@ -54,15 +53,13 @@ autosaves and saves at key interactions.
 
 ## Art and limitations
 
-See [asset provenance](assets/kenney/README.md) and
-[asset manifest](assets/asset-manifest.json). All imported props/characters are
-original CC0 Kenney GLB files copied from a pinned mirror, not generated or
-extracted from another game. Terrain is original procedural level geometry.
-The art is still low-poly/stylized, not final realistic production character
-or environmental art. There is no fully editable base-building, combat
-equipment, multiplayer/account login, connected backend, navmesh AI, audio,
-weather system, final interior set or console/exported release yet. No
-photorealism or performance target on specific hardware is claimed.
+See [realistic asset installation and checklist](ASSET_PIPELINE.md).
+The runtime uses the strict new external PBR slot registry. Run the free
+starter installer to add the real sky, ground textures and selected props.
+Unfilled slots display explicit missing-asset diagnostics, not stylized
+vendor art. Some manual architecture and humanoid slots still need licensed,
+validated source models. There is no finished multiplayer, connected backend,
+full base building, navmesh AI, audio, weather system, or exported release yet.
 
 ## Validation
 

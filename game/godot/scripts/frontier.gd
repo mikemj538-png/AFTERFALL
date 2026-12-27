@@ -71,7 +71,7 @@ func _terrain() -> void:
     var v := PackedVector3Array()
     var normals := PackedVector3Array()
     var uv := PackedVector2Array()
-    var colors := PackedColorArray()
+    var tangents := PackedFloat32Array()
     var idx := PackedInt32Array()
     for iz in range(columns):
         var z := -HALF + iz * STEP
@@ -83,12 +83,8 @@ func _terrain() -> void:
             var dz := (height_at(x,z+0.8)-height_at(x,z-0.8))/1.6
             normals.append(Vector3(-dx,1,-dz).normalized())
             uv.append(Vector2(x,z) * 0.29)
-            var variation := 0.5 + 0.5 * sin(x*0.13+z*0.14)*cos(z*0.09-x*0.12)
-            var turf := Color(0.42,0.48,0.32).lerp(Color(0.60,0.60,0.47),variation)
-            var road := 1.0 - smoothstep(3.2,7.0,distance_to_road(Vector2(x,z)))
-            var core := 1.0-smoothstep(58.0,80.0,maxf(absf(x),absf(z+10.0)))
-            turf = turf.lerp(Color(0.55,0.57,0.49),core)
-            colors.append(turf.lerp(Color(0.38,0.39,0.35),road))
+            var tangent := Vector3(1, dx, 0).normalized()
+            tangents.append_array(PackedFloat32Array([tangent.x, tangent.y, tangent.z, -1.0]))
             if ix < columns-1 and iz < columns-1:
                 var a := iz*columns+ix
                 idx.append_array(PackedInt32Array([a,a+1,a+columns,a+1,a+columns+1,a+columns]))
@@ -97,22 +93,33 @@ func _terrain() -> void:
     arrays[Mesh.ARRAY_VERTEX] = v
     arrays[Mesh.ARRAY_NORMAL] = normals
     arrays[Mesh.ARRAY_TEX_UV] = uv
-    arrays[Mesh.ARRAY_COLOR] = colors
+    arrays[Mesh.ARRAY_TANGENT] = tangents
     arrays[Mesh.ARRAY_INDEX] = idx
     var terrain_mesh := ArrayMesh.new()
     terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
     var material: Material
-    if DisplayServer.get_name() == "headless":
-        # The dummy rendering backend cannot manage a custom shader material.
-        var fallback := StandardMaterial3D.new()
-        fallback.albedo_texture = preload("res://assets/kenney/retro-urban/Textures/dirt.png")
-        fallback.vertex_color_use_as_albedo = true
-        material = fallback
-    else:
+    var maps := {}
+    var complete := true
+    for layer in ["asphalt", "dirt", "mud", "dead_grass"]:
+        for channel in ["albedo", "normal_gl", "roughness"]:
+            var tex := ART.texture("textures/%s/%s.jpg" % [layer, channel])
+            maps[layer + "_" + channel] = tex
+            complete = complete and tex != null
+    if complete and DisplayServer.get_name() != "headless":
         var terrain_material := ShaderMaterial.new()
         terrain_material.shader = load("res://shaders/terrain.gdshader") as Shader
-        terrain_material.set_shader_parameter("source_dirt",preload("res://assets/kenney/retro-urban/Textures/dirt.png"))
+        for key in maps:
+            terrain_material.set_shader_parameter(key, maps[key])
         material = terrain_material
+    else:
+        # Neutral diagnostic geometry; do not pretend this is finished art.
+        var fallback := StandardMaterial3D.new()
+        fallback.albedo_color = Color(0.29, 0.29, 0.29)
+        fallback.roughness = 0.92
+        material = fallback
+        if not complete:
+            ART.report_missing("terrain", "install all four PBR texture sets")
+            ART._label(self, "terrain PBR maps", Vector3(0, 1, 42))
     var ground := MeshInstance3D.new()
     ground.name = "FrontierTerrain"
     ground.mesh = terrain_mesh
@@ -131,12 +138,7 @@ func _terrain() -> void:
         ART.box_collision(self,Vector3(0,16,side),Vector3(HALF*2,60,0.5))
 
 func _road_details() -> void:
-    # Extend the district's existing asphalt into the countryside. Junction
-    # cross routes are dirt tracks visible in the terrain's material.
-    for z in range(-264,-75,12):
-        ART.instance(self, URBAN+"road-asphalt-straight", Vector3(0,0.015,z), Vector3(8,0.018,12), 0, ASH)
-    for z in range(58,255,12):
-        ART.instance(self, URBAN+"road-asphalt-straight", Vector3(0,0.015,z), Vector3(8,0.018,12), 0, ASH)
+    # Road surfaces are handled by the terrain shader.
     for z in [-178,-112,105,180]:
         ART.instance(self, URBAN+"detail-light-single",Vector3(6,0,z),Vector3(0.44,5.6,1.3),PI/2,METAL)
     for p in [Vector3(-5,0,-123),Vector3(5,0,133),Vector3(-132,0,84),Vector3(189,0,-150)]:
@@ -187,6 +189,7 @@ func _settlements() -> void:
     for entry in [[Vector3(-15,0,-14),"building-a",Vector3(17,10,13)],[Vector3(14,0,-14),"building-f",Vector3(16,13,13)]]:
         ART.instance(depot,"city-industrial/"+entry[1],entry[0],entry[2],PI,METAL,true)
     _shelter(depot,Vector3(14,0,15))
+    ART.instance(depot,"props/shipping-container",Vector3(26,0,-19),Vector3(2.44,2.59,6.06),0,METAL,true)
     for x in [-20.0,-16.0,-12.0]:
         ART.instance(depot,SURVIVAL+"box-large",Vector3(x,0,14),Vector3(2.7,2.3,2.7),0,METAL,true)
     ART.instance(depot,URBAN+"truck-grey",Vector3(-12,0,6),Vector3(2.6,3.0,5.5),PI/2,ASH,true)

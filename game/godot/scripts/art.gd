@@ -1,38 +1,161 @@
 extends RefCounted
 class_name AfterfallArt
 
-const ROOT := "res://assets/kenney/"
+const ROOT := "res://public/assets/"
 const WORLD_LAYER := 4
 static var _scenes: Dictionary = {}
+static var _slots: Dictionary = {}
+static var _missing: Dictionary = {}
 
-# Only vendor geometry is instantiated here; collision primitives are separate.
-static func instance(parent: Node3D, asset: String, pos: Vector3, size: Vector3, yaw := 0.0, tint := Color.WHITE, solid := false) -> Node3D:
-    if not _scenes.has(asset):
-        _scenes[asset] = load(ROOT + asset + ".glb")
-    var packed := _scenes[asset] as PackedScene
-    assert(packed != null, "Missing asset: " + asset)
+static func slots() -> Dictionary:
+    if _slots.is_empty():
+        _slots = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "asset_slots.json"))
+    return _slots
+
+static func missing_count() -> int:
+    return _missing.size()
+
+static func report_missing(key: String, reason: String) -> void:
+    if not _missing.has(key):
+        _missing[key] = reason
+        print("[MISSING_ASSET] ", key, ": ", reason)
+
+static func texture(path: String) -> Texture2D:
+    if ResourceLoader.exists(ROOT + path):
+        return load(ROOT + path) as Texture2D
+    report_missing(path, "expected imported texture")
+    return null
+
+static func _scene(asset: String) -> PackedScene:
+    if _scenes.has(asset):
+        return _scenes[asset]
+    var row: Dictionary = slots().get(asset, {})
+    var path: String = ROOT + row.get("path", "")
+    var packed: PackedScene
+    if not row.is_empty():
+        for extension in ["glb", "gltf"]:
+            var candidate: String = path.get_basename() + "." + extension
+            if ResourceLoader.exists(candidate):
+                packed = load(candidate) as PackedScene
+                if packed != null:
+                    break
+    if packed == null:
+        report_missing(asset, path if not row.is_empty() else "unregistered asset slot")
+    else:
+        var probe := packed.instantiate()
+        var valid := _has_pbr(probe)
+        if asset.begins_with("character/"):
+            valid = valid and not probe.find_children("*", "Skeleton3D", true, false).is_empty()
+            var anim := animator(probe as Node3D)
+            valid = valid and anim != null and _clip_name(anim, "idle") != "" and _clip_name(anim, "walk") != ""
+        probe.free()
+        if not valid:
+            report_missing(asset, "rejected: needs textured PBR mesh surfaces; characters need skeleton and animations")
+            packed = null
+    _scenes[asset] = packed
+    return packed
+
+# Imported materials stay intact: no destructive tinting or synthetic textures.
+# Base colour, normal and roughness maps are mandatory. A scalar metalness
+# of zero is physically correct for nonconductors; metals need a map.
+static func _has_pbr(model: Node) -> bool:
+    var found := false
+    for child in model.find_children("*", "MeshInstance3D", true, false):
+        var mesh := child as MeshInstance3D
+        if mesh.mesh == null:
+            continue
+        for i in range(mesh.mesh.get_surface_count()):
+            var material := mesh.get_active_material(i) as BaseMaterial3D
+            if material == null or material.albedo_texture == null or material.normal_texture == null or not material.normal_enabled or material.roughness_texture == null:
+                return false
+            if material.metallic > 0.0 and material.metallic_texture == null:
+                return false
+            found = true
+    return found
+
+static func _debug_material() -> StandardMaterial3D:
+    var m := StandardMaterial3D.new()
+    m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    m.albedo_color = Color(0.83, 0.36, 0.12, 0.28)
+    return m
+
+static func missing_marker(parent: Node3D, asset: String, pos: Vector3, size: Vector3) -> void:
+    var box := BoxMesh.new()
+    box.size = size
+    box.material = _debug_material()
+    var placeholder := MeshInstance3D.new()
+    placeholder.name = "MISSING_ASSET"
+    placeholder.mesh = box
+    placeholder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    placeholder.position = pos + Vector3(0, size.y * 0.5, 0)
+    parent.add_child(placeholder)
+    _label(parent, asset, pos + Vector3(0, size.y + 0.18, 0))
+
+static func _label(parent: Node3D, asset: String, pos: Vector3) -> void:
+    var label := Label3D.new()
+    label.name = "MISSING_ASSET_Label"
+    if slots().has(asset):
+        asset = String(slots()[asset]["path"]).get_base_dir().get_file()
+    label.text = "[MISSING_ASSET]\n" + asset
+    label.font_size = 30
+    label.outline_size = 8
+    label.modulate = Color(1, 0.69, 0.38)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    label.pixel_size = 0.007
+    label.visibility_range_end = 40.0
+    label.position = pos
+    parent.add_child(label)
+
+static func instance(parent: Node3D, asset: String, pos: Vector3, size: Vector3, yaw := 0.0, _tint := Color.WHITE, solid := false) -> Node3D:
     var wrapper := Node3D.new()
     wrapper.name = asset.get_file().replace("-", "_")
     parent.add_child(wrapper)
-    var model := packed.instantiate() as Node3D
-    wrapper.add_child(model)
-    var bounds := model_bounds(model)
-    # Size in metres, centred horizontally and grounded at y=0.
-    # Zero-sized source dimensions (flat tiles) are not stretched.
-    var fit := Vector3(
-        size.x / maxf(bounds.size.x, 0.001) if size.x > 0.0 and bounds.size.x > 0.001 else 1.0,
-        size.y / maxf(bounds.size.y, 0.001) if size.y > 0.0 and bounds.size.y > 0.001 else 1.0,
-        size.z / maxf(bounds.size.z, 0.001) if size.z > 0.0 and bounds.size.z > 0.001 else 1.0)
-    model.scale = fit
-    model.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * fit
     wrapper.position = pos
     wrapper.rotation.y = yaw
-    if tint != Color.WHITE:
-        tint_model(model, tint)
+    var extent := Vector3(maxf(size.x, 0.12), maxf(size.y, 0.12), maxf(size.z, 0.12))
+    var packed := _scene(asset)
+    if packed != null:
+        var model := packed.instantiate() as Node3D
+        wrapper.add_child(model)
+        _disable_imported_collision(model)
+        var bounds := model_bounds(model)
+        var factor := _fit(bounds, size)
+        var fitted := bounds.size * factor
+        # Authored walkable modules must actually fit their collision plan.
+        if slots()[asset].get("modular", false) and not _module_fits(size, fitted):
+            report_missing(asset, "module dimensions mismatch authored collision")
+            model.free()
+            missing_marker(wrapper, asset, Vector3.ZERO, extent)
+        else:
+            model.scale = Vector3.ONE * factor
+            model.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
+    else:
+        missing_marker(wrapper, asset, Vector3.ZERO, extent)
+    # Collision is independent of whether the artwork is present, preserving
+    # existing routes, openings, loot coordinates, and saved positions.
     if solid:
-        var extent := bounds.size * fit
-        box_collision(wrapper, Vector3(0, extent.y * 0.5, 0), Vector3(maxf(extent.x, 0.12), maxf(extent.y, 0.12), maxf(extent.z, 0.12)))
+        box_collision(wrapper, Vector3(0, extent.y * 0.5, 0), extent)
     return wrapper
+
+static func _disable_imported_collision(model: Node3D) -> void:
+    for child in model.find_children("*", "CollisionObject3D", true, false):
+        var collider := child as CollisionObject3D
+        collider.collision_layer = 0
+        collider.collision_mask = 0
+
+static func _fit(bounds: AABB, size: Vector3) -> float:
+    var factor := INF
+    for i in range(3):
+        if size[i] > 0 and bounds.size[i] > 0.001:
+            factor = minf(factor, size[i] / bounds.size[i])
+    return factor if is_finite(factor) else 1.0
+
+static func _module_fits(size: Vector3, fitted: Vector3) -> bool:
+    for i in range(3):
+        if size[i] > 0 and absf(size[i] - fitted[i]) > maxf(0.12, size[i] * 0.12):
+            return false
+    return true
 
 static func model_bounds(model: Node3D) -> AABB:
     var bounds := AABB()
@@ -47,23 +170,6 @@ static func model_bounds(model: Node3D) -> AABB:
         first = false
     return bounds
 
-static func tint_model(model: Node3D, tint: Color) -> void:
-    # Per-instance material overrides are visual-only. Godot's dummy
-    # backend cannot reliably free them on scene reload.
-    if DisplayServer.get_name() == "headless":
-        return
-    for child in model.find_children("*", "MeshInstance3D", true, false):
-        var mesh := child as MeshInstance3D
-        if mesh.mesh == null:
-            continue
-        for i in range(mesh.mesh.get_surface_count()):
-            var source := mesh.get_active_material(i) as StandardMaterial3D
-            if source != null:
-                var material := source.duplicate() as StandardMaterial3D
-                material.albedo_color *= tint
-                material.roughness = maxf(material.roughness, 0.82)
-                mesh.set_surface_override_material(i, material)
-
 static func box_collision(parent: Node3D, center: Vector3, extent: Vector3) -> StaticBody3D:
     var body := StaticBody3D.new()
     body.collision_layer = WORLD_LAYER
@@ -73,49 +179,77 @@ static func box_collision(parent: Node3D, center: Vector3, extent: Vector3) -> S
     shape.size = extent
     collision.shape = shape
     body.add_child(collision)
-    # Assign the transform before entering the physics world. Otherwise
-    # first-frame overlap queries can hit the collider at the origin.
     body.position = center
     parent.add_child(body)
     return body
 
-static func character(parent: Node3D, variant: String, tint: Color) -> Node3D:
-    var path := ROOT + "mini-characters/" + variant + ".glb"
-    var model := (load(path) as PackedScene).instantiate() as Node3D
-    parent.add_child(model)
+static func character(parent: Node3D, variant: String, _tint: Color) -> Node3D:
+    var asset := "character/survivor" if variant == "character-male-c" else "character/infected"
+    var wrapper := Node3D.new()
+    parent.add_child(wrapper)
+    var packed := _scene(asset)
+    if packed == null:
+        missing_marker(wrapper, asset, Vector3.ZERO, Vector3(0.65, 1.8, 0.45))
+        return wrapper
+    var model := packed.instantiate() as Node3D
+    wrapper.add_child(model)
+    _disable_imported_collision(model)
     var bounds := model_bounds(model)
-    var factor := 1.78 / bounds.size.y
+    var factor := 1.8 / maxf(bounds.size.y, 0.001)
     model.scale = Vector3.ONE * factor
-    model.position.y = -bounds.position.y * factor
-    tint_model(model, tint)
-    return model
+    model.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
+    return wrapper
 
 static func animator(model: Node3D) -> AnimationPlayer:
     var players := model.find_children("*", "AnimationPlayer", true, false)
     if players.is_empty():
         return null
-    var anim := players[0] as AnimationPlayer
-    # Imported clips share resources across instances; set only loop metadata.
-    for clip in ["idle", "walk", "sprint", "crouch", "fall"]:
-        if anim.has_animation(clip):
-            anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-    return anim
+    return players[0] as AnimationPlayer
+
+static func _clip_name(anim: AnimationPlayer, clip: String) -> String:
+    var aliases: Dictionary = {"sprint": ["run", "running"], "walk": ["walking"], "idle": ["standing"], "die": ["death"], "attack-melee-right": ["attack", "melee"]}
+    var names: Array = [clip] + aliases.get(clip, [])
+    for actual in anim.get_animation_list():
+        if String(actual).get_file().to_lower() in names:
+            return actual
+    return ""
 
 static func animate(anim: AnimationPlayer, clip: String, speed := 1.0) -> void:
-    if anim == null or not anim.has_animation(clip):
+    if anim == null:
         return
+    var actual := _clip_name(anim, clip)
+    if actual == "":
+        return
+    if clip in ["idle", "walk", "sprint", "crouch"]:
+        anim.get_animation(actual).loop_mode = Animation.LOOP_LINEAR
     anim.speed_scale = speed
-    if anim.current_animation != clip:
-        anim.play(clip, 0.13)
+    if anim.current_animation != actual:
+        anim.play(actual, 0.13)
 
-# Reuse vendor meshes in chunked MultiMeshes. The temporary source scene is
-# discarded after extracting each mesh transform; no fabricated model files.
-static func batch(parent: Node3D, asset: String, placements: Array, tint: Color) -> void:
+static func batch(parent: Node3D, asset: String, placements: Array, _tint: Color) -> void:
     if placements.is_empty():
         return
-    if not _scenes.has(asset):
-        _scenes[asset] = load(ROOT + asset + ".glb")
-    var source := (_scenes[asset] as PackedScene).instantiate() as Node3D
+    var packed := _scene(asset)
+    if packed == null:
+        # One diagnostic label per chunk, small orange boxes at each location.
+        var box := BoxMesh.new()
+        box.size = Vector3(0.35, 0.35, 0.35)
+        box.material = _debug_material()
+        var mm := MultiMesh.new()
+        mm.transform_format = MultiMesh.TRANSFORM_3D
+        mm.mesh = box
+        mm.instance_count = placements.size()
+        for i in range(placements.size()):
+            mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, placements[i][0] + Vector3.UP * 0.18))
+        var marker := MultiMeshInstance3D.new()
+        marker.name = "MISSING_ASSET_" + asset.get_file()
+        marker.multimesh = mm
+        marker.visibility_range_end = 45.0
+        marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        parent.add_child(marker)
+        _label(parent, asset, placements[0][0] + Vector3.UP)
+        return
+    var source := packed.instantiate() as Node3D
     parent.add_child(source)
     var bounds := model_bounds(source)
     var center := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
@@ -130,18 +264,13 @@ static func batch(parent: Node3D, asset: String, placements: Array, tint: Color)
         mm.instance_count = placements.size()
         for i in range(placements.size()):
             var p: Array = placements[i]
-            var size: Vector3 = p[1]
-            var scale_by := size / Vector3(maxf(bounds.size.x, 0.001), maxf(bounds.size.y, 0.001), maxf(bounds.size.z, 0.001))
-            var fit := Transform3D(Basis.from_scale(scale_by), -center * scale_by)
+            var factor := _fit(bounds, p[1])
+            var fit := Transform3D(Basis.from_scale(Vector3.ONE * factor), -center * factor)
             mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, p[2]), p[0]) * fit * relative)
         var batch_node := MultiMeshInstance3D.new()
         batch_node.name = asset.get_file().replace("-", "_")
         batch_node.multimesh = mm
-        var material := item.get_active_material(0) as StandardMaterial3D
-        if DisplayServer.get_name() != "headless" and material != null and item.mesh.get_surface_count() == 1:
-            var toned := material.duplicate() as StandardMaterial3D
-            toned.albedo_color *= tint
-            batch_node.material_override = toned
+        batch_node.material_override = item.material_override
         batch_node.visibility_range_end = 225.0
         batch_node.visibility_range_end_margin = 25.0
         parent.add_child(batch_node)

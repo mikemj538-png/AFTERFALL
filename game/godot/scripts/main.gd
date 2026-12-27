@@ -264,6 +264,9 @@ func _build_hud() -> void:
     clock_label = _label(brief_column, "", 15, Color(0.76,0.80,0.68))
     route_label = _label(brief_column, "", 16, Color(0.71, 0.83, 0.76))
 
+    if AfterfallArt.missing_count() > 0:
+        _label(brief_column, "[MISSING_ASSET] %d entries — see ASSET_PIPELINE.md" % AfterfallArt.missing_count(), 13, Color(1.0, 0.67, 0.39))
+
     var mission := _panel(ui, Vector2(1, 0), Vector2(-442, 22), Vector2(416, 116))
     var mission_column := VBoxContainer.new()
     mission.add_child(mission_column)
@@ -514,11 +517,11 @@ func _update_world_clock() -> void:
     var environment := (district.get_node("WorldEnvironment") as WorldEnvironment).environment
     sun.rotation_degrees.x = -maxf(7.0,solar*67.0)
     sun.rotation_degrees.y = -42.0+(world_minutes-570.0)*0.12
-    sun.light_energy = lerpf(0.08,1.15,day)
-    sun.light_color = Color(0.54,0.64,0.88).lerp(Color(1.0,0.91,0.75),day)
+    sun.light_energy = lerpf(0.04,0.58,day)
+    sun.light_color = Color(0.45,0.55,0.72).lerp(Color(0.80,0.86,0.91),day)
     environment.ambient_light_energy = lerpf(0.15,0.65,day)
     environment.background_energy_multiplier = lerpf(0.17,1.0,day)
-    environment.fog_light_color = Color(0.09,0.13,0.20).lerp(Color(0.49,0.55,0.55),day)
+    environment.fog_light_color = Color(0.09,0.13,0.20).lerp(Color(0.45,0.49,0.51),day)
 
 func _discover_location() -> void:
     var location := AfterfallFrontier.nearest_location(Vector2(player.global_position.x,player.global_position.z))
