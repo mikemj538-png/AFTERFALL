@@ -38,13 +38,30 @@ func _run() -> void:
     check(AfterfallArt.slots().has("character/survivor") and AfterfallArt.slots().has("retro-urban/wall-a-flat"), "Realistic asset slot registry loaded")
     check(game.get_node("AshenDistrict").find_children("*", "MeshInstance3D", true, false).size() > 100, "Environment has imported meshes or explicit diagnostic geometry")
     check(player._animator != null or not player.find_children("MISSING_ASSET*", "Label3D", true, false).is_empty(), "Character has imported animation or explicit missing label")
-    for asset in ["retro-urban/detail-barrier-strong-damaged", "survival/box-large", "food/ration", "survival/bottle-large"]:
+    for asset in ["character/survivor", "character/infected", "retro-urban/detail-barrier-strong-damaged", "survival/box-large", "food/ration", "survival/bottle-large"]:
         var row: Dictionary = AfterfallArt.slots()[asset]
         var stem: String = AfterfallArt.ROOT + String(row["path"]).get_basename()
         if ResourceLoader.exists(stem + ".glb") or ResourceLoader.exists(stem + ".gltf") or ResourceLoader.exists(stem + ".fbx"):
             check(AfterfallArt._scene(asset) != null, "Real downloaded PBR scene passes import validation: " + asset)
         else:
             check(AfterfallArt._scene(asset) == null, "Absent model is not silently replaced: " + asset)
+
+    if AfterfallArt._scene("character/survivor") != null:
+        check(player._animator != null, "Installed survivor drives the player animation controller")
+        for clip in ["idle", "walk", "sprint", "crouch", "jump", "fall", "die"]:
+            var actual := AfterfallArt._clip_name(player._animator, clip)
+            check(actual != "" and player._animator.get_animation(actual).get_track_count() > 0, "Survivor has animated " + clip)
+    if AfterfallArt._scene("character/infected") != null:
+        var found_infected := false
+        for infected in game.get_children():
+            if infected is AfterfallInfected:
+                found_infected = true
+                check(infected._animator != null, "Installed infected drives its animation controller")
+                for clip in ["idle", "walk", "attack-melee-right", "die"]:
+                    var actual := AfterfallArt._clip_name(infected._animator, clip)
+                    check(actual != "" and infected._animator.get_animation(actual).get_track_count() > 0, "Infected has animated " + clip)
+                break
+        check(found_infected, "Infected spawned for character validation")
 
     var anim_probe := AnimationPlayer.new()
     var lib := AnimationLibrary.new()

@@ -48,7 +48,7 @@ static func _scene(asset: String) -> PackedScene:
                 rejected = true
                 continue
             probe.set_meta("afterfall_slot", asset)
-            var valid := _has_pbr(probe)
+            var valid := _has_pbr(probe, row.get("scalar_roughness_materials", []))
             if asset.begins_with("character/"):
                 valid = valid and not probe.find_children("*", "Skeleton3D", true, false).is_empty()
                 var anim := animator(probe)
@@ -65,9 +65,10 @@ static func _scene(asset: String) -> PackedScene:
     return packed
 
 # Imported materials stay intact: no destructive tinting or synthetic textures.
-# Base colour, normal and roughness maps are mandatory. A scalar metalness
-# of zero is physically correct for nonconductors; metals need a map.
-static func _has_pbr(model: Node) -> bool:
+# Base colour and normal maps are mandatory. Roughness maps are mandatory
+# except explicitly audited, nonmetal character surfaces with no source map.
+# A scalar metalness of zero is physically correct for nonconductors.
+static func _has_pbr(model: Node, scalar_roughness_materials: Array = []) -> bool:
     var found := false
     for child in model.find_children("*", "MeshInstance3D", true, false):
         var mesh := child as MeshInstance3D
@@ -75,8 +76,11 @@ static func _has_pbr(model: Node) -> bool:
             continue
         for i in range(mesh.mesh.get_surface_count()):
             var material := mesh.get_active_material(i) as BaseMaterial3D
-            if material == null or material.albedo_texture == null or material.normal_texture == null or not material.normal_enabled or material.roughness_texture == null:
+            if material == null or material.albedo_texture == null or material.normal_texture == null or not material.normal_enabled:
                 return false
+            if material.roughness_texture == null:
+                if material.metallic != 0.0 or String(material.resource_name) not in scalar_roughness_materials:
+                    return false
             if material.metallic > 0.0 and material.metallic_texture == null:
                 return false
             found = true

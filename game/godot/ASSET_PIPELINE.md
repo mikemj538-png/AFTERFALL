@@ -218,3 +218,34 @@ correct facing and name the exact AnimationPlayer clips (e.g. library/Walk).
 No character has been marked approved or installed until that actual file
 passes material, skeleton, Idle and Walk checks. Raw restricted-license
 model assets remain local by default.
+
+### Private character pack installation
+
+The owner-supplied FBX and original texture archives can be installed as a
+portable GLB at `public/assets/models/characters/survivor/scene.glb`.
+The owner-supplied rigged infected is installed at
+`public/assets/models/characters/infected/scene.glb`.
+Extract the private pack at the repository root, close and reopen the Godot
+project, and let Godot import both files before running. No Unreal installation
+is needed. Do not commit the character binaries or redistribute them separately;
+review the original licenses before shipping a public game.
+
+The survivor uses recovered original colour, normal, and packed ORM textures;
+texture dimensions are capped at 2048px. Hair, eyes and lashes retain their
+original colour and normal maps with nonmetal scalar roughness, since no original
+roughness maps were supplied for those surfaces. Only their exact material
+names are allowlisted in the survivor slot. Brow roughness uses its original map.
+Hair/brows/lashes use alpha cutout. The skin atlas in the supplied texture
+archives is different from the FBX layout, so UV remapping is approximate;
+original matching UDIMs would allow a more precise result.
+The untextured hidden mouth interior is omitted; there is no facial animation.
+The supplied infected retains its original mesh, rig and PBR maps.
+
+Animation clips are retargeted onto the original skeletons from Quaternius'
+[Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)
+(CC0). The source reference mannequin is not included. Movement remains
+controlled by Godot, with horizontal root motion removed. The survivor includes
+idle, walk, sprint, crouch, jump, fall and die; the infected includes idle, walk,
+attack-melee-right and die. Original high-detail survivor geometry is preserved
+to avoid damaging skin weights; further optimization and visual animation
+polish may be needed on lower-end hardware.

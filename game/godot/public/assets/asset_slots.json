@@ -25,6 +25,11 @@
     "animation_map": {},
     "modular": false,
     "path": "models/characters/survivor/scene.glb",
+    "scalar_roughness_materials": [
+      "AF_Eye_Dielectric",
+      "AF_Hair_Dielectric",
+      "AF_Lash_Dielectric"
+    ],
     "source": "https://www.cgtrader.com/free-3d-models/character/man/survival-character",
     "yaw_degrees": 0.0
   },
