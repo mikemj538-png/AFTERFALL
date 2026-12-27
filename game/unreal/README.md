@@ -1,6 +1,6 @@
 # AFTERFALL — Unreal Engine 5.9 project
 
-This directory contains the Phase 1 C++ project scaffold and first-playable prototype foundation for AFTERFALL. The GDD target is Unreal Engine **5.9**. Static CI validation checks project structure and source contracts; it does not compile Unreal C++.
+This directory contains the Phase 1 C++ project scaffold and first-playable Unreal prototype foundation for AFTERFALL. A separate browser field test lives in `prototype-web/` for quick survival-loop testing. The GDD target is Unreal Engine **5.9**. Static CI validation checks project structure and source contracts; it does not compile Unreal C++.
 
 ## Included
 - Game, Editor, and Dedicated Server target definitions.
