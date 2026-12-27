@@ -29,3 +29,15 @@ Explore the Ashen District, collect three supply crates, avoid infected that pur
 - Infected AI now has patrol, detection, pursuit and return-to-area/search states. Sprinting increases detection distance; the HUD reports quiet, nearby or hunting threat status.
 - Ambient ash particles and a flickering extraction beacon improve atmosphere.
 - These are still procedural prototype assets and lightweight behavior logic, not final photorealistic models, motion-captured animation, navigation-mesh AI or production VFX.
+
+## Scavenging and field supplies
+
+The district now contains optional scrap and medical pickups in addition to the three mission supply crates.
+
+- Press **E** near a pickup to scavenge it.
+- Scrap is tracked in the field inventory.
+- Medical supplies are tracked separately; press **Q** to use one and restore up to 35 condition points.
+- The HUD displays scrap and medical counts.
+- Pickups respawn when a new run starts.
+
+These are prototype survival-loop systems. Scrap is currently a tracked resource only; crafting and persistent storage are not implemented.
