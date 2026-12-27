@@ -1,14 +1,16 @@
-name: Unreal Scaffold Validation
+name: Unreal Scaffold and Browser Prototype Validation
 
 on:
   push:
     branches: [main]
     paths:
       - "game/unreal/**"
+      - "prototype-web/**"
       - ".github/workflows/unreal-scaffold.yml"
   pull_request:
     paths:
       - "game/unreal/**"
+      - "prototype-web/**"
       - ".github/workflows/unreal-scaffold.yml"
   workflow_dispatch:
 
@@ -16,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: unreal-scaffold-\${{ github.ref }}
+  group: afterfall-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,3 +34,5 @@ jobs:
           node-version: 22
       - name: Validate Unreal project structure
         run: node game/unreal/scripts/validate-scaffold.mjs
+      - name: Validate browser prototype
+        run: node prototype-web/validate.mjs
