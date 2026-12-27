@@ -4,7 +4,9 @@ const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
 const start = html.indexOf('<script type="module">');
 const end = html.indexOf('</script>', start);
 assert.ok(start >= 0 && end > start, '3D module script is required.');
-const source = html.slice(start + '<script type="module">'.length, end).replace(/^import \\* as THREE from .+;\\s*/m, 'const THREE = {};');
+const source = html.slice(start + '<script type="module">'.length, end).replace(/^import .*?;\\s*/m, 'const THREE = {};');
 new Function(source);
-for (const feature of ['three.module.js', 'new THREE.WebGLRenderer', 'const survivor=new THREE.Group()', 'function update(dt)', 'function interact()', 'infected', 'SUPPLY CRATE SECURED', 'PRESS E TO EXTRACT', 'requestPointerLock', 'player.stamina']) assert.ok(html.includes(feature), 'Missing 3D feature: '+feature);
+for (const feature of ['three.module.js', 'new THREE.WebGLRenderer', 'const survivor=new THREE.Group()', 'function update(dt)', 'function interact()', 'infected', 'SUPPLY CRATE SECURED', 'PRESS E TO EXTRACT', 'requestPointerLock', 'player.stamina']) {
+  assert.ok(html.includes(feature), 'Missing 3D feature: ' + feature);
+}
 process.stdout.write('AFTERFALL 3D prototype syntax and feature validation passed.\\n');
