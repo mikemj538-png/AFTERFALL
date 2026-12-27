@@ -13,6 +13,7 @@
 AAfterfallCharacter::AAfterfallCharacter()
 {
     PrimaryActorTick.bCanEverTick = false;
+    CurrentHealth = MaxHealth;
 
     GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
 
@@ -73,6 +74,22 @@ AAfterfallCharacter::AAfterfallCharacter()
     }
 
     ApplyCameraPerspective();
+}
+
+float AAfterfallCharacter::TakeDamage(const float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+    const float AppliedDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+    if (AppliedDamage > 0.0f && CurrentHealth > 0.0f)
+    {
+        CurrentHealth = FMath::Clamp(CurrentHealth - AppliedDamage, 0.0f, MaxHealth);
+        UE_LOG(LogTemp, Warning, TEXT("AFTERFALL survivor health: %.0f / %.0f"), CurrentHealth, MaxHealth);
+        if (CurrentHealth <= 0.0f)
+        {
+            GetCharacterMovement()->DisableMovement();
+            UE_LOG(LogTemp, Warning, TEXT("AFTERFALL survivor down. Respawn flow is not implemented yet."));
+        }
+    }
+    return AppliedDamage;
 }
 
 void AAfterfallCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
