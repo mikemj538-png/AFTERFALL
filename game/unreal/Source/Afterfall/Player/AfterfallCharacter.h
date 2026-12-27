@@ -45,11 +45,13 @@ protected:
 
 private:
     bool bIsFirstPerson = false;
-    bool bIsSprinting = false;
-
     void ApplyCameraPerspective();
     void MoveForward(float Value);
     void MoveRight(float Value);
+    void Turn(float Value);
+    void LookUp(float Value);
+    void HandleJumpPressed();
+    void HandleJumpReleased();
     void StartSprinting();
     void StopSprinting();
 };
