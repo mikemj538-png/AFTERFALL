@@ -5,7 +5,7 @@
 
 ## Decision
 
-Use Godot 4.6 with GDScript for the first native playable client. Keep the existing TypeScript + PostgreSQL backend engine-neutral. Use GLB/glTF as the preferred interchange format for the sourced visual asset pipeline.
+Use Godot 4.8 with GDScript for the first native playable client. Keep the existing TypeScript + PostgreSQL backend engine-neutral. Use GLB/glTF as the preferred interchange format for the sourced visual asset pipeline.
 
 ## Why
 
