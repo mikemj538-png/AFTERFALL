@@ -11,4 +11,5 @@ class AFTERFALL_API AAfterfallGameMode : public AGameModeBase
 
 public:
     AAfterfallGameMode();
+    virtual void BeginPlay() override;
 };
