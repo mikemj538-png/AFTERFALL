@@ -70,3 +70,8 @@ The Unreal source is a starter scaffold only. It has not yet been compiled in Un
 The registration-intent endpoint is still a validation stub. Account creation and identity linking are internal services for trusted, already-verified provider identities; provider OAuth/console token verification and session issuance are not implemented. The Unreal project has not yet been compiled in Unreal Editor and has no finished levels, animations, combat, weapons, networking, matchmaking, persistence, or polished UI. There is no live multiplayer service, anti-cheat integration, cloud deployment, or console certification.
 
 See docs/phase-1-checklist.md for the remaining work before the foundation can be considered production-ready.
+
+
+## Native client — Godot 4.8
+
+The first native playable client is being developed in [game/godot](game/godot/README.md). It is a local Ashen District survival field test; the TypeScript + PostgreSQL backend remains engine-neutral. The Unreal scaffold and browser prototypes are retained as historical/parallel prototypes and are not the active native client target.
