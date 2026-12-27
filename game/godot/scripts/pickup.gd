@@ -29,12 +29,13 @@ func _ready() -> void:
             asset = "survival/resource-wood"
             scale = Vector3(0.85,0.4,0.65)
         "food":
-            asset = "food/bread"
-            scale = Vector3(0.36,0.18,0.25)
+            asset = "food/ration"
+            # Four real shelf-stable items, fitted at the source model scale.
+            scale = Vector3(0.53,0.24,0.14)
             tint = Color(0.95,0.85,0.63)
         "water":
             asset = "survival/bottle-large"
-            scale = Vector3(0.22,0.5,0.22)
+            scale = Vector3(0.18,0.28,0.14)
             tint = Color(0.60,0.82,1.0)
     AfterfallArt.instance(self, asset, Vector3(0,-0.25,0),scale,0.2,tint)
     var marker := Label3D.new()

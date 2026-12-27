@@ -48,6 +48,46 @@
       "tier": "models",
       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg"
     },
+    "models/props/field_ration/long_life_food.bin": {
+      "bytes": 158640,
+      "license": "CC0-1.0",
+      "md5": "c2920566fe14cea54121ba23450af26b",
+      "source": "https://polyhaven.com/a/long_life_food",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/long_life_food/long_life_food.bin"
+    },
+    "models/props/field_ration/scene.gltf": {
+      "bytes": 7394,
+      "license": "CC0-1.0",
+      "md5": "fbdae30e5d57523abf1582a9c794ee79",
+      "source": "https://polyhaven.com/a/long_life_food",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/long_life_food/long_life_food_1k.gltf"
+    },
+    "models/props/field_ration/textures/long_life_food_arm_1k.jpg": {
+      "bytes": 853256,
+      "license": "CC0-1.0",
+      "md5": "417d9dc995b0aa98d18d8ff742a3ee6f",
+      "source": "https://polyhaven.com/a/long_life_food",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_arm_1k.jpg"
+    },
+    "models/props/field_ration/textures/long_life_food_diff_1k.jpg": {
+      "bytes": 715844,
+      "license": "CC0-1.0",
+      "md5": "572a480d7cf1b01e99c7b98dd21969dd",
+      "source": "https://polyhaven.com/a/long_life_food",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_diff_1k.jpg"
+    },
+    "models/props/field_ration/textures/long_life_food_nor_gl_1k.jpg": {
+      "bytes": 296773,
+      "license": "CC0-1.0",
+      "md5": "230043dc547be2c3be0d7895f317d36e",
+      "source": "https://polyhaven.com/a/long_life_food",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_nor_gl_1k.jpg"
+    },
     "models/props/loot_crate/old_military_crate.bin": {
       "bytes": 329004,
       "license": "CC0-1.0",
@@ -207,6 +247,46 @@
       "source": "https://polyhaven.com/a/rusted_wheel_rim_01",
       "tier": "models",
       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_wheel_rim_01/rusted_wheel_rim_01_nor_gl_1k.jpg"
+    },
+    "models/props/water_bottle/plastic_bottle_gallon.bin": {
+      "bytes": 313632,
+      "license": "CC0-1.0",
+      "md5": "6c2ca21c091dade524b0ea318ce0a8da",
+      "source": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_bottle_gallon/plastic_bottle_gallon.bin"
+    },
+    "models/props/water_bottle/scene.gltf": {
+      "bytes": 2868,
+      "license": "CC0-1.0",
+      "md5": "a420cbcc75b865e4a0c4f5ee1e4ce684",
+      "source": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_bottle_gallon/plastic_bottle_gallon_1k.gltf"
+    },
+    "models/props/water_bottle/textures/plastic_bottle_gallon_arm_1k.jpg": {
+      "bytes": 343990,
+      "license": "CC0-1.0",
+      "md5": "8d1149d4c332907ccaf2fda0a4d343c0",
+      "source": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_arm_1k.jpg"
+    },
+    "models/props/water_bottle/textures/plastic_bottle_gallon_diff_1k.jpg": {
+      "bytes": 317396,
+      "license": "CC0-1.0",
+      "md5": "e3655eb80c6bce520865a4f4a2b37bd9",
+      "source": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_diff_1k.jpg"
+    },
+    "models/props/water_bottle/textures/plastic_bottle_gallon_nor_gl_1k.jpg": {
+      "bytes": 407414,
+      "license": "CC0-1.0",
+      "md5": "9c8b20cae8a297d617ba3ec64ddb6209",
+      "source": "https://polyhaven.com/a/plastic_bottle_gallon",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg"
     },
     "models/vegetation/grass/grass_medium_01.bin": {
       "bytes": 1006632,

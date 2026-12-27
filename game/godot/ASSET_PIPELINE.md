@@ -50,7 +50,7 @@ game/godot/
       props/<slot>/scene.glb
 ```
 
-For every model use `scene.glb` (preferred) **or** `scene.gltf` plus its
+For every model use `scene.glb` (preferred), `scene.fbx` with imported PBR materials and animations, **or** `scene.gltf` plus its
 original .bin and textures alongside it. Do not rename the referenced
 dependencies. The registry specifies every exact slot. If both exist, GLB
 wins; restart the game after changing assets. Keep asset-specific material
@@ -78,6 +78,8 @@ maps supply detail, not the old tinted texture. All four sets are required.
 | Exact destination under models/ | Source (CC0) |
 |---|---|
 | `props/barrel/scene.gltf` | [Barrel 03](https://polyhaven.com/a/barrel_03) |
+| `props/field_ration/scene.gltf` | [Long Life Food](https://polyhaven.com/a/long_life_food) |
+| `props/water_bottle/scene.gltf` | [Plastic Bottle Gallon](https://polyhaven.com/a/plastic_bottle_gallon) |
 | `props/loot_crate/scene.gltf` | [Old Military Crate](https://polyhaven.com/a/old_military_crate) |
 | `props/road_barrier/scene.gltf` | [Concrete Road Barrier](https://polyhaven.com/a/concrete_road_barrier) |
 | `props/street_lamp/scene.gltf` | [Street Lamp 01](https://polyhaven.com/a/street_lamp_01) |
@@ -94,7 +96,7 @@ imported as a real mesh, but the raw set did not match the 4 x 1.2 x 0.25 m
 authored segment. Select and fit an actual segment before exporting it to
 `models/architecture/fence/scene.glb`; it is intentionally not auto-installed.
 
-These are **candidates**, not verified imports. Sketchfab listings show free downloadable CC Attribution assets; confirm exact license/version and author on download, retain credit, and inspect PBR maps and proportions before use. Do not use noncommercial, no-derivatives, game rips, or branded assets. Some scans lack normal/roughness maps and must be rejected or professionally baked from actual source geometry (not generated meshes). The character scan is not rigged; it needs a skeleton and genuine animation clips before acceptance.
+These are **candidates**, not verified imports. Sketchfab listings show free downloadable CC Attribution assets; confirm exact license/version and author on download, retain credit, and inspect PBR maps and proportions before use. Do not use noncommercial, no-derivatives, game rips, or branded assets. Some scans lack normal/roughness maps and must be rejected or professionally baked from actual source geometry (not generated meshes). Character candidates supplied as FBX need the actual rig, embedded or linked textures, and usable locomotion clips before acceptance.
 
 | Destination under models/ | Candidate / required geometry |
 |---|---|
@@ -114,17 +116,15 @@ These are **candidates**, not verified imports. Sketchfab listings show free dow
 | `architecture/stairs/scene.glb` | Unfilled — locate a licensed original stairs with required PBR maps |
 | `architecture/warehouse/scene.glb` | [Candidate source](https://sketchfab.com/3d-models/abandoned-warehouse-698a34300af34095ac6593f348585daa) |
 | `architecture/window_wall/scene.glb` | Unfilled — locate a licensed original window wall with required PBR maps |
-| `characters/infected/scene.glb` | [Candidate source](https://sketchfab.com/3d-models/zombie-rigged-animated-131688807ad444609ed9b2ed572dc4aa) |
-| `characters/survivor/scene.glb` | [Candidate source](https://sketchfab.com/3d-models/a-pose-male-full-body-3d-scan-78c2d136f91c46a8a696d5bacfde2daf) |
+| `characters/infected/scene.glb` | [Free Low Poly Zombie (Rigged)](https://sketchfab.com/3d-models/free-low-poly-zombie-rigged-ca7e773f9d4848179be7b22263967913) — unverified listing; owner-provided archive/license needed |
+| `characters/survivor/scene.glb` | [FREE Survival Character](https://www.cgtrader.com/free-3d-models/character/man/survival-character) — listing, owner-provided FBX/texture archive needed |
 | `props/bedroll/scene.glb` | Unfilled — locate a licensed original bedroll with required PBR maps |
-| `props/bread/scene.glb` | Unfilled — locate a licensed original bread with required PBR maps |
 | `props/dumpster/scene.glb` | Unfilled — locate a licensed original dumpster with required PBR maps |
 | `props/firepit/scene.glb` | Unfilled — locate a licensed original firepit with required PBR maps |
 | `props/firewood/scene.glb` | Unfilled — locate a licensed original firewood with required PBR maps |
 | `props/scrap_wood/scene.glb` | Unfilled — locate a licensed original scrap wood with required PBR maps |
 | `props/shipping_container/scene.glb` | [Candidate source](https://sketchfab.com/3d-models/post-apocalyptic-shipping-container-fa3e0b6d1b5d4756827ef06fd2c8516d) |
 | `props/tent/scene.glb` | Unfilled — locate a licensed original tent with required PBR maps |
-| `props/water_bottle/scene.glb` | Unfilled — locate a licensed original water bottle with required PBR maps |
 | `props/workbench/scene.glb` | Unfilled — locate a licensed original workbench with required PBR maps |
 | `vegetation/pine_01/scene.glb` | [Candidate source](https://sketchfab.com/3d-models/spruce-trees-43b4157fe30245a88e07141ad39bec27) |
 | `vegetation/pine_02/scene.glb` | [Candidate source](https://sketchfab.com/3d-models/spruce-trees-43b4157fe30245a88e07141ad39bec27) |
@@ -193,3 +193,28 @@ The bare checkout is intentionally diagnostic. The GitHub regression
 validates collision, movement, pickups, map, camp and saves. The preview
 uses the Compatibility renderer for software-rendered CI; it is **not** a
 Forward+ visual/performance certification.
+
+
+## User-supplied characters
+
+The Arberry CGTrader survivor listing is free and advertises FBX, Blender
+and separate textures, but lists a Royalty Free (no AI) license. Do not
+redistribute its raw files or assume permission for unrestricted use. The
+original downloaded asset archive and applicable license are needed before
+integration. The codersan itch.io candidate advertises only an albedo map;
+it is not approved by the strict PBR contract as listed. NiloJoe's zombie
+listing could not be verified; provide its original ZIP and license. Tag
+pages and collections are discovery sources, not individual licensed assets.
+The FreeStylized pack is not selected because the current direction is gritty
+realism. Abandoned Construction is an interior HDRI, not outdoor sky.
+
+Character slot names are `scene.glb`, `scene.gltf` or `scene.fbx`. For FBX
+retain the source texture dependencies; import/assign the maps in Godot.
+For independently exported animation FBX files, combine/retarget the
+animations on the exact skeleton and export a single scene. Do not substitute
+animations from unrelated skeletons without retargeting. Optional per-character
+`yaw_degrees` and `animation_map` in asset_slots.json let the integrator
+correct facing and name the exact AnimationPlayer clips (e.g. library/Walk).
+No character has been marked approved or installed until that actual file
+passes material, skeleton, Idle and Walk checks. Raw restricted-license
+model assets remain local by default.

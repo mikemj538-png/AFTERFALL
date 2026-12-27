@@ -1,1 +1,1 @@
-Place a licensed, PBR-textured scene.glb or scene.gltf here. Preserve glTF dependencies. See ../../../../../ASSET_PIPELINE.md.
+Original CC0 plastic_bottle_gallon from Poly Haven. Run install-realistic-assets.ps1 for the glTF and all PBR dependencies. See ASSET_PIPELINE.md.

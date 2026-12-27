@@ -15,14 +15,18 @@
     "source": ""
   },
   "character/infected": {
+    "animation_map": {},
     "modular": false,
     "path": "models/characters/infected/scene.glb",
-    "source": "https://sketchfab.com/3d-models/zombie-rigged-animated-131688807ad444609ed9b2ed572dc4aa"
+    "source": "https://sketchfab.com/3d-models/free-low-poly-zombie-rigged-ca7e773f9d4848179be7b22263967913",
+    "yaw_degrees": 0.0
   },
   "character/survivor": {
+    "animation_map": {},
     "modular": false,
     "path": "models/characters/survivor/scene.glb",
-    "source": "https://sketchfab.com/3d-models/a-pose-male-full-body-3d-scan-78c2d136f91c46a8a696d5bacfde2daf"
+    "source": "https://www.cgtrader.com/free-3d-models/character/man/survival-character",
+    "yaw_degrees": 0.0
   },
   "city-industrial/building-a": {
     "modular": false,
@@ -74,10 +78,10 @@
     "path": "models/architecture/concrete_slab/scene.glb",
     "source": ""
   },
-  "food/bread": {
+  "food/ration": {
     "modular": false,
-    "path": "models/props/bread/scene.glb",
-    "source": ""
+    "path": "models/props/field_ration/scene.glb",
+    "source": "https://polyhaven.com/a/long_life_food"
   },
   "nature/grass_leafsLarge": {
     "modular": false,
@@ -192,7 +196,7 @@
   "survival/bottle-large": {
     "modular": false,
     "path": "models/props/water_bottle/scene.glb",
-    "source": ""
+    "source": "https://polyhaven.com/a/plastic_bottle_gallon"
   },
   "survival/box-large": {
     "modular": false,

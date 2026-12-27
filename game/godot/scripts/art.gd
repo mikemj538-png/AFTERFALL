@@ -32,26 +32,35 @@ static func _scene(asset: String) -> PackedScene:
     var row: Dictionary = slots().get(asset, {})
     var path: String = ROOT + row.get("path", "")
     var packed: PackedScene
+    var rejected := false
     if not row.is_empty():
-        for extension in ["glb", "gltf"]:
+        # Native ufbx import is supported too. GLB remains preferred so
+        # textures and rig dependencies can be bundled in one portable file.
+        for extension in ["glb", "gltf", "fbx"]:
             var candidate: String = path.get_basename() + "." + extension
-            if ResourceLoader.exists(candidate):
-                packed = load(candidate) as PackedScene
-                if packed != null:
-                    break
+            if not ResourceLoader.exists(candidate):
+                continue
+            var scene := load(candidate) as PackedScene
+            if scene == null:
+                continue
+            var probe := scene.instantiate() as Node3D
+            if probe == null:
+                rejected = true
+                continue
+            probe.set_meta("afterfall_slot", asset)
+            var valid := _has_pbr(probe)
+            if asset.begins_with("character/"):
+                valid = valid and not probe.find_children("*", "Skeleton3D", true, false).is_empty()
+                var anim := animator(probe)
+                valid = valid and anim != null and _clip_name(anim, "idle") != "" and _clip_name(anim, "walk") != ""
+            probe.free()
+            if valid:
+                packed = scene
+                break
+            rejected = true
     if packed == null:
-        report_missing(asset, path if not row.is_empty() else "unregistered asset slot")
-    else:
-        var probe := packed.instantiate()
-        var valid := _has_pbr(probe)
-        if asset.begins_with("character/"):
-            valid = valid and not probe.find_children("*", "Skeleton3D", true, false).is_empty()
-            var anim := animator(probe as Node3D)
-            valid = valid and anim != null and _clip_name(anim, "idle") != "" and _clip_name(anim, "walk") != ""
-        probe.free()
-        if not valid:
-            report_missing(asset, "rejected: needs textured PBR mesh surfaces; characters need skeleton and animations")
-            packed = null
+        var reason := "rejected: needs textured PBR mesh surfaces; characters need skeleton and idle/walk animations" if rejected else (path if not row.is_empty() else "unregistered asset slot")
+        report_missing(asset, reason)
     _scenes[asset] = packed
     return packed
 
@@ -187,6 +196,8 @@ static func character(parent: Node3D, variant: String, _tint: Color) -> Node3D:
     var asset := "character/survivor" if variant == "character-male-c" else "character/infected"
     var wrapper := Node3D.new()
     parent.add_child(wrapper)
+    wrapper.set_meta("afterfall_slot", asset)
+    wrapper.rotation_degrees.y = float(slots().get(asset, {}).get("yaw_degrees", 0.0))
     var packed := _scene(asset)
     if packed == null:
         missing_marker(wrapper, asset, Vector3.ZERO, Vector3(0.65, 1.8, 0.45))
@@ -204,14 +215,40 @@ static func animator(model: Node3D) -> AnimationPlayer:
     var players := model.find_children("*", "AnimationPlayer", true, false)
     if players.is_empty():
         return null
-    return players[0] as AnimationPlayer
+    var asset := String(model.get_meta("afterfall_slot", ""))
+    var mapping: Dictionary = slots().get(asset, {}).get("animation_map", {})
+    for node in players:
+        var anim := node as AnimationPlayer
+        anim.set_meta("afterfall_clip_map", mapping)
+        # FBX imports sometimes have multiple animation players (e.g.
+        # face and body). Select the body player that has both locomotion clips.
+        if _clip_name(anim, "idle") != "" and _clip_name(anim, "walk") != "":
+            return anim
+    return null
+
+static func _clip_key(value: String) -> String:
+    return value.get_file().to_lower().replace(" ", "").replace("_", "").replace("-", "")
 
 static func _clip_name(anim: AnimationPlayer, clip: String) -> String:
-    var aliases: Dictionary = {"sprint": ["run", "running"], "walk": ["walking"], "idle": ["standing"], "die": ["death"], "attack-melee-right": ["attack", "melee"]}
+    var mapping: Dictionary = anim.get_meta("afterfall_clip_map", {})
+    if mapping.has(clip):
+        var exact := String(mapping[clip])
+        return exact if anim.has_animation(exact) else ""
+    var aliases: Dictionary = {
+        "sprint": ["run", "running", "run_forward", "runforward"],
+        "walk": ["walking", "walk_forward", "walkforward"],
+        "idle": ["standing", "idle_01", "idle01", "standing_idle"],
+        "die": ["death"],
+        "attack-melee-right": ["attack", "melee"],
+        "crouch": ["crouching", "crouch_walk"],
+        "jump": ["jumping"],
+        "fall": ["falling"]
+    }
     var names: Array = [clip] + aliases.get(clip, [])
     for actual in anim.get_animation_list():
-        if String(actual).get_file().to_lower() in names:
-            return actual
+        for candidate in names:
+            if _clip_key(String(actual)) == _clip_key(String(candidate)):
+                return actual
     return ""
 
 static func animate(anim: AnimationPlayer, clip: String, speed := 1.0) -> void:

@@ -38,13 +38,23 @@ func _run() -> void:
     check(AfterfallArt.slots().has("character/survivor") and AfterfallArt.slots().has("retro-urban/wall-a-flat"), "Realistic asset slot registry loaded")
     check(game.get_node("AshenDistrict").find_children("*", "MeshInstance3D", true, false).size() > 100, "Environment has imported meshes or explicit diagnostic geometry")
     check(player._animator != null or not player.find_children("MISSING_ASSET*", "Label3D", true, false).is_empty(), "Character has imported animation or explicit missing label")
-    for asset in ["retro-urban/detail-barrier-strong-damaged", "survival/box-large"]:
+    for asset in ["retro-urban/detail-barrier-strong-damaged", "survival/box-large", "food/ration", "survival/bottle-large"]:
         var row: Dictionary = AfterfallArt.slots()[asset]
-        var gltf: String = AfterfallArt.ROOT + String(row["path"]).get_basename() + ".gltf"
-        if ResourceLoader.exists(gltf):
+        var stem: String = AfterfallArt.ROOT + String(row["path"]).get_basename()
+        if ResourceLoader.exists(stem + ".glb") or ResourceLoader.exists(stem + ".gltf") or ResourceLoader.exists(stem + ".fbx"):
             check(AfterfallArt._scene(asset) != null, "Real downloaded PBR scene passes import validation: " + asset)
         else:
             check(AfterfallArt._scene(asset) == null, "Absent model is not silently replaced: " + asset)
+
+    var anim_probe := AnimationPlayer.new()
+    var lib := AnimationLibrary.new()
+    for clip in ["Standing_Idle", "Walk Forward", "Imported_Run_02"]:
+        lib.add_animation(clip, Animation.new())
+    anim_probe.add_animation_library("body", lib)
+    check(AfterfallArt._clip_name(anim_probe, "idle") == "body/Standing_Idle" and AfterfallArt._clip_name(anim_probe, "walk") == "body/Walk Forward", "Common FBX locomotion names are resolved")
+    anim_probe.set_meta("afterfall_clip_map", {"sprint": "body/Imported_Run_02"})
+    check(AfterfallArt._clip_name(anim_probe, "sprint") == "body/Imported_Run_02", "Explicit imported clip mapping is resolved")
+    anim_probe.free()
 
     for infected in game.get_children():
         if infected is AfterfallInfected:
