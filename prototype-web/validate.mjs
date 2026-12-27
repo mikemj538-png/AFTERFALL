@@ -9,8 +9,8 @@ new Function(html.slice(scriptStart + 8, scriptEnd));
 
 for (const feature of [
   'AFTERFALL', 'ASHEN DISTRICT', 'Locate 3 supply caches',
-  'OBJECTIVE: Survive the infected encounter', 'function update(dt)',
-  'function draw()', 'function interact()', 'addEventListener("keydown"',
+  'Current objective', 'function update(dt)', 'function draw()',
+  'function interact()', 'addEventListener("keydown"',
   'PRESS E TO SCAVENGE', 'function finish(win)'
 ]) {
   assert.ok(html.includes(feature), `Browser prototype is missing: ${feature}`);
