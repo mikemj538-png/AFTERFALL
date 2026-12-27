@@ -19,7 +19,7 @@ button{width:100%;border:0;padding:14px;background:var(--acid);color:#11170f;fon
 <div id="hud">
  <div class="status panel"><div class="eyebrow">AFTERFALL // 3D FIELD TEST</div><div class="line"><span>CONDITION</span><b id="healthText">100 / 100</b></div><div class="track"><div class="fill" id="healthFill"></div></div><div class="line"><span>STAMINA</span><b id="staminaText">100%</b></div><div class="track"><div class="fill" id="staminaFill"></div></div><div class="line"><span>SUPPLIES</span><b id="supplyText">0 / 3</b></div></div>
  <div class="objective panel"><div class="eyebrow">CURRENT OBJECTIVE</div><strong id="objectiveText">Recover 3 supply crates</strong><small id="objectiveHint">Search the district. Avoid infected.</small></div>
- <div class="right panel">ASHEN DISTRICT<br>SECTOR 01 · SOLO TEST</div>
+ <div class="right panel"><span id="threatText">THREAT: QUIET</span><br>ASHEN DISTRICT · SECTOR 01</div>
  <div class="bottom panel" id="prompt">WASD MOVE · MOUSE LOOK · SHIFT SPRINT · SPACE JUMP · E INTERACT</div>
  <div class="toast panel" id="toast"></div>
 </div>
@@ -99,7 +99,7 @@ for(let i=0;i<7;i++){
  }
  part(z,new THREE.BoxGeometry(.38,.16,.12),dark,0,1.2,.18);
  z.position.set(-30+i*9,0,-4-(i%3)*12);scene.add(z);
- infected.push({group:z,speed:1.55+(i%3)*.24,attack:0,phase:i*1.7,arms:z.children.filter((_,j)=>j===5||j===8)});
+ infected.push({group:z,speed:1.45+(i%3)*.22,attack:0,phase:i*1.7,home:new THREE.Vector3(z.position.x,0,z.position.z),state:"patrol",alert:0,patrolAngle:i*2.4,patrolRadius:4+(i%3)*2,arms:[z.children[5],z.children[8]]});
 }
 const player={health:100,stamina:100,supplies:0,vy:0,onGround:true,yaw:0,pitch:-.18,invuln:0};const keys={};let active=false,ended=false,last=0,toastTimer=0,camDistance=6,mouseDown=false,prevX=0,prevY=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2}
@@ -108,12 +108,33 @@ function distXZ(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 function blocked(x,z){if(Math.abs(x)>85||Math.abs(z)>85)return true;return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.45&&Math.abs(z-o.z)<o.d/2+.45)}
 function interact(){let best=null,bd=2.8;for(const c of crates){if(c.taken)continue;const d=distXZ(survivor.position,c.group.position);if(d<bd){best=c;bd=d}}if(best){best.taken=true;best.group.visible=false;player.supplies++;toast('SUPPLY CRATE SECURED');hud();return}if(player.supplies===3&&distXZ(survivor.position,beacon.position)<4){finish(true);return}toast('NOTHING WITHIN REACH')}
 function finish(win){ended=true;active=false;document.exitPointerLock?.();$('hud').style.display='none';$('end').classList.remove('hidden');$('endEyebrow').textContent=win?'FIELD TEST COMPLETE':'FIELD TEST FAILED';$('endTitle').textContent=win?'EXTRACTED':'SIGNAL LOST';$('endDesc').textContent=win?'You recovered all three crates and reached extraction. The district is only the beginning.':'The district overwhelmed the run. Manage distance, stamina and your route.'}
-function start(){player.health=100;player.stamina=100;player.supplies=0;player.vy=0;player.onGround=true;survivor.position.set(0,0,8);crates.forEach(c=>{c.taken=false;c.group.visible=true});infected.forEach((z,i)=>z.group.position.set(-30+i*9,0,-4-(i%3)*12));hud();$('start').classList.add('hidden');$('end').classList.add('hidden');$('hud').style.display='block';active=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
+function start(){player.health=100;player.stamina=100;player.supplies=0;player.vy=0;player.onGround=true;survivor.position.set(0,0,8);crates.forEach(c=>{c.taken=false;c.group.visible=true});infected.forEach((z,i)=>{z.group.position.copy(z.home);z.state="patrol";z.alert=0;z.attack=0;});hud();$('start').classList.add('hidden');$('end').classList.add('hidden');$('hud').style.display='block';active=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
 function tNow(){return performance.now()/1000}
 function update(dt){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);const moving=move.lengthSq()>0;if(moving)move.normalize();const sprint=moving&&keys.shift&&player.stamina>1;const speed=sprint?7.2:4.2;if(sprint)player.stamina=Math.max(0,player.stamina-27*dt);else player.stamina=Math.min(100,player.stamina+17*dt);
 const nx=survivor.position.x+move.x*speed*dt,nz=survivor.position.z+move.z*speed*dt;if(!blocked(nx,survivor.position.z))survivor.position.x=nx;if(!blocked(survivor.position.x,nz))survivor.position.z=nz;if(moving)survivor.rotation.y=Math.atan2(move.x,move.z);const gait=moving?Math.sin(performance.now()*.012)*(sprint?0.9:0.55):0;for(let i=0;i<2;i++){legRig[i].rotation.x=(i===0?1:-1)*gait;armRig[i].rotation.x=(i===0?-1:1)*gait*.65;}
 player.vy-=17*dt;survivor.position.y+=player.vy*dt;if(survivor.position.y<=0){survivor.position.y=0;player.vy=0;player.onGround=true}
-player.invuln=Math.max(0,player.invuln-dt);for(const z of infected){z.group.children[0].rotation.z=Math.sin(tNow()*2+z.phase)*.035;const dx=survivor.position.x-z.group.position.x,dz=survivor.position.z-z.group.position.z,d=Math.hypot(dx,dz)||1;if(d>1.15){z.group.position.x+=dx/d*z.speed*dt;z.group.position.z+=dz/d*z.speed*dt;z.group.rotation.y=Math.atan2(dx,dz)}if(d<1.45&&z.attack<=0&&player.invuln<=0){player.health=Math.max(0,player.health-8);player.invuln=.85;z.attack=1.15;toast('INFECTED TOO CLOSE — CREATE DISTANCE')}z.attack=Math.max(0,z.attack-dt)}
+player.invuln=Math.max(0,player.invuln-dt);
+let nearbyThreat=0,activelyHunting=0;
+for(const z of infected){
+ const p=z.group.position,dx=survivor.position.x-p.x,dz=survivor.position.z-p.z,d=Math.hypot(dx,dz)||.001;
+ const sprintNoise=sprint?17:0,detectRange=sprintNoise?23:13;
+ if(d<detectRange){z.state="hunt";z.alert=5}else if(z.state==="hunt"){z.alert-=dt;if(z.alert<=0)z.state="search"}
+ if(z.state==="hunt"){
+   activelyHunting++;const pace=d<5?z.speed*1.12:z.speed;
+   if(d>1.25){p.x+=dx/d*pace*dt;p.z+=dz/d*pace*dt;z.group.rotation.y=Math.atan2(dx,dz)}
+ }else if(z.state==="search"){
+   z.alert-=dt;const hx=z.home.x-p.x,hz=z.home.z-p.z,hd=Math.hypot(hx,hz)||1;
+   if(hd>.8){p.x+=hx/hd*z.speed*.65*dt;p.z+=hz/hd*z.speed*.65*dt;z.group.rotation.y=Math.atan2(hx,hz)}else{z.state="patrol";z.alert=0}
+ }else{
+   z.patrolAngle+=dt*.22;const tx=z.home.x+Math.cos(z.patrolAngle)*z.patrolRadius,tz=z.home.z+Math.sin(z.patrolAngle)*z.patrolRadius;
+   const px=tx-p.x,pz=tz-p.z,pd=Math.hypot(px,pz)||1;if(pd>.65){p.x+=px/pd*z.speed*.27*dt;p.z+=pz/pd*z.speed*.27*dt;z.group.rotation.y=Math.atan2(px,pz)}
+ }
+ z.group.children[0].rotation.z=Math.sin(tNow()*5+z.phase)*.08;
+ z.arms[0].rotation.x=Math.sin(tNow()*3+z.phase)*.12;z.arms[1].rotation.x=-z.arms[0].rotation.x;
+ if(d<18)nearbyThreat++;if(d<1.5&&z.attack<=0&&player.invuln<=0){player.health=Math.max(0,player.health-8);player.invuln=.85;z.attack=1.15;toast("INFECTED TOO CLOSE — BREAK CONTACT")}
+ z.attack=Math.max(0,z.attack-dt);
+}
+$('threatText').textContent=activelyHunting?"THREAT: HUNTING":nearbyThreat?"THREAT: NEARBY":"THREAT: QUIET";
 const target=new THREE.Vector3(survivor.position.x,1.4,survivor.position.z);const offset=new THREE.Vector3(Math.sin(player.yaw)*camDistance,2.8+player.pitch*4,Math.cos(player.yaw)*camDistance);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);
 const nearCrate=crates.some(c=>!c.taken&&distXZ(survivor.position,c.group.position)<2.8);const nearBeacon=player.supplies===3&&distXZ(survivor.position,beacon.position)<4;$('prompt').textContent=nearCrate?'PRESS E TO COLLECT':nearBeacon?'PRESS E TO EXTRACT':'WASD MOVE · MOUSE LOOK · SHIFT SPRINT · SPACE JUMP · E INTERACT';
 if(player.health<=0)finish(false);if(player.supplies===3&&distXZ(survivor.position,beacon.position)<3.2)toastTimer=Math.max(toastTimer,0);
