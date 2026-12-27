@@ -22,6 +22,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "AFTERFALL|Survival")
     float GetCurrentHealth() const { return CurrentHealth; }
 
+    UFUNCTION(BlueprintPure, Category = "AFTERFALL|Survival")
+    float GetMaxHealth() const { return MaxHealth; }
+
     UFUNCTION(BlueprintCallable, Category = "AFTERFALL|Camera")
     void ToggleCameraPerspective();
 
