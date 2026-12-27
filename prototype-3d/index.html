@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERFALL — 3D Survivor Prototype</title>
+<style>
+:root{color-scheme:dark;--acid:#c2d99a;--panel:rgba(7,12,11,.82);--line:#b7c8b51f}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e0d;color:#edf1e9;font-family:Inter,system-ui,Segoe UI,sans-serif}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 12px 40px #0007}
+.status{position:absolute;left:22px;top:20px;width:245px;padding:13px 15px}.eyebrow{font-size:10px;letter-spacing:.23em;color:var(--acid);font-weight:850}.line{display:flex;justify-content:space-between;margin:10px 0 5px;font-size:11px;letter-spacing:.1em;color:#cbd4ca}.track{height:6px;background:#27312c;border-radius:9px;overflow:hidden}.fill{height:100%;width:100%}#healthFill{background:#c58b73}#staminaFill{background:#b8d58c}
+.objective{position:absolute;left:22px;top:153px;padding:12px 15px;width:245px}.objective strong{display:block;margin:7px 0;font-size:12px;letter-spacing:.08em}.objective small{color:#9ba99f;font-size:10px}
+.right{position:absolute;right:22px;top:20px;padding:12px 15px;text-align:right;font-size:10px;letter-spacing:.12em;color:#b5c0b6}.bottom{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 15px;font-size:11px;white-space:nowrap}.toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);padding:10px 15px;color:var(--acid);opacity:0;transition:opacity .2s}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#26362e99,#050908f5);z-index:5}.card{width:min(560px,calc(100vw - 34px));padding:34px;border:1px solid #d6e5d02b;background:#080e0ceF;box-shadow:0 25px 100px #000b}.brand{font-size:clamp(44px,8vw,76px);font-weight:950;letter-spacing:.13em;line-height:.95;margin:15px 0 7px}.sub{font-size:10px;letter-spacing:.23em;color:#b4c0b5}.rule{height:1px;background:#b7c8b526;margin:22px 0}.desc{font-size:13px;line-height:1.7;color:#bac5bb}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:20px 0;color:#aeb9af;font-size:11px}kbd{display:inline-block;min-width:24px;text-align:center;padding:4px 6px;margin-right:5px;border:1px solid #526157;background:#18221d;color:#f3f5ed;font-size:9px}
+button{width:100%;border:0;padding:14px;background:var(--acid);color:#11170f;font-weight:900;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}button:hover{filter:brightness(1.1)}.note{font-size:9px;letter-spacing:.1em;color:#758278;margin-top:13px;line-height:1.5}.hidden{display:none!important}
+@media(max-width:600px){.status{left:9px;top:9px;width:190px;padding:9px}.objective{left:9px;top:142px;width:190px}.right{right:9px;top:9px}.bottom{bottom:9px;font-size:9px}.card{padding:23px}.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="status panel"><div class="eyebrow">AFTERFALL // 3D FIELD TEST</div><div class="line"><span>CONDITION</span><b id="healthText">100 / 100</b></div><div class="track"><div class="fill" id="healthFill"></div></div><div class="line"><span>STAMINA</span><b id="staminaText">100%</b></div><div class="track"><div class="fill" id="staminaFill"></div></div><div class="line"><span>SUPPLIES</span><b id="supplyText">0 / 3</b></div></div>
+ <div class="objective panel"><div class="eyebrow">CURRENT OBJECTIVE</div><strong id="objectiveText">Recover 3 supply crates</strong><small id="objectiveHint">Search the district. Avoid infected.</small></div>
+ <div class="right panel">ASHEN DISTRICT<br>SECTOR 01 · SOLO TEST</div>
+ <div class="bottom panel" id="prompt">WASD MOVE · MOUSE LOOK · SHIFT SPRINT · SPACE JUMP · E INTERACT</div>
+ <div class="toast panel" id="toast"></div>
+</div>
+<div class="overlay" id="start"><div class="card"><div class="eyebrow">A PERSISTENT WORLD SURVIVAL PROJECT</div><div class="brand">AFTERFALL</div><div class="sub">THE WORLD ENDED. YOUR STORY DIDN'T.</div><div class="rule"></div><p class="desc">ASHEN DISTRICT // 3D SURVIVOR TEST<br>Explore a ruined city in third person. Recover three supply crates, keep your distance from the infected, and reach the extraction beacon.</p><div class="controls"><div><kbd>W A S D</kbd> Move</div><div><kbd>MOUSE</kbd> Orbit camera</div><div><kbd>SHIFT</kbd> Sprint</div><div><kbd>SPACE</kbd> Jump</div><div><kbd>E</kbd> Interact</div><div><kbd>ESC</kbd> Release mouse</div></div><button id="startBtn">Enter the district</button><div class="note">3D PROTOTYPE · PROCEDURAL PLACEHOLDER MODELS · INTERNET REQUIRED TO LOAD THREE.JS</div></div></div>
+<div class="overlay hidden" id="end"><div class="card"><div class="eyebrow" id="endEyebrow">FIELD TEST COMPLETE</div><div class="brand" id="endTitle">EXTRACTED</div><p class="desc" id="endDesc">You made it out.</p><button id="restartBtn">Run it again</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa69a);scene.fog=new THREE.FogExp2(0x9aa69a,.012);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,240);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce6d6,0x343b33,2.0));const sun=new THREE.DirectionalLight(0xffe3bc,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const groundMat=mat(0x454d43),concrete=mat(0x656a60),dark=mat(0x252d29),metal=mat(0x3e4944,.65),cloth=mat(0x56624f),skin=mat(0xb58f73),accent=mat(0x9eb77e);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(180,36,0x657064,0x505b51);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
+const obstacles=[];function box(x,y,z,w,h,d,material,collide=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,w,d});return m}
+function building(x,z,w,d,h){box(x,-.2,z,w,h,d,concrete);box(x,h-.2,z,w+.5,.35,d+.5,dark,false);for(let px=x-w/2+2;px<x+w/2-1;px+=3.2){const win=box(px,1.7,z-d/2-.04,1.1,1.15,.08,metal,false);win.material=metal}box(x-w/2+.4,0,z,0.45,h*.75,d+.1,dark,false)}
+[[-24,-20,17,14,8],[-2,-26,13,18,10],[23,-20,17,14,7],[-27,17,16,18,9],[-3,22,19,13,8],[25,17,17,18,10],[-42,-2,11,18,7],[43,1,12,18,8]].forEach(v=>building(...v));
+for(let i=0;i<55;i++){const x=((i*37)%155)-77,z=((i*61)%150)-75;if(Math.abs(x)<8&&Math.abs(z)<8)continue;const r=.25+(i%4)*.18;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),i%2?dark:metal);rubble.position.set(x,r*.65,z);rubble.rotation.set(i*.7,i*.4,i*.2);rubble.castShadow=true;scene.add(rubble)}
+// Broken road markings and scattered street props.
+box(0,.005,0,9,.015,180,mat(0x343d37),false);for(let z=-78;z<80;z+=12)box(0,.025,z,.12,.02,4,mat(0x9b9b7e),false);
+for(let i=0;i<8;i++){const x=-36+i*10,z=(i%2?1:-1)*11;box(x,0,z,1.5,.65,1.1,metal,false);box(x,0,z-.62,1.3,.12,.08,dark,false)}
+// Survivor assembled from low-poly meshes.
+const survivor=new THREE.Group();scene.add(survivor);
+function part(parent,geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+part(survivor,new THREE.CapsuleGeometry(.42,.72,4,8),cloth,0,1.22,0);
+part(survivor,new THREE.BoxGeometry(.58,.62,.27),dark,0,1.28,-.32);
+part(survivor,new THREE.SphereGeometry(.29,12,10),skin,0,2.03,0);
+part(survivor,new THREE.CylinderGeometry(.31,.34,.12,10),dark,0,2.28,0);
+part(survivor,new THREE.BoxGeometry(.48,.12,.2),accent,0,1.72,.03);
+for(const side of [-1,1]){const arm=part(survivor,new THREE.CapsuleGeometry(.13,.56,3,6),cloth,side*.55,1.28,0);arm.rotation.z=side*-.12;const leg=part(survivor,new THREE.CapsuleGeometry(.16,.62,3,6),dark,side*.2,.48,0);leg.rotation.z=side*.04;part(survivor,new THREE.BoxGeometry(.3,.16,.48),metal,side*.2,.12,.1)}
+survivor.position.set(0,0,8);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.75,20),new THREE.MeshBasicMaterial({color:0x0a100d,transparent:true,opacity:.35}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;survivor.add(shadow);
+const crates=[];for(const [x,z] of [[-17,9],[12,-8],[34,9]]){const g=new THREE.Group();g.position.set(x,0,z);const c=new THREE.Mesh(new THREE.BoxGeometry(1.25,.8,.9),mat(0x9b835e));c.position.y=.4;c.castShadow=true;g.add(c);const band=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.94),dark);band.position.y=.45;g.add(band);scene.add(g);crates.push({group:g,taken:false})}
+const beacon=new THREE.Group();beacon.position.set(52,0,-4);const base=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.8,.45,12),dark);base.position.y=.22;beacon.add(base);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,5,8),metal);pole.position.y=2.7;beacon.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshBasicMaterial({color:0xbce58b}));lamp.position.y=5.2;beacon.add(lamp);const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.08,8,32),accent);ring.rotation.x=Math.PI/2;ring.position.y=.08;beacon.add(ring);scene.add(beacon);
+const infected=[];for(let i=0;i<7;i++){const z=new THREE.Group();part(z,new THREE.CapsuleGeometry(.34,.68,3,7),mat(i%2?0x46564b:0x51534a),0,1,0);part(z,new THREE.SphereGeometry(.23,10,8),mat(0x827d69),0,1.82,0);for(const s of [-1,1]){const a=part(z,new THREE.CapsuleGeometry(.1,.45,2,5),dark,s*.4,1.05,.02);a.rotation.z=s*-.3}z.position.set(-30+i*9,0,-4-(i%3)*12);scene.add(z);infected.push({group:z,speed:1.6+(i%3)*.22,attack:0})}
+const player={health:100,stamina:100,supplies:0,vy:0,onGround:true,yaw:0,pitch:-.18,invuln:0};const keys={};let active=false,ended=false,last=0,toastTimer=0,camDistance=6,mouseDown=false,prevX=0,prevY=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2}
+function hud(){ $('healthText').textContent=Math.ceil(player.health)+' / 100';$('healthFill').style.width=player.health+'%';$('staminaText').textContent=Math.ceil(player.stamina)+'%';$('staminaFill').style.width=player.stamina+'%';$('supplyText').textContent=player.supplies+' / 3';$('objectiveText').textContent=player.supplies===3?'Reach the extraction beacon':'Recover 3 supply crates';$('objectiveHint').textContent=player.supplies===3?'Extraction unlocked. Reach the green beacon.':'Search the marked crates. Stay alert.'}
+function distXZ(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function blocked(x,z){if(Math.abs(x)>85||Math.abs(z)>85)return true;return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.45&&Math.abs(z-o.z)<o.d/2+.45)}
+function interact(){let best=null,bd=2.8;for(const c of crates){if(c.taken)continue;const d=distXZ(survivor.position,c.group.position);if(d<bd){best=c;bd=d}}if(best){best.taken=true;best.group.visible=false;player.supplies++;toast('SUPPLY CRATE SECURED');hud();return}if(player.supplies===3&&distXZ(survivor.position,beacon.position)<4){finish(true);return}toast('NOTHING WITHIN REACH')}
+function finish(win){ended=true;active=false;document.exitPointerLock?.();$('hud').style.display='none';$('end').classList.remove('hidden');$('endEyebrow').textContent=win?'FIELD TEST COMPLETE':'FIELD TEST FAILED';$('endTitle').textContent=win?'EXTRACTED':'SIGNAL LOST';$('endDesc').textContent=win?'You recovered all three crates and reached extraction. The district is only the beginning.':'The district overwhelmed the run. Manage distance, stamina and your route.'}
+function start(){player.health=100;player.stamina=100;player.supplies=0;player.vy=0;player.onGround=true;survivor.position.set(0,0,8);crates.forEach(c=>{c.taken=false;c.group.visible=true});infected.forEach((z,i)=>z.group.position.set(-30+i*9,0,-4-(i%3)*12));hud();$('start').classList.add('hidden');$('end').classList.add('hidden');$('hud').style.display='block';active=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
+function update(dt){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);const moving=move.lengthSq()>0;if(moving)move.normalize();const sprint=moving&&keys.shift&&player.stamina>1;const speed=sprint?7.2:4.2;if(sprint)player.stamina=Math.max(0,player.stamina-27*dt);else player.stamina=Math.min(100,player.stamina+17*dt);
+const nx=survivor.position.x+move.x*speed*dt,nz=survivor.position.z+move.z*speed*dt;if(!blocked(nx,survivor.position.z))survivor.position.x=nx;if(!blocked(survivor.position.x,nz))survivor.position.z=nz;if(moving)survivor.rotation.y=Math.atan2(move.x,move.z);
+player.vy-=17*dt;survivor.position.y+=player.vy*dt;if(survivor.position.y<=0){survivor.position.y=0;player.vy=0;player.onGround=true}
+player.invuln=Math.max(0,player.invuln-dt);for(const z of infected){const dx=survivor.position.x-z.group.position.x,dz=survivor.position.z-z.group.position.z,d=Math.hypot(dx,dz)||1;if(d>1.15){z.group.position.x+=dx/d*z.speed*dt;z.group.position.z+=dz/d*z.speed*dt;z.group.rotation.y=Math.atan2(dx,dz)}if(d<1.45&&z.attack<=0&&player.invuln<=0){player.health=Math.max(0,player.health-8);player.invuln=.85;z.attack=1.15;toast('INFECTED TOO CLOSE — CREATE DISTANCE')}z.attack=Math.max(0,z.attack-dt)}
+const target=new THREE.Vector3(survivor.position.x,1.4,survivor.position.z);const offset=new THREE.Vector3(Math.sin(player.yaw)*camDistance,2.8+player.pitch*4,Math.cos(player.yaw)*camDistance);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);
+const nearCrate=crates.some(c=>!c.taken&&distXZ(survivor.position,c.group.position)<2.8);const nearBeacon=player.supplies===3&&distXZ(survivor.position,beacon.position)<4;$('prompt').textContent=nearCrate?'PRESS E TO COLLECT':nearBeacon?'PRESS E TO EXTRACT':'WASD MOVE · MOUSE LOOK · SHIFT SPRINT · SPACE JUMP · E INTERACT';
+if(player.health<=0)finish(false);if(player.supplies===3&&distXZ(survivor.position,beacon.position)<3.2)toastTimer=Math.max(toastTimer,0);
+hud()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.04);last=t;if(active&&!ended){update(dt);toastTimer=Math.max(0,toastTimer-dt);if(!toastTimer)$('toast').style.opacity=0}renderer.render(scene,camera)}
+$('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='e'&&active)interact();if(k===' '&&active&&player.onGround){player.vy=7;player.onGround=false}if(k==='escape')document.exitPointerLock?.()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&active){mouseDown=true;prevX=e.clientX;prevY=e.clientY}});addEventListener('mouseup',()=>mouseDown=false);addEventListener('mousemove',e=>{if(!active)return;if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=clamp(player.pitch-e.movementY*.0015,-.65,.35)}else if(mouseDown){player.yaw-=(e.clientX-prevX)*.006;player.pitch=clamp(player.pitch-(e.clientY-prevY)*.004,-.65,.35);prevX=e.clientX;prevY=e.clientY}});
+addEventListener('wheel',e=>{camDistance=clamp(camDistance+Math.sign(e.deltaY)*.7,3.5,10)},{passive:true});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+const initialTarget=new THREE.Vector3(0,1.4,8);camera.position.set(0,4,15);camera.lookAt(initialTarget);hud();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
