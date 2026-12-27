@@ -20,6 +20,7 @@ var collected_pickup_ids: Array = []
 func _ready() -> void:
     save_data = AfterfallSaveManager.load_run()
     collected_pickup_ids = save_data.get("collected_pickup_ids", [])
+    completed = bool(save_data.get("completed", false))
     _build_environment()
     _build_greybox_district()
     _build_player()
@@ -284,6 +285,5 @@ func _on_extraction_entered(body: Node3D) -> void:
 
 func _on_player_died() -> void:
     failed = true
-    _save_progress()
     _refresh_hud()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
