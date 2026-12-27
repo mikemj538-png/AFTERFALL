@@ -17,6 +17,10 @@ public:
     AAfterfallCharacter();
 
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+    virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+    UFUNCTION(BlueprintPure, Category = "AFTERFALL|Survival")
+    float GetCurrentHealth() const { return CurrentHealth; }
 
     UFUNCTION(BlueprintCallable, Category = "AFTERFALL|Camera")
     void ToggleCameraPerspective();
@@ -42,6 +46,12 @@ protected:
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AFTERFALL|Movement", meta = (ClampMin = "1.0"))
     float SprintSpeed = 650.0f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "AFTERFALL|Survival", meta = (ClampMin = "1.0"))
+    float MaxHealth = 100.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AFTERFALL|Survival")
+    float CurrentHealth = 100.0f;
 
 private:
     bool bIsFirstPerson = false;
