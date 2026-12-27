@@ -4,6 +4,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "AfterfallGameMode.generated.h"
 
+class APlayerStart;
+
 UCLASS()
 class AFTERFALL_API AAfterfallGameMode : public AGameModeBase
 {
@@ -12,4 +14,9 @@ class AFTERFALL_API AAfterfallGameMode : public AGameModeBase
 public:
     AAfterfallGameMode();
     virtual void BeginPlay() override;
+    virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
+private:
+    UPROPERTY()
+    TObjectPtr<APlayerStart> RuntimePlayerStart;
 };
