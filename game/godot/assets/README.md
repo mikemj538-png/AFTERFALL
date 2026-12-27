@@ -1,6 +1,6 @@
 # AFTERFALL asset intake (Godot client)
 
-This directory is intentionally kept free of fabricated or placeholder GLB/FBX files. The client currently uses clearly labelled greybox primitives until genuine source files are obtained and validated.
+The district now imports authentic Kenney CC0 GLB models and their original textures from a pinned mirror. See [Kenney attribution and provenance](kenney/README.md) and the exact per-file hashes in [asset-manifest.json](asset-manifest.json). The following earlier Batch 01 candidates remain separate and unverified.
 
 ## MVP Batch 01 candidates
 
@@ -29,4 +29,4 @@ Do not rename a different asset to these keys. The game uses backend item keys a
 5. Infected: verify 52-bone hierarchy, bind pose, animation clips, root motion and retargeting before runtime use.
 6. Record tested engine version, import settings, file hash and performance observations in the asset manifest.
 
-No asset in this manifest is marked runtime-accepted yet.
+The three Batch 01 backend-keyed candidates are still not runtime-accepted. The separate `runtime_art` section records the imported Kenney assets used by the current Godot scene.

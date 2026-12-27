@@ -15,16 +15,20 @@ func _ready() -> void:
     sphere.radius = 1.0
     shape.shape = sphere
     add_child(shape)
-    var visual := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = Vector3(0.8, 0.65, 0.65)
-    visual.mesh = mesh
-    visual.position.y = 0.45
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.68, 0.48, 0.22) if pickup_kind == "supply" else (Color(0.2, 0.62, 0.45) if pickup_kind == "medical" else Color(0.55, 0.58, 0.6))
-    mat.roughness = 0.9
-    visual.material_override = mat
-    add_child(visual)
+    var asset := "survival/resource-planks" if pickup_kind == "scrap" else "survival/box-large"
+    var tint := Color(1.0, 0.91, 0.67) if pickup_kind == "supply" else (Color(0.58, 1.0, 0.81) if pickup_kind == "medical" else Color(0.84, 0.89, 0.94))
+    AfterfallArt.instance(self, asset, Vector3(0, -0.25, 0), Vector3(0.8, 0.65 if pickup_kind != "scrap" else 0.22, 0.75), 0.2, tint)
+    var marker := Label3D.new()
+    marker.text = "◆"
+    marker.font_size = 44
+    marker.outline_size = 6
+    marker.modulate = tint
+    marker.position.y = 1.0
+    marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    marker.pixel_size = 0.008
+    marker.visibility_range_end = 23.0
+    marker.visibility_range_end_margin = 4.0
+    add_child(marker)
 
 func interact(player: AfterfallPlayer) -> void:
     if is_collected:

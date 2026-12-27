@@ -11,9 +11,11 @@ func _capture_preview() -> void:
         return
     var scene := packed.instantiate()
     root.add_child(scene)
-    await process_frame
-    await process_frame
-    await process_frame
+    # Allow the player to settle, the spring arm to resolve, and the first
+    # rendered frame to finish. A headless dummy renderer cannot capture this.
+    for i in range(45):
+        await physics_frame
+    await RenderingServer.frame_post_draw
     var viewport := root.get_viewport()
     var image := viewport.get_texture().get_image()
     image.resize(1600, 900, Image.INTERPOLATE_LANCZOS)

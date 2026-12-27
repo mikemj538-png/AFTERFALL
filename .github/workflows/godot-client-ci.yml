@@ -32,6 +32,12 @@ jobs:
         run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path game/godot --quit
       - name: Launch main scene smoke test
         run: Godot_v4.8-stable_linux.x86_64 --headless --path game/godot --quit-after 5
+      - name: Run gameplay regression with isolated save
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          Godot_v4.8-stable_linux.x86_64 --headless --path game/godot --script res://scripts/test_gameplay.gd 2>&1 | tee /tmp/afterfall-test.log
+          if grep -E 'SCRIPT ERROR|^ERROR:' /tmp/afterfall-test.log; then exit 1; fi
       - name: Capture actual gameplay screenshot
         run: |
           sudo apt-get install -y xvfb

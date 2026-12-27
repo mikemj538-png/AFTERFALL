@@ -9,11 +9,19 @@
       "source_url": "https://tevy.dev/models/ruined-apartment-shell",
       "source_license": "CC0-1.0 (reported on source page; re-check included license)",
       "format": "GLB",
-      "triangle_counts_by_lod": [53748, 18272, 6300],
+      "triangle_counts_by_lod": [
+        53748,
+        18272,
+        6300
+      ],
       "expected_path": "res://assets/models/poi_ruin_block_a_lod0.glb",
       "status": "sourced_not_downloaded",
       "runtime_accepted": false,
-      "risks": ["interior collision and stair navigation", "mesh separation", "LOD transitions"]
+      "risks": [
+        "interior collision and stair navigation",
+        "mesh separation",
+        "LOD transitions"
+      ]
     },
     {
       "asset_id": "itm_rig_backpack_02",
@@ -30,7 +38,10 @@
       "expected_path": "res://assets/models/itm_rig_backpack_02.glb",
       "status": "sourced_not_downloaded",
       "runtime_accepted": false,
-      "risks": ["delivered dimensions are oversized for a wearable pack", "static mesh requires attachment fitting"]
+      "risks": [
+        "delivered dimensions are oversized for a wearable pack",
+        "static mesh requires attachment fitting"
+      ]
     },
     {
       "asset_id": "inf_walker_base",
@@ -39,13 +50,331 @@
       "source_url": "https://polyyai.itch.io/3d-zombies-pack",
       "source_license": "CC0-1.0 (reported on source page; re-check included license)",
       "format": "GLB",
-      "triangle_range": [7300, 19800],
+      "triangle_range": [
+        7300,
+        19800
+      ],
       "skeleton_bones": 52,
-      "animations": ["Idle", "Shamble", "Drag", "Reach", "Attack"],
+      "animations": [
+        "Idle",
+        "Shamble",
+        "Drag",
+        "Reach",
+        "Attack"
+      ],
       "expected_path": "res://assets/models/inf_walker_base.glb",
       "status": "sourced_not_downloaded",
       "runtime_accepted": false,
-      "risks": ["retargeting and bind-pose compatibility", "AI-assisted asset disclosure on source page"]
+      "risks": [
+        "retargeting and bind-pose compatibility",
+        "AI-assisted asset disclosure on source page"
+      ]
     }
-  ]
+  ],
+  "runtime_art": {
+    "license": "CC0-1.0",
+    "creator": "Kenney",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_repository": "https://github.com/shorepine/kenney",
+    "source_commit": "3694c6879e487c108f55677be7dd2ca75b07cc3b",
+    "engine_import_validated": "Godot 4.8 stable (headless import and gameplay tests)",
+    "status": "imported_runtime_used",
+    "notes": "Original source files byte-for-byte, relative texture references preserved. Visual scale/tint in code; separate physics shapes. Stylized art, not the pending Batch 01 models.",
+    "files": [
+      {
+        "path": "res://assets/kenney/car/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/Textures/colormap.png",
+        "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+        "bytes": 12371
+      },
+      {
+        "path": "res://assets/kenney/car/debris-tire.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/debris-tire.glb",
+        "sha256": "7c3f5968244e2c617c698820e943493b8480c7bef8535fbab04d4a501b3489e9",
+        "bytes": 26548
+      },
+      {
+        "path": "res://assets/kenney/car/sedan.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/sedan.glb",
+        "sha256": "b532ea7d2c59f7f6b22b138cf1955218a2c1898f1cea932af4d3fd563c3959b7",
+        "bytes": 172216
+      },
+      {
+        "path": "res://assets/kenney/car/van.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/car/van.glb",
+        "sha256": "ed4ed56e8e5ed98db050af09ed2062b3b6bb7b93eab1e563cb6774b387b233a1",
+        "bytes": 175664
+      },
+      {
+        "path": "res://assets/kenney/city-industrial/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-industrial/Textures/colormap.png",
+        "sha256": "4a912ef8e95fbec4ac0cacc295b9221a4b66c482d4f90bec4e2277689c21a623",
+        "bytes": 11107
+      },
+      {
+        "path": "res://assets/kenney/city-industrial/building-a.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-industrial/building-a.glb",
+        "sha256": "62b0b9ffbcea8dd914a899cacd10b54629bf7013db7bd221f2708c7ba8b054ea",
+        "bytes": 176884
+      },
+      {
+        "path": "res://assets/kenney/city-industrial/building-f.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-industrial/building-f.glb",
+        "sha256": "3426be2ea52645bd61b8f668a56397ca01bb7e0af0c5f301bf50088b5582ed64",
+        "bytes": 134484
+      },
+      {
+        "path": "res://assets/kenney/city-industrial/building-n.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-industrial/building-n.glb",
+        "sha256": "048ab070e52fffcab194ee054a158e016b40fead68b059e619da854c3a370b8a",
+        "bytes": 108852
+      },
+      {
+        "path": "res://assets/kenney/factory/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/factory/Textures/colormap.png",
+        "sha256": "35d7bd6900dde0208429eeaec87fa17fbf024ed59f3f4eab54bc92802eba9dd7",
+        "bytes": 11813
+      },
+      {
+        "path": "res://assets/kenney/factory/catwalk-stairs.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/factory/catwalk-stairs.glb",
+        "sha256": "0356a040ebbf632cd20dfe384a13108270df26426ad1dd51a2c767c8f6a6960c",
+        "bytes": 66256
+      },
+      {
+        "path": "res://assets/kenney/factory/floor-large.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/factory/floor-large.glb",
+        "sha256": "6d4cf453bcacd653389a4a3071468ae1167b98c2b13f042aba55e8fe3de21db0",
+        "bytes": 1804
+      },
+      {
+        "path": "res://assets/kenney/mini-characters/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/mini-characters/Textures/colormap.png",
+        "sha256": "0d4947d34ff32acf4a359c7f22ca784e057e7e72f622170a9a77b6fc88fdb70e",
+        "bytes": 8706
+      },
+      {
+        "path": "res://assets/kenney/mini-characters/character-male-a.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/mini-characters/character-male-a.glb",
+        "sha256": "77572792bfe2773b715b8cd8e18644b52b3e1f155fe10450254b50f9c364382a",
+        "bytes": 246916
+      },
+      {
+        "path": "res://assets/kenney/mini-characters/character-male-c.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/mini-characters/character-male-c.glb",
+        "sha256": "672a6506f7475bbd655da1d7ff712c1729a430f134c62385a4e5d3c1378acb40",
+        "bytes": 263104
+      },
+      {
+        "path": "res://assets/kenney/mini-characters/character-male-d.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/mini-characters/character-male-d.glb",
+        "sha256": "dd12b2e75ffb1cdb45aaec3916c3d6e732929ccb4a8b89b946f69baaabfa64da",
+        "bytes": 245184
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/asphalt.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/asphalt.png",
+        "sha256": "911dec63cacab6252ab5ae2a02ee9b9fa62f980faaa815e0b6abb8ec61d16925",
+        "bytes": 4104
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/concrete.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/concrete.png",
+        "sha256": "3431cb462e8f8c120d29c23fa06e730ae488fceeb3e8d86945724675ff2be294",
+        "bytes": 5018
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/dirt.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/dirt.png",
+        "sha256": "ffba913266008f95b2ab329683a30726d1d4aadaf7aec80aa98e7375aea3f255",
+        "bytes": 5018
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/metal.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/metal.png",
+        "sha256": "3893724d52a5788341345e16319fb8f5f7182d588b5d5b2babf577176ca3d701",
+        "bytes": 4930
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/metal_wall.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/metal_wall.png",
+        "sha256": "2700c58f6063520dd447ea6addc9477898bf4e0924b2ab6eb63b4340f36526c5",
+        "bytes": 4773
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/planks.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/planks.png",
+        "sha256": "1da26c7f5094b1164b22b7b8c63baf1a824ef9845ab0f6bef0ee6d59f31a6a0f",
+        "bytes": 5050
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/roof.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/roof.png",
+        "sha256": "50a09bac9a57a1732af6b6e4de0192efaba3627a997e0b1dc5fc1c1c6369acd6",
+        "bytes": 4836
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/tiles.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/tiles.png",
+        "sha256": "6bb08a68e1bc92d9bb4ad6427e71dcd4abb71bdf10f1add5f8c47e25c7f8b313",
+        "bytes": 4948
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/treeA.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/treeA.png",
+        "sha256": "8445833d6aef70e984bc8beae80389f407fe7caf556d4909da965e8919e36b0a",
+        "bytes": 3291
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/treeB.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/treeB.png",
+        "sha256": "51f87841b583de065c6a20252289f77827b1c6d1102a5a87b9511c49c17dd7b4",
+        "bytes": 2439
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/truck.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/truck.png",
+        "sha256": "8723c1749ed288288e3f2e6657a73fae7bc181406ee3734904d3e1ff5483f18e",
+        "bytes": 12536
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/wall.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/wall.png",
+        "sha256": "18dc996f37c4ac4510d09e6cb505c1decbd249d15108d0bfe6efdbd489425690",
+        "bytes": 4518
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/wall_lines.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/wall_lines.png",
+        "sha256": "322d198d1ff4ce006c7029eee416ba96a981ba080756f829110ac8c34faa00f2",
+        "bytes": 4725
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/Textures/windows.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/Textures/windows.png",
+        "sha256": "9a99b16d1caa9b08dfd72eb74ac624b546df89ed6fcfefabe2e4a0933f632a42",
+        "bytes": 4464
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/detail-barrier-strong-damaged.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/detail-barrier-strong-damaged.glb",
+        "sha256": "bc14280b2ac6c4df26e0bdc8ab2f25b789170bf2b030d34fc9953c1e41413487",
+        "bytes": 5136
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/detail-dumpster-closed.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/detail-dumpster-closed.glb",
+        "sha256": "c2b54e446c95fa413929793f3d89cb0176077fa29e4a449dc03cada558bd07d9",
+        "bytes": 5056
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/detail-light-single.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/detail-light-single.glb",
+        "sha256": "aac24987fa7651f8e892f4e661b3bb67c6866edb726e0ab092e9c747f0a69151",
+        "bytes": 7040
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/pallet.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/pallet.glb",
+        "sha256": "1844660dfffda177d42efc35db47c22e7476f991737f4c35f6b5fbaf0d2ccf8b",
+        "bytes": 10044
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/planks.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/planks.glb",
+        "sha256": "fc9b61202853b6b2a4cc1dc2899136f1418e18153027e08cda5dbb8fa6a3d231",
+        "bytes": 5468
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/road-asphalt-damaged.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/road-asphalt-damaged.glb",
+        "sha256": "e23a7e7728430bd245c6da47078b04e49bd955d0fde2c5199f25f6d3291c6f09",
+        "bytes": 4212
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/road-asphalt-pavement.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/road-asphalt-pavement.glb",
+        "sha256": "3a9996816455060f40bdbb33f59cf70e23b8996ceb318e06bd005f03edcc7997",
+        "bytes": 1872
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/road-asphalt-straight.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/road-asphalt-straight.glb",
+        "sha256": "33d5a25df63fdbfd696564972326de0dc7bdcf100649b8beb7bcd4dffec19c4e",
+        "bytes": 4436
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/tree-pine-large.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/tree-pine-large.glb",
+        "sha256": "acc41b114a60e25c14f72c91c75a3ef21129badf420ac60a47b08e8bebf41c46",
+        "bytes": 3008
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/tree-shrub.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/tree-shrub.glb",
+        "sha256": "b75bd1b2cddbae7d6b517a6ecd34c2beaddf9a19d4a0b4fc48a9bc61cf58b4fa",
+        "bytes": 4224
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/truck-grey.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/truck-grey.glb",
+        "sha256": "873e33b96f5c6509c08df3348164c38a5ed2633c34fd3c461df081d446e48737",
+        "bytes": 5472
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/wall-a-flat-window.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/wall-a-flat-window.glb",
+        "sha256": "bb171dffa5015747641e3131bf171dbf429042ee3b47408c409a7e4acc17cf66",
+        "bytes": 4544
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/wall-a-flat.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/wall-a-flat.glb",
+        "sha256": "c8e2d94e330ee62a476cd4350fb62fe1577ee87843d8d344e12c675c386a9408",
+        "bytes": 1868
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/wall-b-column.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/wall-b-column.glb",
+        "sha256": "8ef517ba4a77fd4d7e0a3b4d2ef6f27c85a955c62eb782075c29843be5da91ef",
+        "bytes": 4804
+      },
+      {
+        "path": "res://assets/kenney/retro-urban/wall-broken-type-a.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/retro-urban/wall-broken-type-a.glb",
+        "sha256": "0bd361f3821635c11d1cfaa05cb259a478efd51fe94e9b36bf0f0bbf9359684f",
+        "bytes": 5492
+      },
+      {
+        "path": "res://assets/kenney/survival/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/Textures/colormap.png",
+        "sha256": "6ca023be9f12e8c2358fcf94320c8a894b4c05a3dd0bad1f5c268312053caca1",
+        "bytes": 7440
+      },
+      {
+        "path": "res://assets/kenney/survival/barrel.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/barrel.glb",
+        "sha256": "3a0d12f6bdd1badd361f64ce0fbbf878a4ccfc2de8ff1ac4ed4c1aea2a9ee04a",
+        "bytes": 34256
+      },
+      {
+        "path": "res://assets/kenney/survival/box-large.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/box-large.glb",
+        "sha256": "69b4052f32b7b27e5d2ee27041b091a07d4a2dd4d877168a701607a97609f0f6",
+        "bytes": 14072
+      },
+      {
+        "path": "res://assets/kenney/survival/resource-planks.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/resource-planks.glb",
+        "sha256": "d3804257474a3baab7ac067be91de5c3d6d18d5803775dc876cb6d9442c30873",
+        "bytes": 8884
+      },
+      {
+        "path": "res://assets/kenney/survival/resource-stone.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/resource-stone.glb",
+        "sha256": "c0ad4ecc890f99dc7c62da067824e31de0f0515de4437e73d8690136bd06e3c0",
+        "bytes": 5464
+      }
+    ]
+  }
 }

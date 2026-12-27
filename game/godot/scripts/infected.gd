@@ -7,10 +7,15 @@ var attack_cooldown := 0.0
 var alert_range := 17.0
 var home_position := Vector3.ZERO
 var wander_phase := 0.0
-var _body_visual: MeshInstance3D
+var _animator: AnimationPlayer
+var _visual: Node3D
+var variant := "character-male-a"
 
 func _ready() -> void:
     home_position = global_position
+    collision_layer = 1
+    collision_mask = 1 | AfterfallArt.WORLD_LAYER
+    floor_snap_length = 0.3
     var capsule := CapsuleShape3D.new()
     capsule.radius = 0.38
     capsule.height = 1.75
@@ -19,26 +24,12 @@ func _ready() -> void:
     collision.position.y = 0.88
     add_child(collision)
 
-    _body_visual = MeshInstance3D.new()
-    var mesh := CapsuleMesh.new()
-    mesh.radius = 0.36
-    mesh.height = 1.62
-    _body_visual.mesh = mesh
-    _body_visual.position.y = 0.9
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.28, 0.34, 0.29)
-    mat.roughness = 1.0
-    _body_visual.material_override = mat
-    add_child(_body_visual)
-
-    var head := MeshInstance3D.new()
-    var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.22
-    head_mesh.height = 0.42
-    head.mesh = head_mesh
-    head.position.y = 1.78
-    head.material_override = mat
-    add_child(head)
+    _visual = Node3D.new()
+    _visual.rotation.y = PI
+    add_child(_visual)
+    var character := AfterfallArt.character(_visual, variant, Color(0.57, 0.68, 0.53))
+    _animator = AfterfallArt.animator(character)
+    AfterfallArt.animate(_animator, "idle")
 
 func _physics_process(delta: float) -> void:
     if target == null or not is_instance_valid(target):
@@ -56,9 +47,13 @@ func _physics_process(delta: float) -> void:
         var offset := Vector3(sin(wander_phase), 0.0, cos(wander_phase)) * 1.2
         desired = (home_position + offset - global_position).normalized()
 
-    if distance < 1.35 and attack_cooldown <= 0.0:
-        target.take_damage(8.0)
-        attack_cooldown = 1.25
+    if distance < 1.35 and absf(target.global_position.y - global_position.y) < 1.4 and attack_cooldown <= 0.0:
+        var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.9,
+            target.global_position + Vector3.UP * 0.9, AfterfallArt.WORLD_LAYER)
+        if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+            target.take_damage(8.0)
+            attack_cooldown = 1.25
+            AfterfallArt.animate(_animator, "attack-melee-right", 0.8)
 
     if desired.length() > 0.05:
         velocity.x = desired.x * move_speed
@@ -71,3 +66,5 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= 18.0 * delta
     move_and_slide()
+    if _animator != null and not (_animator.is_playing() and _animator.current_animation == "attack-melee-right"):
+        AfterfallArt.animate(_animator, "walk" if Vector2(velocity.x, velocity.z).length() > 0.2 else "idle", 0.58)
