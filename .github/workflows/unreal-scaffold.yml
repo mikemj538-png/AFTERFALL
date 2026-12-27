@@ -1,18 +1,17 @@
-name: Unreal Scaffold and Browser Prototype Validation
-# Browser field-test syntax is checked in the same lightweight CI job.
+name: AFTERFALL Prototype Validation
 
 on:
   push:
     branches: [main]
     paths:
       - "game/unreal/**"
-      - "prototype-web/**",
+      - "prototype-web/**"
       - "prototype-3d/**"
       - ".github/workflows/unreal-scaffold.yml"
   pull_request:
     paths:
       - "game/unreal/**"
-      - "prototype-web/**",
+      - "prototype-web/**"
       - "prototype-3d/**"
       - ".github/workflows/unreal-scaffold.yml"
   workflow_dispatch:
@@ -37,7 +36,7 @@ jobs:
           node-version: 22
       - name: Validate Unreal project structure
         run: node game/unreal/scripts/validate-scaffold.mjs
-      - name: Validate browser prototype
+      - name: Validate top-down browser prototype
         run: node prototype-web/validate.mjs
       - name: Validate 3D prototype source
         run: node prototype-3d/validate.mjs
