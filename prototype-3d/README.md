@@ -89,3 +89,8 @@ The imported zombie model's local forward axis is aligned with the survivor-faci
 ## Stealth movement
 
 Press **C** to crouch or stand. Crouching visibly lowers the survivor, reduces movement speed, and cuts the infected's detection radius from 13 to 5.5 metres. Sprinting is disabled while crouched; sprinting while standing creates noise and increases the detection radius to 23 metres. This is a simple prototype hearing/awareness model, not full stealth perception or line-of-sight AI.
+
+
+## Enterable clinic landmark
+
+An abandoned clinic has been added to the north side of the district. It has a walk-through entrance, collision-aware exterior walls, a simple interior layout, examination furniture, supply cabinets and an interior light. A medical-supply cache can be scavenged inside. This is a first greybox building interior; it is not a finished modular building kit.
