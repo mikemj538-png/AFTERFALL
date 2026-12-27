@@ -11,7 +11,9 @@ Open `index.html` in a modern desktop browser with an internet connection. Three
 - Left Shift: sprint; stamina regenerates
 - Space: jump
 - E: collect nearby supplies or craft at the workbench
-- I: open / close the field inventory and loadout\n- Q: use a medical kit\n- Escape: release mouse capture or close inventory
+- I: open / close the field inventory and loadout
+- Q: use a medical kit
+- Escape: release mouse capture or close inventory
 
 ## Test loop
 Explore the Ashen District, collect three supply crates, avoid infected that pursue the survivor, and reach the green extraction beacon.
@@ -52,3 +54,15 @@ A workbench is now placed in the district. Approach it and press **E** to craft 
 Press **I** during a run to open the field inventory. It updates live as supply crates, scrap and medical kits are collected or crafted. The panel groups mission supplies, resources, medical items and currently equipped survivor gear (outerwear, backpack, footwear and headgear). Press **I**, **Escape**, or the close control to return to the district.
 
 The loadout entries describe the current visual starter kit; they are not yet lootable equipment, stat modifiers or persistent character progression. Inventory contents reset when a new run begins.
+
+
+## Lootable equipment
+
+Four gear caches are placed around the district. Approach a cache and press **E** to recover its item, then open **I** and use the **EQUIP** control in the matching equipment slot.
+
+- Reinforced jacket: reduces incoming contact damage.
+- Protective helmet: further reduces incoming contact damage.
+- Trail boots: reduces sprint stamina use.
+- Utility pack: improves stamina recovery.
+
+Gear is reset with each new run. The current effects are lightweight prototype modifiers, not a final RPG stat or durability system.
