@@ -174,7 +174,7 @@ const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 assetLoader.load('https://cdn.3dassets.dev/assets/19362/v1/model.glb',(gltf)=>{
  const safehouse=gltf.scene;safehouse.position.set(-58,0,53);
  safehouse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
- scene.add(safehouse);obstacles.push({x:-51.55,z:53.6,w:12.9,d:13.75});
+ scene.add(safehouse);obstacles.push({x:-57.55,z:53.6,w:12.9,d:13.75});
 },undefined,error=>console.warn('AFTERFALL street asset unavailable; using procedural district.',error));
 assetLoader.load('https://3d.verdagris.com/assets/character-zombie/model.glb',(gltf)=>{
  const walkClip=gltf.animations.find(a=>/walk|idle/i.test(a.name))||gltf.animations[0];
