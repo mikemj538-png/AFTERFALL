@@ -1,4 +1,19 @@
 {
+  "building/ashen-ruined-landmark": {
+    "modular": false,
+    "path": "models/architecture/ashen_ruined_landmark/scene.glb",
+    "source": "https://sketchfab.com/3d-models/59e07941bab64d86a59d2e5f48a31837"
+  },
+  "building/ashen-warehouse-interior": {
+    "modular": false,
+    "path": "models/architecture/ashen_warehouse_interior/scene.glb",
+    "source": "https://sketchfab.com/3d-models/60bb7416774b414bbeecd27552753619"
+  },
+  "building/briarfield-shop": {
+    "modular": false,
+    "path": "models/architecture/briarfield_shop/scene.glb",
+    "source": "https://sketchfab.com/3d-models/3ed9c268d44d40a8b91fc04351fdd606"
+  },
   "car/debris-tire": {
     "modular": false,
     "path": "models/props/tire/scene.glb",
@@ -252,5 +267,30 @@
     "modular": false,
     "path": "models/props/workbench/scene.glb",
     "source": ""
+  },
+  "utility/portable_generator": {
+    "modular": false,
+    "path": "models/props/portable_generator/scene.gltf",
+    "source": "https://polyhaven.com/a/portable_generator"
+  },
+  "utility/power_box_01": {
+    "modular": false,
+    "path": "models/props/power_box_01/scene.gltf",
+    "source": "https://polyhaven.com/a/power_box_01"
+  },
+  "utility/utility_box_01": {
+    "modular": false,
+    "path": "models/props/utility_box_01/scene.gltf",
+    "source": "https://polyhaven.com/a/utility_box_01"
+  },
+  "utility/utility_box_02": {
+    "modular": false,
+    "path": "models/props/utility_box_02/scene.gltf",
+    "source": "https://polyhaven.com/a/utility_box_02"
+  },
+  "utility/water_manhole_cover": {
+    "modular": false,
+    "path": "models/props/water_manhole_cover/scene.gltf",
+    "source": "https://polyhaven.com/a/water_manhole_cover"
   }
 }

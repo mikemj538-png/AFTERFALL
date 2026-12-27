@@ -46,6 +46,19 @@ func _run() -> void:
         else:
             check(AfterfallArt._scene(asset) == null, "Absent model is not silently replaced: " + asset)
 
+    var district := game.get_node("AshenDistrict")
+    var briar := district.get_node("Frontier/Briarfield")
+    for id in ["utility_box_01", "utility_box_02", "power_box_01", "portable_generator", "water_manhole_cover"]:
+        var key: String = "utility/" + id
+        var installed := ResourceLoader.exists(AfterfallArt.ROOT + String(AfterfallArt.slots()[key]["path"]))
+        var accepted := AfterfallArt._scene(key) != null
+        check(accepted == installed, "Utility asset import state matches installed PBR scene: " + id)
+        check(district.has_node(id) == accepted, "Ashen District utility prop placement: " + id)
+        if id != "power_box_01":
+            check(briar.has_node(id) == accepted, "Briarfield utility prop placement: " + id)
+    for key in ["building/briarfield-shop", "building/ashen-warehouse-interior", "building/ashen-ruined-landmark"]:
+        check(AfterfallArt.slots().has(key), "Pending architecture slot registered: " + key)
+
     if AfterfallArt._scene("character/survivor") != null:
         check(player._animator != null, "Installed survivor drives the player animation controller")
         var survivor_bounds := AfterfallArt.character_bounds(player.visual_root)

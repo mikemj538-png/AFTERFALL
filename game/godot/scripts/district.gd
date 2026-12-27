@@ -158,6 +158,13 @@ func _props() -> void:
     for p in [Vector3(-14, 0, 12), Vector3(12, 0, -3), Vector3(-29, 0, -16), Vector3(11, 0, -45)]:
         ART.instance(self, SURVIVAL + "barrel", p, Vector3(0.78, 1.05, 0.78), 0, RUST, true)
     ART.instance(self, URBAN + "pallet", Vector3(17, 0, -35), Vector3(1.7, 0.2, 1.8), 0.2, RUST)
+    # Original industrial PBR details; no changes to recovery routes or ruin entrances.
+    ART.utility(self, "utility/utility_box_01", Vector3(9.5,0,-18), Vector3(0.52,1.12,0.432), PI/2, true)
+    ART.utility(self, "utility/utility_box_02", Vector3(-13,0,19), Vector3(0.92,1.12,0.432), 0, true)
+    ART.utility(self, "utility/power_box_01", Vector3(-13,0,-42), Vector3(0.377,0.503,0.418), PI/2, true)
+    ART.utility(self, "utility/portable_generator", Vector3(32,0,-39), Vector3(0.818,0.577,0.564), PI/2, true)
+    for p in [Vector3(2.5,0.012,14), Vector3(-2.5,0.012,-20), Vector3(2.5,0.012,-43)]:
+        ART.utility(self, "utility/water_manhole_cover", p, Vector3(0.69,0.068,0.69), 0)
     var rng := RandomNumberGenerator.new()
     rng.seed = 41373
     for i in range(46):

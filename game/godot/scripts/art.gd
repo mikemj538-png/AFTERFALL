@@ -152,6 +152,13 @@ static func instance(parent: Node3D, asset: String, pos: Vector3, size: Vector3,
         box_collision(wrapper, Vector3(0, extent.y * 0.5, 0), extent)
     return wrapper
 
+# Small supplementary street details must never add invisible obstacles or
+# extra debug clutter when a player has not rerun the CC0 asset installer.
+static func utility(parent: Node3D, asset: String, pos: Vector3, size: Vector3, yaw := 0.0, solid := false) -> Node3D:
+    if _scene(asset) == null:
+        return null
+    return instance(parent, asset, pos, size, yaw, Color.WHITE, solid)
+
 static func _disable_imported_collision(model: Node3D) -> void:
     for child in model.find_children("*", "CollisionObject3D", true, false):
         var collider := child as CollisionObject3D

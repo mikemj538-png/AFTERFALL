@@ -202,6 +202,12 @@ func _settlements() -> void:
         ART.instance(briar,"city-suburban/fence-low",Vector3(x,0,6),Vector3(4,1.2,0.25),0,ASH,true)
     ART.instance(briar,"car/sedan",Vector3(9,0,4),Vector3(2.1,1.65,4.4),0.3,ASH,true)
 
+    # Meter-scale, original CC0 utility assets, clear of roads and pickup points.
+    ART.utility(briar, "utility/utility_box_01", Vector3(-9,0,-17), Vector3(0.52,1.12,0.432), PI/2, true)
+    ART.utility(briar, "utility/utility_box_02", Vector3(8,0,-12), Vector3(0.92,1.12,0.432), 0, true)
+    ART.utility(briar, "utility/portable_generator", Vector3(19,0,11), Vector3(0.818,0.577,0.564), PI/2, true)
+    ART.utility(briar, "utility/water_manhole_cover", Vector3(4,0.012,-2), Vector3(0.69,0.068,0.69), 0)
+
     var east := _site("East Junction",Vector3(160,0,80))
     _house(east,"building-type-c",Vector3(-15,0,-14),Vector3(12,8,11),PI)
     ART.instance(east,"city-industrial/building-a",Vector3(15,0,-14),Vector3(16,10,12),0,METAL,true)

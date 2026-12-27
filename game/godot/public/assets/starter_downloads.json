@@ -128,6 +128,94 @@
       "tier": "models",
       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg"
     },
+    "models/props/portable_generator/portable_generator.bin": {
+      "bytes": 939572,
+      "license": "CC0-1.0",
+      "md5": "81b2f4c4c6d0b0d7388ae9aa1123563a",
+      "source": "https://polyhaven.com/a/portable_generator",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin"
+    },
+    "models/props/portable_generator/scene.gltf": {
+      "bytes": 10130,
+      "license": "CC0-1.0",
+      "md5": "13c2380487daae6726443b9f38dd7e53",
+      "source": "https://polyhaven.com/a/portable_generator",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf"
+    },
+    "models/props/portable_generator/textures/portable_generator_arm_1k.jpg": {
+      "bytes": 887711,
+      "license": "CC0-1.0",
+      "md5": "7dbb8b9f0aa4e9d3ce6ad37e0326299f",
+      "source": "https://polyhaven.com/a/portable_generator",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg"
+    },
+    "models/props/portable_generator/textures/portable_generator_diff_1k.jpg": {
+      "bytes": 755079,
+      "license": "CC0-1.0",
+      "md5": "3d572e1716148ca5d641d8a199fe9192",
+      "source": "https://polyhaven.com/a/portable_generator",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg"
+    },
+    "models/props/portable_generator/textures/portable_generator_nor_gl_1k.jpg": {
+      "bytes": 818829,
+      "license": "CC0-1.0",
+      "md5": "89a51a982488c21eddec2c6e02249591",
+      "source": "https://polyhaven.com/a/portable_generator",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg"
+    },
+    "models/props/portable_generator/textures/portable_generator_spec_1k.jpg": {
+      "bytes": 23119,
+      "license": "CC0-1.0",
+      "md5": "b3044dbc984897ed902bd47a450f742f",
+      "source": "https://polyhaven.com/a/portable_generator",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg"
+    },
+    "models/props/power_box_01/power_box_01.bin": {
+      "bytes": 782096,
+      "license": "CC0-1.0",
+      "md5": "e76df413e15ce8a76eb50971266d2450",
+      "source": "https://polyhaven.com/a/power_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/power_box_01/power_box_01.bin"
+    },
+    "models/props/power_box_01/scene.gltf": {
+      "bytes": 4417,
+      "license": "CC0-1.0",
+      "md5": "9fbd7f7049a13eb25213f5038c1ef42c",
+      "source": "https://polyhaven.com/a/power_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/power_box_01/power_box_01_1k.gltf"
+    },
+    "models/props/power_box_01/textures/power_box_01_arm_1k.jpg": {
+      "bytes": 801803,
+      "license": "CC0-1.0",
+      "md5": "2173121335747b6b20b747363d530006",
+      "source": "https://polyhaven.com/a/power_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/power_box_01/power_box_01_arm_1k.jpg"
+    },
+    "models/props/power_box_01/textures/power_box_01_diff_1k.jpg": {
+      "bytes": 490782,
+      "license": "CC0-1.0",
+      "md5": "c5d43a1a9cf48a616852a05401ad8f20",
+      "source": "https://polyhaven.com/a/power_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/power_box_01/power_box_01_diff_1k.jpg"
+    },
+    "models/props/power_box_01/textures/power_box_01_nor_gl_1k.jpg": {
+      "bytes": 646545,
+      "license": "CC0-1.0",
+      "md5": "92c88449b0ce7dad3cd1d7e055870af5",
+      "source": "https://polyhaven.com/a/power_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/power_box_01/power_box_01_nor_gl_1k.jpg"
+    },
     "models/props/road_barrier/concrete_road_barrier.bin": {
       "bytes": 1374016,
       "license": "CC0-1.0",
@@ -248,6 +336,86 @@
       "tier": "models",
       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_wheel_rim_01/rusted_wheel_rim_01_nor_gl_1k.jpg"
     },
+    "models/props/utility_box_01/scene.gltf": {
+      "bytes": 2766,
+      "license": "CC0-1.0",
+      "md5": "a9154d210827ea508c59cb5917ca1d0f",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/utility_box_01/utility_box_01_1k.gltf"
+    },
+    "models/props/utility_box_01/textures/utility_box_01_arm_1k.jpg": {
+      "bytes": 716061,
+      "license": "CC0-1.0",
+      "md5": "f2b9e218e14b40108b5b84344c3d26ec",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_arm_1k.jpg"
+    },
+    "models/props/utility_box_01/textures/utility_box_01_diff_1k.jpg": {
+      "bytes": 558681,
+      "license": "CC0-1.0",
+      "md5": "3e76f9da5032c98ed48e1b3e4cad2511",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_diff_1k.jpg"
+    },
+    "models/props/utility_box_01/textures/utility_box_01_nor_gl_1k.jpg": {
+      "bytes": 557001,
+      "license": "CC0-1.0",
+      "md5": "688a6e1925ad7bbcd562cb714165330e",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_01/utility_box_01_nor_gl_1k.jpg"
+    },
+    "models/props/utility_box_01/utility_box_01.bin": {
+      "bytes": 142552,
+      "license": "CC0-1.0",
+      "md5": "5fa84789b367c3f04786e3ba92333c50",
+      "source": "https://polyhaven.com/a/utility_box_01",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/utility_box_01/utility_box_01.bin"
+    },
+    "models/props/utility_box_02/scene.gltf": {
+      "bytes": 2764,
+      "license": "CC0-1.0",
+      "md5": "e73af61886eedd147d66e7e295543142",
+      "source": "https://polyhaven.com/a/utility_box_02",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/utility_box_02/utility_box_02_1k.gltf"
+    },
+    "models/props/utility_box_02/textures/utility_box_02_arm_1k.jpg": {
+      "bytes": 720694,
+      "license": "CC0-1.0",
+      "md5": "062e9ea1df88d177e332b1595bb27a12",
+      "source": "https://polyhaven.com/a/utility_box_02",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_arm_1k.jpg"
+    },
+    "models/props/utility_box_02/textures/utility_box_02_diff_1k.jpg": {
+      "bytes": 553096,
+      "license": "CC0-1.0",
+      "md5": "119987b82e0faac169e2109ff5961743",
+      "source": "https://polyhaven.com/a/utility_box_02",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_diff_1k.jpg"
+    },
+    "models/props/utility_box_02/textures/utility_box_02_nor_gl_1k.jpg": {
+      "bytes": 552902,
+      "license": "CC0-1.0",
+      "md5": "6704e7af3075eaf58ff7b7fb791f6610",
+      "source": "https://polyhaven.com/a/utility_box_02",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_nor_gl_1k.jpg"
+    },
+    "models/props/utility_box_02/utility_box_02.bin": {
+      "bytes": 199784,
+      "license": "CC0-1.0",
+      "md5": "bff3e7d9375d8c5ea5723ad007e45258",
+      "source": "https://polyhaven.com/a/utility_box_02",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/utility_box_02/utility_box_02.bin"
+    },
     "models/props/water_bottle/plastic_bottle_gallon.bin": {
       "bytes": 313632,
       "license": "CC0-1.0",
@@ -287,6 +455,46 @@
       "source": "https://polyhaven.com/a/plastic_bottle_gallon",
       "tier": "models",
       "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_bottle_gallon/plastic_bottle_gallon_nor_gl_1k.jpg"
+    },
+    "models/props/water_manhole_cover/scene.gltf": {
+      "bytes": 4253,
+      "license": "CC0-1.0",
+      "md5": "a8efd69493f5919ca44b2e56df448500",
+      "source": "https://polyhaven.com/a/water_manhole_cover",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+    },
+    "models/props/water_manhole_cover/textures/water_manhole_cover_arm_1k.jpg": {
+      "bytes": 669586,
+      "license": "CC0-1.0",
+      "md5": "e94e96f6f560b6f0a5d95f99a4b98e82",
+      "source": "https://polyhaven.com/a/water_manhole_cover",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg"
+    },
+    "models/props/water_manhole_cover/textures/water_manhole_cover_diff_1k.jpg": {
+      "bytes": 448420,
+      "license": "CC0-1.0",
+      "md5": "bec6433403d16d5f7c20887d87075890",
+      "source": "https://polyhaven.com/a/water_manhole_cover",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg"
+    },
+    "models/props/water_manhole_cover/textures/water_manhole_cover_nor_gl_1k.jpg": {
+      "bytes": 1008913,
+      "license": "CC0-1.0",
+      "md5": "9cf9265a949ae4affd6f2542277e3902",
+      "source": "https://polyhaven.com/a/water_manhole_cover",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg"
+    },
+    "models/props/water_manhole_cover/water_manhole_cover.bin": {
+      "bytes": 202320,
+      "license": "CC0-1.0",
+      "md5": "5262562d69ba05d21228aec9f5b0306d",
+      "source": "https://polyhaven.com/a/water_manhole_cover",
+      "tier": "models",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin"
     },
     "models/vegetation/grass/grass_medium_01.bin": {
       "bytes": 1006632,

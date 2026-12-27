@@ -89,6 +89,45 @@ maps supply detail, not the old tinted texture. All four sets are required.
 | `vegetation/rock_02/scene.gltf` | [Rock 09](https://polyhaven.com/a/rock_09) |
 | `vegetation/scrub/scene.gltf` | [Wild Rooibos Bush](https://polyhaven.com/a/wild_rooibos_bush) |
 
+| `props/utility_box_01/scene.gltf` | [Utility Box 01](https://polyhaven.com/a/utility_box_01) |
+| `props/utility_box_02/scene.gltf` | [Utility Box 02](https://polyhaven.com/a/utility_box_02) |
+| `props/power_box_01/scene.gltf` | [Power Box 01](https://polyhaven.com/a/power_box_01) |
+| `props/portable_generator/scene.gltf` | [Portable Generator](https://polyhaven.com/a/portable_generator) |
+| `props/water_manhole_cover/scene.gltf` | [Water Manhole Cover](https://polyhaven.com/a/water_manhole_cover) |
+
+These five additional utility models use authentic 1K textures and cost about
+12.5 MB of additional downloads. They are placed in Ashen District and
+Briarfield at real-world scale. Optional details are skipped when not installed
+rather than adding debug geometry or invisible collision.
+
+### Submitted building candidates (reviewed 2026-12-27)
+
+Sketchfab's public model metadata confirms the following status. The download
+API requires credentials; the models themselves have **not** been imported.
+
+| Listing | Download / license | Reported faces | Destination or disposition |
+|---|---|---:|---|
+| [Abandoned Shop](https://sketchfab.com/3d-models/game-ready-an-abandoned-shop-3ed9c268d44d40a8b91fc04351fdd606) · knjaq | Downloadable, Free Standard | 5,632 | `architecture/briarfield_shop/scene.glb` — first priority |
+| [Modern House](https://sketchfab.com/3d-models/abandoned-modern-house-post-apocalyptic-d887d92f80994eb89d2ce77315ff0dab) | Not downloadable; no license shown in API | 53,921 | Skip |
+| [Two Houses](https://sketchfab.com/3d-models/realistic-post-apocalyptic-houses-d22cafa813344973be0ae556abcd70ff) | Not downloadable | 40,636 | Skip |
+| [Gas Station](https://sketchfab.com/3d-models/e9b2acd603b74d779e43be38b259afc7) | Not downloadable | 942,651 | Skip |
+| [Warehouse Interior](https://sketchfab.com/3d-models/abandoned--warehouse----interior--scene-60bb7416774b414bbeecd27552753619) · HiQ3D | Downloadable, CC BY 4.0 | 993,364 | `architecture/ashen_warehouse_interior/scene.glb` — optimize first |
+| [Warehouse Scan](https://sketchfab.com/3d-models/5d08f8ada82c4c6b855281781be7373f) | Not downloadable | 1,025,503 | Skip |
+| [Ruined Building](https://sketchfab.com/3d-models/architectural-evolution-ruined-building-59e07941bab64d86a59d2e5f48a31837) · palperdrone | Downloadable, CC BY 4.0 | 1,486,047 | `architecture/ashen_ruined_landmark/scene.glb` — optimize first |
+| [City Props Pack 2](https://sketchfab.com/3d-models/post-apocalyptic-city-props-pack-2-063660d472ea42ab9f2d6320765ddddd) | Not downloadable; no license shown in API | 4,541 | Skip |
+| [Destroyed Suburban House](https://www.cgtrader.com/3d-models/exterior/house/destroyed-suburban-house) | Paid, AI-generated listing | — | Skip |
+
+Keep raw Free Standard model files private; check original license conditions
+before redistribution. CC BY 4.0 requires attribution, license information
+and indication of modifications. The warehouse uploader credits [Aurélien
+Martel's original](https://skfb.ly/QQuJ); retain both creator and uploader credits
+if selected. Do not commit the raw building archives. These three new building
+slots are staging destinations only, not live replacements. First obtain the
+shop GLB/glTF archive with textures; check all PBR maps, physical dimensions,
+doorways, and route collision before activating it. Heavy scans require
+optimization, texture audit and simplified collision before inclusion.
+Do not replace the existing playable ruin or shelter with a solid collision box.
+
 ### Priority 3 — required manual models (Briarfield/Ashen District)
 
 The CC0 [Modular Chainlink Fence](https://polyhaven.com/a/modular_chainlink_fence)
