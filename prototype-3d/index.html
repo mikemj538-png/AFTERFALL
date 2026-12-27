@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERFALL — 3D Survivor Prototype</title>
+<style>
+:root{color-scheme:dark;--acid:#c2d99a;--panel:rgba(7,12,11,.82);--line:#b7c8b51f}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e0d;color:#edf1e9;font-family:Inter,system-ui,Segoe UI,sans-serif}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 12px 40px #0007}
+.status{position:absolute;left:22px;top:20px;width:245px;padding:13px 15px}.eyebrow{font-size:10px;letter-spacing:.23em;color:var(--acid);font-weight:850}.line{display:flex;justify-content:space-between;margin:10px 0 5px;font-size:11px;letter-spacing:.1em;color:#cbd4ca}.track{height:6px;background:#27312c;border-radius:9px;overflow:hidden}.fill{height:100%;width:100%}#healthFill{background:#c58b73}#staminaFill{background:#b8d58c}
+.objective{position:absolute;left:22px;top:153px;padding:12px 15px;width:245px}.objective strong{display:block;margin:7px 0;font-size:12px;letter-spacing:.08em}.objective small{color:#9ba99f;font-size:10px}
+.right{position:absolute;right:22px;top:20px;padding:12px 15px;text-align:right;font-size:10px;letter-spacing:.12em;color:#b5c0b6}.bottom{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 15px;font-size:11px;white-space:nowrap}.toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);padding:10px 15px;color:var(--acid);opacity:0;transition:opacity .2s}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#26362e99,#050908f5);z-index:5}.card{width:min(560px,calc(100vw - 34px));padding:34px;border:1px solid #d6e5d02b;background:#080e0ceF;box-shadow:0 25px 100px #000b}.brand{font-size:clamp(44px,8vw,76px);font-weight:950;letter-spacing:.13em;line-height:.95;margin:15px 0 7px}.sub{font-size:10px;letter-spacing:.23em;color:#b4c0b5}.rule{height:1px;background:#b7c8b526;margin:22px 0}.desc{font-size:13px;line-height:1.7;color:#bac5bb}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:20px 0;color:#aeb9af;font-size:11px}kbd{display:inline-block;min-width:24px;text-align:center;padding:4px 6px;margin-right:5px;border:1px solid #526157;background:#18221d;color:#f3f5ed;font-size:9px}
+button{width:100%;border:0;padding:14px;background:var(--acid);color:#11170f;font-weight:900;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}button:hover{filter:brightness(1.1)}.note{font-size:9px;letter-spacing:.1em;color:#758278;margin-top:13px;line-height:1.5}.hidden{display:none!important}
+#inventory{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:#030706b8;pointer-events:auto;padding:18px}#inventory .inv-card{width:min(690px,100%);max-height:min(82vh,760px);overflow:auto;padding:22px;border:1px solid #b7c8b54a;background:rgba(8,14,12,.97);box-shadow:0 24px 90px #000c}#inventory .inv-head{display:flex;justify-content:space-between;align-items:center;gap:12px}#inventory h2{font-size:22px;letter-spacing:.14em;margin:7px 0}#inventory .inv-meta{color:#9eaca0;font-size:10px;letter-spacing:.13em}#inventory .inv-section{margin-top:22px;color:var(--acid);font-size:10px;font-weight:900;letter-spacing:.2em}#inventory .inv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}#inventory .slot{min-height:88px;padding:12px;border:1px solid #aebca52b;background:#151e19}#inventory .slot b{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:9px}#inventory .slot span{color:#aab6aa;font-size:10px}#inventory .slot strong{float:right;color:var(--acid);font-size:16px}#inventory .inv-close{width:auto;padding:10px 14px;font-size:10px}#inventory .inv-foot{margin-top:18px;color:#839087;font-size:10px;line-height:1.6}@media(max-width:600px){#inventory .inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#inventory .inv-card{padding:16px}}@media(max-width:600px){.status{left:9px;top:9px;width:190px;padding:9px}.objective{left:9px;top:142px;width:190px}.right{right:9px;top:9px}.bottom{bottom:9px;font-size:9px}.card{padding:23px}.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="status panel"><div class="eyebrow">AFTERFALL // 3D FIELD TEST</div><div class="line"><span>CONDITION</span><b id="healthText">100 / 100</b></div><div class="track"><div class="fill" id="healthFill"></div></div><div class="line"><span>STAMINA</span><b id="staminaText">100%</b></div><div class="track"><div class="fill" id="staminaFill"></div></div><div class="line"><span>SUPPLIES</span><b id="supplyText">0 / 3</b></div><div class="line"><span>SCRAP</span><b id="scrapText">0</b></div><div class="line"><span>MEDICAL</span><b id="medText">0</b></div><div class="line"><span>POSTURE</span><b id="postureText">STANDING</b></div></div>
+ <div class="objective panel"><div class="eyebrow">CURRENT OBJECTIVE</div><strong id="objectiveText">Recover 3 supply crates</strong><small id="objectiveHint">Search the district. Avoid infected.</small></div>
+ <div class="right panel"><span id="threatText">THREAT: QUIET</span><br>ASHEN DISTRICT · SECTOR 01</div>
+ <div class="bottom panel" id="prompt">WASD MOVE · MOUSE LOOK · SHIFT SPRINT · C CROUCH · SPACE JUMP · E INTERACT · Q USE MEDICAL</div>
+ <div class="toast panel" id="toast"></div>
+ <div id="inventory" class="hidden"><div class="inv-card"><div class="inv-head"><div><div class="eyebrow">SURVIVOR LOADOUT</div><h2>FIELD INVENTORY</h2><div class="inv-meta">ASHEN DISTRICT · CURRENT RUN</div></div><button class="inv-close" id="closeInventory">CLOSE [I]</button></div><div class="inv-section">MISSION SUPPLIES</div><div class="inv-grid" id="missionSlots"></div><div class="inv-section">SCAVENGED RESOURCES</div><div class="inv-grid" id="resourceSlots"></div><div class="inv-section">MEDICAL</div><div class="inv-grid" id="medicalSlots"></div><div class="inv-section">EQUIPPED GEAR</div><div class="inv-grid" id="gearSlots"></div><div class="inv-foot">Inventory is local to this field-test run. Collected items and crafted medical kits reset when a new run begins. Press I or Escape to close.</div></div></div>
+</div>
+<div class="overlay" id="start"><div class="card"><div class="eyebrow">A PERSISTENT WORLD SURVIVAL PROJECT</div><div class="brand">AFTERFALL</div><div class="sub">THE WORLD ENDED. YOUR STORY DIDN'T.</div><div class="rule"></div><p class="desc">ASHEN DISTRICT // 3D SURVIVOR TEST<br>Explore a ruined city in third person. Recover three supply crates, scavenge scrap, craft medical supplies at the field workbench, keep your distance from the infected, and reach extraction.</p><div class="controls"><div><kbd>W A S D</kbd> Move</div><div><kbd>MOUSE</kbd> Orbit camera</div><div><kbd>SHIFT</kbd> Sprint</div><div><kbd>C</kbd> Crouch / stealth</div><div><kbd>SPACE</kbd> Jump</div><div><kbd>E</kbd> Scavenge / craft</div><div><kbd>Q</kbd> Use medical</div><div><kbd>ESC</kbd> Release mouse</div></div><button id="startBtn">Enter the district</button><div class="note">3D FIELD TEST · DETAILED PROCEDURAL CHARACTER PROXIES · INTERNET REQUIRED TO LOAD THREE.JS</div></div></div>
+<div class="overlay hidden" id="end"><div class="card"><div class="eyebrow" id="endEyebrow">FIELD TEST COMPLETE</div><div class="brand" id="endTitle">EXTRACTED</div><p class="desc" id="endDesc">You made it out.</p><button id="restartBtn">Run it again</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa69a);scene.fog=new THREE.FogExp2(0x9aa69a,.012);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,240);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce6d6,0x343b33,2.0));const sun=new THREE.DirectionalLight(0xffe3bc,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const groundMat=mat(0x454d43),concrete=mat(0x656a60),dark=mat(0x252d29),metal=mat(0x3e4944,.65),cloth=mat(0x56624f),skin=mat(0xb58f73),accent=mat(0x9eb77e);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(180,36,0x657064,0x505b51);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
+// Suspended ash and wind-blown dust give the district depth without external assets.
+const ashCount=420,ashPositions=new Float32Array(ashCount*3),ashDrift=new Float32Array(ashCount);
+for(let i=0;i<ashCount;i++){ashPositions[i*3]=(Math.random()-.5)*150;ashPositions[i*3+1]=1+Math.random()*22;ashPositions[i*3+2]=(Math.random()-.5)*150;ashDrift[i]=.25+Math.random()*.65}
+const ashGeo=new THREE.BufferGeometry();ashGeo.setAttribute('position',new THREE.BufferAttribute(ashPositions,3));
+const ash=new THREE.Points(ashGeo,new THREE.PointsMaterial({color:0xd5d5bd,size:.09,transparent:true,opacity:.3,depthWrite:false}));scene.add(ash);
+
+const obstacles=[];function box(x,y,z,w,h,d,material,collide=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,w,d});return m}
+function building(x,z,w,d,h){box(x,-.2,z,w,h,d,concrete);box(x,h-.2,z,w+.5,.35,d+.5,dark,false);for(let px=x-w/2+2;px<x+w/2-1;px+=3.2){const win=box(px,1.7,z-d/2-.04,1.1,1.15,.08,metal,false);win.material=metal}box(x-w/2+.4,0,z,0.45,h*.75,d+.1,dark,false)}
+[[-24,-20,17,14,8],[-2,-26,13,18,10],[23,-20,17,14,7],[-27,17,16,18,9],[-3,22,19,13,8],[25,17,17,18,10],[-42,-2,11,18,7],[43,1,12,18,8]].forEach(v=>building(...v));
+// Enterable abandoned clinic: a broken roof, open doorway, interior fixtures and collision-aware walls.
+const clinicFloor=new THREE.Mesh(new THREE.BoxGeometry(13.6,.18,11.6),mat(0x77796b));clinicFloor.position.set(3,.02,49);clinicFloor.receiveShadow=true;scene.add(clinicFloor);
+const clinicWall=mat(0x77786b),clinicTrim=mat(0x353e38);
+box(3,0,55,14,5,.45,clinicWall);box(-4,0,49, .45,5,12,clinicWall);box(10,0,49,.45,5,12,clinicWall);
+box(-1.5,0,43,5,5,.45,clinicWall);box(7.5,0,43,5,5,.45,clinicWall);box(3,4.45,43,4,1.1,.45,clinicWall);
+box(3,4.7,49,14,.25,12,clinicTrim,false);
+box(3,3.35,42.72,3.8,.22,.12,clinicTrim,false);
+const clinicSign=box(3,3.55,42.62,2.8,.5,.12,mat(0x59624f),false);
+box(3,3.57,42.52,.16,.42,.035,mat(0xc2d99a),false);box(3,3.7,42.52,.48,.14,.035,mat(0xc2d99a),false);
+// Interior examination beds, supply cabinets and a lit reception counter.
+box(-.2,.18,47.2,2.3,.35,3.2,mat(0x444c45),false);box(-.2,.58,47.2,2.1,.35,2.9,mat(0xb4b6a4),false);
+box(6.1,0,47.3,1.2,2.1,.65,clinicTrim,false);box(6.1,2.1,47.3,1.25,.12,.7,metal,false);
+box(6.2,0,52,2.1,1.2,.55,mat(0x4b554c),false);box(6.2,1.25,52,2.1,.12,.6,metal,false);
+box(-2.7,0,52,1.1,1.6,.5,mat(0x4b554c),false);
+const clinicLamp=new THREE.PointLight(0xc5d5a3,1.4,13);clinicLamp.position.set(3,4.1,49);scene.add(clinicLamp);
+for(let i=0;i<55;i++){const x=((i*37)%155)-77,z=((i*61)%150)-75;if(Math.abs(x)<8&&Math.abs(z)<8)continue;const r=.25+(i%4)*.18;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),i%2?dark:metal);rubble.position.set(x,r*.65,z);rubble.rotation.set(i*.7,i*.4,i*.2);rubble.castShadow=true;scene.add(rubble)}
+// Broken road markings and scattered street props.
+box(0,.005,0,9,.015,180,mat(0x343d37),false);for(let z=-78;z<80;z+=12)box(0,.025,z,.12,.02,4,mat(0x9b9b7e),false);
+for(let i=0;i<8;i++){const x=-36+i*10,z=(i%2?1:-1)*11;box(x,0,z,1.5,.65,1.1,metal,false);box(x,0,z-.62,1.3,.12,.08,dark,false)}
+// More detailed articulated survivor proxy: layered field clothing, equipment and jointed limbs.
+const survivor=new THREE.Group();scene.add(survivor);
+function part(parent,geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const fieldCloth=mat(0x343e35),fabricLight=mat(0x59634e),rubber=mat(0x202521),webbing=mat(0x8a7957),faceMat=mat(0x9c7963),visor=mat(0x252d2a,.38);
+const torso=part(survivor,new THREE.CapsuleGeometry(.36,.68,6,12),fieldCloth,0,1.27,0);
+part(survivor,new THREE.BoxGeometry(.58,.48,.32),fabricLight,0,1.35,.015);
+part(survivor,new THREE.BoxGeometry(.16,.62,.08),webbing,-.19,1.36,.2);
+part(survivor,new THREE.BoxGeometry(.16,.62,.08),webbing,.19,1.36,.2);
+part(survivor,new THREE.BoxGeometry(.52,.2,.12),rubber,0,1.02,.02);
+const neck=part(survivor,new THREE.CylinderGeometry(.12,.14,.18,10),faceMat,0,1.78,0);
+const head=part(survivor,new THREE.SphereGeometry(.255,18,14),faceMat,0,2.02,.025);head.scale.set(.9,1.12,.94);
+part(survivor,new THREE.SphereGeometry(.27,16,10),dark,0,2.18,-.045).scale.set(1,.48,1);
+part(survivor,new THREE.BoxGeometry(.46,.09,.38),rubber,0,2.16,.035);
+part(survivor,new THREE.BoxGeometry(.22,.07,.08),visor,0,2.12,.225);
+for(const s of [-1,1]){part(survivor,new THREE.SphereGeometry(.035,8,8),dark,s*.095,2.045,.24);part(survivor,new THREE.BoxGeometry(.12,.17,.1),faceMat,s*.25,2.02,0)}
+const pack=part(survivor,new THREE.BoxGeometry(.48,.62,.24),dark,0,1.3,-.29);part(survivor,new THREE.BoxGeometry(.34,.24,.08),fabricLight,0,1.25,-.43);
+const armRig=[],legRig=[];
+for(const s of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(s*.43,1.55,0);survivor.add(arm);
+ part(arm,new THREE.SphereGeometry(.17,12,10),fabricLight,0,0,0);
+ const upper=part(arm,new THREE.CapsuleGeometry(.125,.34,4,9),fieldCloth,0,-.25,0);upper.rotation.z=s*-.1;
+ const elbow=part(arm,new THREE.SphereGeometry(.115,10,8),webbing,0,-.49,0);
+ const fore=part(arm,new THREE.CapsuleGeometry(.105,.34,4,9),fabricLight,0,-.68,.025);fore.rotation.z=s*-.06;
+ part(arm,new THREE.BoxGeometry(.22,.16,.2),rubber,0,-.9,.08);
+ part(arm,new THREE.BoxGeometry(.16,.08,.08),webbing,0,-.32,.11);
+ armRig.push(arm);
+ const leg=new THREE.Group();leg.position.set(s*.2,.82,0);survivor.add(leg);
+ part(leg,new THREE.CapsuleGeometry(.16,.42,5,10),fieldCloth,0,-.22,0);
+ part(leg,new THREE.BoxGeometry(.32,.12,.34),webbing,0,-.35,.03);
+ const knee=part(leg,new THREE.SphereGeometry(.145,10,8),rubber,0,-.49,.02);
+ part(leg,new THREE.CapsuleGeometry(.135,.38,5,9),fabricLight,0,-.72,0);
+ part(leg,new THREE.BoxGeometry(.3,.18,.48),rubber,0,-.99,.1);
+ legRig.push(leg);
+}
+
+// Visible equipment layers. These are separate meshes so loadout changes are
+// reflected on the survivor immediately, not only in the inventory or stats.
+const visualGear=new THREE.Group();survivor.add(visualGear);
+const jacketVisual=new THREE.Group();visualGear.add(jacketVisual);
+part(jacketVisual,new THREE.BoxGeometry(.66,.52,.39),mat(0x66705a),0,1.34,.025);
+part(jacketVisual,new THREE.BoxGeometry(.7,.16,.4),mat(0x303b31),0,1.12,.02);
+const armorPlate=part(jacketVisual,new THREE.BoxGeometry(.48,.3,.09),mat(0x7b806b),0,1.42,.235);
+const shoulderL=part(jacketVisual,new THREE.BoxGeometry(.22,.18,.3),mat(0x858a70),-.39,1.53,0);
+const shoulderR=part(jacketVisual,new THREE.BoxGeometry(.22,.18,.3),mat(0x858a70),.39,1.53,0);
+const backpackVisual=new THREE.Group();visualGear.add(backpackVisual);
+const packShell=part(backpackVisual,new THREE.BoxGeometry(.52,.68,.27),mat(0x59634e),0,1.34,-.43);
+part(backpackVisual,new THREE.BoxGeometry(.38,.24,.12),mat(0x887957),0,1.22,-.61);
+const packRoll=part(backpackVisual,new THREE.CylinderGeometry(.12,.12,.48,10),mat(0x74775f),0,1.73,-.43);packRoll.rotation.z=Math.PI/2;
+const helmetVisual=new THREE.Group();visualGear.add(helmetVisual);
+part(helmetVisual,new THREE.SphereGeometry(.285,16,10,0,Math.PI*2,0,Math.PI*.62),mat(0x64705c),0,2.17,.015);
+part(helmetVisual,new THREE.BoxGeometry(.5,.075,.12),mat(0x303b31),0,2.13,.18);
+part(helmetVisual,new THREE.BoxGeometry(.12,.08,.25),mat(0x9b8a62),.2,2.19,-.02);
+const capVisual=new THREE.Group();visualGear.add(capVisual);
+part(capVisual,new THREE.SphereGeometry(.27,14,8,0,Math.PI*2,0,Math.PI*.5),mat(0x343e35),0,2.19,.015);
+part(capVisual,new THREE.BoxGeometry(.32,.045,.22),mat(0x343e35),0,2.14,.19);
+const bootVisual=new THREE.Group();visualGear.add(bootVisual);
+const bootL=part(bootVisual,new THREE.BoxGeometry(.34,.2,.5),mat(0x292e29),-.2,.1,.12);
+const bootR=part(bootVisual,new THREE.BoxGeometry(.34,.2,.5),mat(0x292e29),.2,.1,.12);
+const trailL=part(bootVisual,new THREE.BoxGeometry(.36,.23,.54),mat(0x7a775e),-.2,.11,.13); 
+const trailR=part(bootVisual,new THREE.BoxGeometry(.36,.23,.54),mat(0x7a775e),.2,.11,.13);
+function applyVisibleGear(){
+ const outer=player.equipped.outerwear,back=player.equipped.backpack,feet=player.equipped.footwear,headGear=player.equipped.headgear;
+ jacketVisual.visible=outer==='reinforced_jacket';
+ armorPlate.visible=jacketVisual.visible;shoulderL.visible=jacketVisual.visible;shoulderR.visible=jacketVisual.visible;
+ backpackVisual.visible=back==='utility_pack';
+ packShell.scale.set(back==='utility_pack'?1.2:1,back==='utility_pack'?1.15:1,back==='utility_pack'?1.15:1);
+ helmetVisual.visible=headGear==='protective_helmet';capVisual.visible=headGear==='cloth_cap';
+ bootL.visible=feet==='work_boots';bootR.visible=feet==='work_boots';
+ trailL.visible=feet==='trail_boots';trailR.visible=feet==='trail_boots';
+}
+survivor.position.set(0,0,8);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x0a100d,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;survivor.add(shadow);
+const crates=[];for(const [x,z] of [[-17,9],[12,-8],[34,9]]){const g=new THREE.Group();g.position.set(x,0,z);const c=new THREE.Mesh(new THREE.BoxGeometry(1.25,.8,.9),mat(0x9b835e));c.position.y=.4;c.castShadow=true;g.add(c);const band=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.94),dark);band.position.y=.45;g.add(band);scene.add(g);crates.push({group:g,taken:false})}
+const pickups=[];
+const gearCatalog={field_jacket:{name:'FIELD JACKET',slot:'OUTERWEAR',armor:0,stamina:0},standard_pack:{name:'STANDARD PACK',slot:'BACKPACK',armor:0,stamina:0},work_boots:{name:'WORK BOOTS',slot:'FOOTWEAR',armor:0,stamina:0},cloth_cap:{name:'CLOTH CAP',slot:'HEADGEAR',armor:0,stamina:0},reinforced_jacket:{name:'REINFORCED JACKET',slot:'OUTERWEAR',armor:2,stamina:0},trail_boots:{name:'TRAIL BOOTS',slot:'FOOTWEAR',armor:0,stamina:.25},utility_pack:{name:'UTILITY PACK',slot:'BACKPACK',armor:0,stamina:.2},protective_helmet:{name:'PROTECTIVE HELMET',slot:'HEADGEAR',armor:1,stamina:0}};
+const gearPickups=[];
+function makePickup(x,z,type){
+ const g=new THREE.Group();g.position.set(x,.15,z);
+ const glow=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,6,20),new THREE.MeshBasicMaterial({color:type==="medical"?0x9ccf9a:0xc2a16f}));glow.rotation.x=Math.PI/2;glow.position.y=.08;g.add(glow);
+ const core=new THREE.Mesh(type==="medical"?new THREE.BoxGeometry(.34,.3,.25):new THREE.DodecahedronGeometry(.22,0),type==="medical"?mat(0xc2d4b2):mat(0x9a805e));core.position.y=.35;core.castShadow=true;g.add(core);
+ scene.add(g);pickups.push({group:g,type,taken:false,phase:Math.random()*6});
+}
+[[-10,14],[18,15],[39,-16],[ -39,5]].forEach(([x,z])=>makePickup(x,z,"scrap"));
+[[-34,-13],[8,31]].forEach(([x,z])=>makePickup(x,z,"medical"));
+makePickup(3,48,'medical'); // abandoned clinic interior cache
+function makeGearPickup(x,z,id){const g=new THREE.Group();g.position.set(x,.15,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,7,22),new THREE.MeshBasicMaterial({color:0xb8d58c}));ring.rotation.x=Math.PI/2;g.add(ring);const crate=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.38),mat(0x68745e));crate.position.y=.38;crate.castShadow=true;g.add(crate);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,.4),webbing);stripe.position.y=.4;g.add(stripe);scene.add(g);gearPickups.push({group:g,id,taken:false,phase:Math.random()*5})}
+[[-14,-31,'reinforced_jacket'],[29,30,'trail_boots'],[46,22,'utility_pack'],[-51,9,'protective_helmet']].forEach(v=>makeGearPickup(...v));
+// Field workbench: convert scavenged scrap into medical supplies.
+const workbench=new THREE.Group();workbench.position.set(-47,0,-23);
+const benchTop=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,1.25),metal);benchTop.position.y=1.05;benchTop.castShadow=true;workbench.add(benchTop);
+for(const [x,z] of [[-1,-.45],[1,-.45],[-1,.45],[1,.45]]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),dark);leg.position.set(x,.5,z);workbench.add(leg)}
+const toolBox=new THREE.Mesh(new THREE.BoxGeometry(.48,.28,.38),webbing);toolBox.position.set(.62,1.28,-.15);workbench.add(toolBox);
+const benchLamp=new THREE.PointLight(0xc4d99a,1.2,7);benchLamp.position.set(0,1.65,0);workbench.add(benchLamp);scene.add(workbench);
+const stationMarker=new THREE.Mesh(new THREE.TorusGeometry(.95,.045,7,24),new THREE.MeshBasicMaterial({color:0xc2d99a}));stationMarker.rotation.x=Math.PI/2;stationMarker.position.set(-47,.07,-23);scene.add(stationMarker);
+const beacon=new THREE.Group();beacon.position.set(52,0,-4);const base=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.8,.45,12),dark);base.position.y=.22;beacon.add(base);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,5,8),metal);pole.position.y=2.7;beacon.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshBasicMaterial({color:0xbce58b}));lamp.position.y=5.2;beacon.add(lamp);const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.08,8,32),accent);ring.rotation.x=Math.PI/2;ring.position.y=.08;beacon.add(ring);scene.add(beacon);
+const infected=[];
+const infectedMats=[mat(0x555d50),mat(0x4c554e),mat(0x665d4f)];
+for(let i=0;i<7;i++){
+ const z=new THREE.Group(),armParts=[],skinTone=infectedMats[i%3],torn=mat(i%2?0x343b35:0x4a4239);
+ const body=part(z,new THREE.CapsuleGeometry(.32,.68,5,10),torn,0,1.02,0);
+ body.rotation.z=(i%2?-.12:.1);
+ const headZ=part(z,new THREE.SphereGeometry(.235,14,11),skinTone,0,1.82,.035);headZ.scale.set(.92,1.08,.9);
+ part(z,new THREE.SphereGeometry(.24,12,8),dark,0,1.98,-.04).scale.set(1,.42,1);
+ part(z,new THREE.BoxGeometry(.13,.07,.045),mat(0x9a8065),0,1.81,.24);
+ for(const s of [-1,1]){
+   const eye=part(z,new THREE.SphereGeometry(.035,8,8),mat(0xaaa17b),s*.085,1.85,.235);
+   const arm=part(z,new THREE.CapsuleGeometry(.105,.46,4,8),torn,s*.39,1.05,.02);arm.rotation.z=s*-.34;armParts.push(arm);
+   part(z,new THREE.SphereGeometry(.12,8,8),skinTone,s*.42,.77,.05);
+   const leg=part(z,new THREE.CapsuleGeometry(.135,.48,4,8),dark,s*.17,.42,0);leg.rotation.z=s*.05;
+ }
+ part(z,new THREE.BoxGeometry(.38,.16,.12),dark,0,1.2,.18);
+ z.position.set(-30+i*9,0,-4-(i%3)*12);scene.add(z);
+ infected.push({group:z,speed:1.45+(i%3)*.22,attack:0,phase:i*1.7,home:new THREE.Vector3(z.position.x,0,z.position.z),state:"patrol",alert:0,patrolAngle:i*2.4,patrolRadius:4+(i%3)*2,arms:armParts});
+}
+// Licensed external GLB assets: a modular quarantine street scene and a rigged
+// Kenney zombie. Procedural meshes remain as a fallback if a CDN request fails.
+const assetLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+assetLoader.load('https://cdn.3dassets.dev/assets/19362/v1/model.glb',(gltf)=>{
+ const safehouse=gltf.scene;safehouse.position.set(-58,0,53);
+ safehouse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ scene.add(safehouse);obstacles.push({x:-57.55,z:53.6,w:12.9,d:13.75});
+},undefined,error=>console.warn('AFTERFALL street asset unavailable; using procedural district.',error));
+assetLoader.load('https://3d.verdagris.com/assets/character-zombie/model.glb',(gltf)=>{
+ const walkClip=gltf.animations.find(a=>/walk/i.test(a.name))||gltf.animations.find(a=>/idle/i.test(a.name))||gltf.animations[0];
+ infected.forEach((z)=>{
+  const model=cloneSkeleton(gltf.scene);model.scale.setScalar(2.35);model.rotation.y=0;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  z.group.clear();z.group.add(model);z.modelMixer=new THREE.AnimationMixer(model);
+  if(walkClip){const action=z.modelMixer.clipAction(walkClip);action.enabled=true;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.play();}
+ });
+},undefined,error=>console.warn('AFTERFALL zombie asset unavailable; using procedural infected.',error));
+const player={health:100,stamina:100,supplies:0,scrap:0,medkits:0,gearInventory:['field_jacket','standard_pack','work_boots','cloth_cap'],equipped:{outerwear:'field_jacket',backpack:'standard_pack',footwear:'work_boots',headgear:'cloth_cap'},vy:0,onGround:true,yaw:0,pitch:-.18,invuln:0,crouched:false};const keys={};let active=false,ended=false,last=0,toastTimer=0,camDistance=6,mouseDown=false,prevX=0,prevY=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2}
+function hud(){ $('healthText').textContent=Math.ceil(player.health)+' / 100';$('healthFill').style.width=player.health+'%';$('staminaText').textContent=Math.ceil(player.stamina)+'%';$('staminaFill').style.width=player.stamina+'%';$('supplyText').textContent=player.supplies+' / 3';$('scrapText').textContent=player.scrap;$('medText').textContent=player.medkits;$('postureText').textContent=player.crouched?'CROUCHED':'STANDING';$('objectiveText').textContent=player.supplies===3?'Reach the extraction beacon':'Recover 3 supply crates';$('objectiveHint').textContent=player.supplies===3?'Extraction unlocked. Reach the green beacon.':'Search the marked crates. Stay alert.'}
+function slotCard(name,count,detail){return '<div class="slot"><b>'+name+'</b><strong>'+count+'</strong><span>'+detail+'</span></div>'}
+function renderInventory(){
+ $('missionSlots').innerHTML=slotCard('SUPPLY CRATES',player.supplies+'/3','Recovered objective cargo');
+ $('resourceSlots').innerHTML=slotCard('SCRAP',player.scrap,'Crafting material')+slotCard('FIELD TOOLS','01','Basic survivor kit');
+ $('medicalSlots').innerHTML=slotCard('MEDICAL KITS',player.medkits,'Restores up to 35 condition');
+ $('gearSlots').innerHTML=Object.entries({outerwear:'OUTERWEAR',backpack:'BACKPACK',footwear:'FOOTWEAR',headgear:'HEADGEAR'}).map(([slot,label])=>{const item=player.equipped[slot],owned=player.gearInventory.filter(id=>gearCatalog[id].slot===label);return '<div class="slot"><b>'+label+'</b><span>Equipped: '+gearCatalog[item].name+'</span><div style="margin-top:9px">'+owned.map(id=>'<button data-gear-id="'+id+'" style="margin:3px 3px 0 0;width:auto;padding:7px 8px;font-size:8px;letter-spacing:.06em" '+(id===item?'disabled':'')+'>'+(id===item?'EQUIPPED':'EQUIP '+gearCatalog[id].name)+'</button>').join('')+'</div></div>'}).join('');
+}
+function toggleInventory(force){
+ const open=force===undefined?$('inventory').classList.contains('hidden'):force;
+ $('inventory').classList.toggle('hidden',!open);
+ if(open){renderInventory();keys.w=keys.a=keys.s=keys.d=keys.shift=false;document.exitPointerLock?.()}
+ else if(active){renderer.domElement.requestPointerLock?.()}
+}
+function distXZ(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function blocked(x,z){if(Math.abs(x)>85||Math.abs(z)>85)return true;return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.45&&Math.abs(z-o.z)<o.d/2+.45)}
+function interact(){
+ let gear=null,gearDistance=2.8;for(const g of gearPickups){if(g.taken)continue;const d=distXZ(survivor.position,g.group.position);if(d<gearDistance){gear=g;gearDistance=d}}if(gear){gear.taken=true;gear.group.visible=false;if(!player.gearInventory.includes(gear.id))player.gearInventory.push(gear.id);toast(gearCatalog[gear.id].name+' RECOVERED · OPEN I TO EQUIP');hud();return}
+ if(distXZ(survivor.position,workbench.position)<3.2){
+   if(player.scrap<4){toast("WORKBENCH: 4 SCRAP REQUIRED");return}
+   player.scrap-=4;player.medkits++;toast("FIELD MEDICAL KIT CRAFTED");hud();return
+ }
+
+ let item=null,id=2.4;for(const p of pickups){if(p.taken)continue;const d=distXZ(survivor.position,p.group.position);if(d<id){item=p;id=d}}
+ if(item){item.taken=true;item.group.visible=false;if(item.type==="medical"){player.medkits++;toast("MEDICAL SUPPLIES RECOVERED")}else{player.scrap+=2;toast("SCRAP MATERIALS RECOVERED")}hud();return}
+ let best=null,bd=2.8;for(const c of crates){if(c.taken)continue;const d=distXZ(survivor.position,c.group.position);if(d<bd){best=c;bd=d}}if(best){best.taken=true;best.group.visible=false;player.supplies++;toast('SUPPLY CRATE SECURED');hud();return}if(player.supplies===3&&distXZ(survivor.position,beacon.position)<4){finish(true);return}toast('NOTHING WITHIN REACH')}
+function useMedical(){if(player.medkits<1){toast("NO MEDICAL SUPPLIES");return}if(player.health>=100){toast("CONDITION ALREADY STABLE");return}player.medkits--;player.health=Math.min(100,player.health+35);toast("MEDICAL SUPPLIES USED · CONDITION RESTORED");hud()}
+function finish(win){ended=true;active=false;document.exitPointerLock?.();$('hud').style.display='none';$('end').classList.remove('hidden');$('endEyebrow').textContent=win?'FIELD TEST COMPLETE':'FIELD TEST FAILED';$('endTitle').textContent=win?'EXTRACTED':'SIGNAL LOST';$('endDesc').textContent=win?'You recovered all three crates and reached extraction. The district is only the beginning.':'The district overwhelmed the run. Manage distance, stamina and your route.'}
+function start(){player.health=100;player.stamina=100;player.supplies=0;player.scrap=0;player.medkits=0;player.gearInventory=['field_jacket','standard_pack','work_boots','cloth_cap'];player.equipped={outerwear:'field_jacket',backpack:'standard_pack',footwear:'work_boots',headgear:'cloth_cap'};applyVisibleGear();gearPickups.forEach(g=>{g.taken=false;g.group.visible=true});pickups.forEach(p=>{p.taken=false;p.group.visible=true});player.vy=0;player.onGround=true;player.crouched=false;survivor.position.set(0,0,8);crates.forEach(c=>{c.taken=false;c.group.visible=true});infected.forEach((z,i)=>{z.group.position.copy(z.home);z.state="patrol";z.alert=0;z.attack=0;});hud();$('start').classList.add('hidden');$('end').classList.add('hidden');$('hud').style.display='block';active=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
+function tNow(){return performance.now()/1000}
+function update(dt){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);const moving=move.lengthSq()>0;if(moving)move.normalize();const sprint=moving&&keys.shift&&!player.crouched&&player.stamina>1;const speed=sprint?7.2:player.crouched?2.35:4.2;const staminaGear=gearCatalog[player.equipped.footwear].stamina+gearCatalog[player.equipped.backpack].stamina;if(sprint)player.stamina=Math.max(0,player.stamina-27*(1-staminaGear)*dt);else player.stamina=Math.min(100,player.stamina+(17*(1+staminaGear))*dt);
+const nx=survivor.position.x+move.x*speed*dt,nz=survivor.position.z+move.z*speed*dt;if(!blocked(nx,survivor.position.z))survivor.position.x=nx;if(!blocked(survivor.position.x,nz))survivor.position.z=nz;if(moving)survivor.rotation.y=Math.atan2(move.x,move.z);const gait=moving?Math.sin(performance.now()*.012)*(sprint?0.9:0.55):0;for(let i=0;i<2;i++){legRig[i].rotation.x=(i===0?1:-1)*gait;armRig[i].rotation.x=(i===0?-1:1)*gait*.65;}
+player.vy-=17*dt;survivor.position.y+=player.vy*dt;if(survivor.position.y<=0){survivor.position.y=0;player.vy=0;player.onGround=true}
+player.invuln=Math.max(0,player.invuln-dt);
+let nearbyThreat=0,activelyHunting=0;
+for(const z of infected){
+ const p=z.group.position,dx=survivor.position.x-p.x,dz=survivor.position.z-p.z,d=Math.hypot(dx,dz)||.001;
+ const sprintNoise=sprint?17:0,detectRange=sprintNoise?23:player.crouched?5.5:13;
+ if(d<detectRange){z.state="hunt";z.alert=5}else if(z.state==="hunt"){z.alert-=dt;if(z.alert<=0)z.state="search"}
+ if(z.state==="hunt"){
+   activelyHunting++;const pace=d<5?z.speed*1.12:z.speed;
+   if(d>1.25){p.x+=dx/d*pace*dt;p.z+=dz/d*pace*dt;z.group.rotation.y=Math.atan2(dx,dz)}
+ }else if(z.state==="search"){
+   z.alert-=dt;const hx=z.home.x-p.x,hz=z.home.z-p.z,hd=Math.hypot(hx,hz)||1;
+   if(hd>.8){p.x+=hx/hd*z.speed*.65*dt;p.z+=hz/hd*z.speed*.65*dt;z.group.rotation.y=Math.atan2(hx,hz)}else{z.state="patrol";z.alert=0}
+ }else{
+   z.patrolAngle+=dt*.22;const tx=z.home.x+Math.cos(z.patrolAngle)*z.patrolRadius,tz=z.home.z+Math.sin(z.patrolAngle)*z.patrolRadius;
+   const px=tx-p.x,pz=tz-p.z,pd=Math.hypot(px,pz)||1;if(pd>.65){p.x+=px/pd*z.speed*.27*dt;p.z+=pz/pd*z.speed*.27*dt;z.group.rotation.y=Math.atan2(px,pz)}
+ }
+ if(z.modelMixer)z.modelMixer.update(dt);else{
+  z.group.children[0].rotation.z=Math.sin(tNow()*5+z.phase)*.08;
+  z.arms[0].rotation.x=Math.sin(tNow()*3+z.phase)*.12;z.arms[1].rotation.x=-z.arms[0].rotation.x;
+ }
+ if(d<18)nearbyThreat++;if(d<1.5&&z.attack<=0&&player.invuln<=0){const armor=gearCatalog[player.equipped.outerwear].armor+gearCatalog[player.equipped.headgear].armor;player.health=Math.max(0,player.health-Math.max(3,8-armor));player.invuln=.85;z.attack=1.15;toast("INFECTED TOO CLOSE — BREAK CONTACT")}
+ z.attack=Math.max(0,z.attack-dt);
+}
+$('threatText').textContent=activelyHunting?"THREAT: HUNTING":nearbyThreat?"THREAT: NEARBY":"THREAT: QUIET";
+const target=new THREE.Vector3(survivor.position.x,1.4,survivor.position.z);const offset=new THREE.Vector3(Math.sin(player.yaw)*camDistance,2.8+player.pitch*4,Math.cos(player.yaw)*camDistance);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);
+const nearGear=gearPickups.some(g=>!g.taken&&distXZ(survivor.position,g.group.position)<2.8);const nearCrate=crates.some(c=>!c.taken&&distXZ(survivor.position,c.group.position)<2.8);const nearPickup=pickups.some(p=>!p.taken&&distXZ(survivor.position,p.group.position)<2.4);const nearWorkbench=distXZ(survivor.position,workbench.position)<3.2;const nearBeacon=player.supplies===3&&distXZ(survivor.position,beacon.position)<4;$('prompt').textContent=nearGear?'PRESS E TO RECOVER GEAR':nearWorkbench?'PRESS E TO CRAFT MEDICAL KIT · 4 SCRAP':nearCrate||nearPickup?'PRESS E TO SCAVENGE':nearBeacon?'PRESS E TO EXTRACT':'WASD MOVE · MOUSE LOOK · SHIFT SPRINT · C CROUCH · SPACE JUMP · E SCAVENGE · Q MEDICAL';
+if(player.health<=0)finish(false);if(player.supplies===3&&distXZ(survivor.position,beacon.position)<3.2)toastTimer=Math.max(toastTimer,0);
+hud()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.04);last=t;if(active&&!ended){for(const p of pickups)if(!p.taken){p.group.rotation.y+=dt*.5;p.group.position.y=.15+Math.sin(t/500+p.phase)*.06}update(dt);toastTimer=Math.max(0,toastTimer-dt);if(!toastTimer)$('toast').style.opacity=0}renderer.render(scene,camera)}
+$('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);
+$('closeInventory').addEventListener('click',()=>toggleInventory(false));
+$('gearSlots').addEventListener('click',e=>{const id=e.target?.dataset?.gearId;if(!id||!player.gearInventory.includes(id))return;const item=gearCatalog[id];const slotKey={OUTERWEAR:'outerwear',BACKPACK:'backpack',FOOTWEAR:'footwear',HEADGEAR:'headgear'}[item.slot];player.equipped[slotKey]=id;applyVisibleGear();toast(item.name+' EQUIPPED');renderInventory();});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='i'&&active){e.preventDefault();toggleInventory();return}if(k==='escape'&&active&&!$('inventory').classList.contains('hidden')){toggleInventory(false);return}if(!$('inventory').classList.contains('hidden'))return;keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='c'&&active){player.crouched=!player.crouched;survivor.scale.y=player.crouched?.78:1;keys.shift=false;toast(player.crouched?'CROUCHING · LOWER DETECTION RANGE':'STANDING · NORMAL DETECTION RANGE');hud()}if(k==='e'&&active)interact();if(k==='q'&&active)useMedical();if(k===' '&&active&&player.onGround){player.vy=7;player.onGround=false}if(k==='escape')document.exitPointerLock?.()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&active){mouseDown=true;prevX=e.clientX;prevY=e.clientY}});addEventListener('mouseup',()=>mouseDown=false);addEventListener('mousemove',e=>{if(!active)return;if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=clamp(player.pitch-e.movementY*.0015,-.65,.35)}else if(mouseDown){player.yaw-=(e.clientX-prevX)*.006;player.pitch=clamp(player.pitch-(e.clientY-prevY)*.004,-.65,.35);prevX=e.clientX;prevY=e.clientY}});
+addEventListener('wheel',e=>{camDistance=clamp(camDistance+Math.sign(e.deltaY)*.7,3.5,10)},{passive:true});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+const initialTarget=new THREE.Vector3(0,1.4,8);camera.position.set(0,4,15);camera.lookAt(initialTarget);hud();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
