@@ -41,3 +41,7 @@ The district now contains optional scrap and medical pickups in addition to the 
 - Pickups respawn when a new run starts.
 
 These are prototype survival-loop systems. Scrap is currently a tracked resource only; crafting and persistent storage are not implemented.
+
+## Field crafting
+
+A workbench is now placed in the district. Approach it and press **E** to craft one medical kit for **4 scrap**. The HUD shows current scrap and medical supplies; the interaction prompt displays the cost when nearby. Crafting is local to the current run and is not saved between sessions.
