@@ -10,8 +10,8 @@ Open `index.html` in a modern desktop browser with an internet connection. Three
 - Mouse: orbit camera (click and drag; pointer lock may activate after starting)
 - Left Shift: sprint; stamina regenerates
 - Space: jump
-- E: collect a nearby supply crate
-- Escape: release mouse capture
+- E: collect nearby supplies or craft at the workbench
+- I: open / close the field inventory and loadout\n- Q: use a medical kit\n- Escape: release mouse capture or close inventory
 
 ## Test loop
 Explore the Ashen District, collect three supply crates, avoid infected that pursue the survivor, and reach the green extraction beacon.
@@ -45,3 +45,10 @@ These are prototype survival-loop systems. Scrap is currently a tracked resource
 ## Field crafting
 
 A workbench is now placed in the district. Approach it and press **E** to craft one medical kit for **4 scrap**. The HUD shows current scrap and medical supplies; the interaction prompt displays the cost when nearby. Crafting is local to the current run and is not saved between sessions.
+
+
+## Field inventory and loadout
+
+Press **I** during a run to open the field inventory. It updates live as supply crates, scrap and medical kits are collected or crafted. The panel groups mission supplies, resources, medical items and currently equipped survivor gear (outerwear, backpack, footwear and headgear). Press **I**, **Escape**, or the close control to return to the district.
+
+The loadout entries describe the current visual starter kit; they are not yet lootable equipment, stat modifiers or persistent character progression. Inventory contents reset when a new run begins.
