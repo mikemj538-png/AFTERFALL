@@ -177,12 +177,12 @@ assetLoader.load('https://cdn.3dassets.dev/assets/19362/v1/model.glb',(gltf)=>{
  scene.add(safehouse);obstacles.push({x:-57.55,z:53.6,w:12.9,d:13.75});
 },undefined,error=>console.warn('AFTERFALL street asset unavailable; using procedural district.',error));
 assetLoader.load('https://3d.verdagris.com/assets/character-zombie/model.glb',(gltf)=>{
- const walkClip=gltf.animations.find(a=>/walk|idle/i.test(a.name))||gltf.animations[0];
+ const walkClip=gltf.animations.find(a=>/walk/i.test(a.name))||gltf.animations.find(a=>/idle/i.test(a.name))||gltf.animations[0];
  infected.forEach((z)=>{
-  const model=cloneSkeleton(gltf.scene);model.scale.setScalar(2.35);model.rotation.y=Math.PI;
+  const model=cloneSkeleton(gltf.scene);model.scale.setScalar(2.35);model.rotation.y=0;
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   z.group.clear();z.group.add(model);z.modelMixer=new THREE.AnimationMixer(model);
-  if(walkClip)z.modelMixer.clipAction(walkClip).play();
+  if(walkClip){const action=z.modelMixer.clipAction(walkClip);action.enabled=true;action.setEffectiveTimeScale(1);action.setEffectiveWeight(1);action.play();}
  });
 },undefined,error=>console.warn('AFTERFALL zombie asset unavailable; using procedural infected.',error));
 const player={health:100,stamina:100,supplies:0,scrap:0,medkits:0,gearInventory:['field_jacket','standard_pack','work_boots','cloth_cap'],equipped:{outerwear:'field_jacket',backpack:'standard_pack',footwear:'work_boots',headgear:'cloth_cap'},vy:0,onGround:true,yaw:0,pitch:-.18,invuln:0};const keys={};let active=false,ended=false,last=0,toastTimer=0,camDistance=6,mouseDown=false,prevX=0,prevY=0;
