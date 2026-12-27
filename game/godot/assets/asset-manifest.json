@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "client_engine": "Godot 4.6",
+  "assets": [
+    {
+      "asset_id": "poi_ruin_block_a",
+      "category": "building",
+      "backend_item_key": "poi_ruin_block_a",
+      "source_url": "https://tevy.dev/models/ruined-apartment-shell",
+      "source_license": "CC0-1.0 (reported on source page; re-check included license)",
+      "format": "GLB",
+      "triangle_counts_by_lod": [53748, 18272, 6300],
+      "expected_path": "res://assets/models/poi_ruin_block_a_lod0.glb",
+      "status": "sourced_not_downloaded",
+      "runtime_accepted": false,
+      "risks": ["interior collision and stair navigation", "mesh separation", "LOD transitions"]
+    },
+    {
+      "asset_id": "itm_rig_backpack_02",
+      "category": "item",
+      "backend_item_key": "itm_rig_backpack_02",
+      "source_url": "https://mint.gg/free-3d-models/military-tactical-backpack",
+      "source_license": "CC0-1.0 (reported on source page; re-check included license)",
+      "format": "GLB",
+      "triangles": 19170,
+      "mesh_count": 1,
+      "materials": 1,
+      "textures": 3,
+      "rigged": false,
+      "expected_path": "res://assets/models/itm_rig_backpack_02.glb",
+      "status": "sourced_not_downloaded",
+      "runtime_accepted": false,
+      "risks": ["delivered dimensions are oversized for a wearable pack", "static mesh requires attachment fitting"]
+    },
+    {
+      "asset_id": "inf_walker_base",
+      "category": "skin",
+      "backend_item_key": "inf_walker_base",
+      "source_url": "https://polyyai.itch.io/3d-zombies-pack",
+      "source_license": "CC0-1.0 (reported on source page; re-check included license)",
+      "format": "GLB",
+      "triangle_range": [7300, 19800],
+      "skeleton_bones": 52,
+      "animations": ["Idle", "Shamble", "Drag", "Reach", "Attack"],
+      "expected_path": "res://assets/models/inf_walker_base.glb",
+      "status": "sourced_not_downloaded",
+      "runtime_accepted": false,
+      "risks": ["retargeting and bind-pose compatibility", "AI-assisted asset disclosure on source page"]
+    }
+  ]
+}

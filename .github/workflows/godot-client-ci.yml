@@ -1,0 +1,29 @@
+name: Godot client validation
+
+on:
+  push:
+    branches: ["client/godot-mvp"]
+    paths:
+      - "game/godot/**"
+      - ".github/workflows/godot-client-ci.yml"
+  pull_request:
+    paths:
+      - "game/godot/**"
+      - ".github/workflows/godot-client-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  godot-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.6
+        uses: firebelley/setup-godot@v1
+        with:
+          version: "4.6"
+          use-dotnet: false
+          install-templates: false
+      - name: Import and parse project
+        run: godot --headless --editor --path game/godot --quit
+      - name: Launch main scene smoke test
+        run: godot --headless --path game/godot --quit-after 5
