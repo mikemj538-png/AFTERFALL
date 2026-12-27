@@ -14,8 +14,12 @@ var extraction_zone: Area3D
 var completed := false
 var failed := false
 var supply_goal := 3
+var save_data: Dictionary = {}
+var collected_pickup_ids: Array = []
 
 func _ready() -> void:
+    save_data = AfterfallSaveManager.load_run()
+    collected_pickup_ids = save_data.get("collected_pickup_ids", [])
     _build_environment()
     _build_greybox_district()
     _build_player()
@@ -101,6 +105,16 @@ func _build_player() -> void:
     player.interact_requested.connect(_on_interact_requested)
     player.player_died.connect(_on_player_died)
     add_child(player)
+    if not save_data.is_empty():
+        player.health = clampf(float(save_data.get("health", 100.0)), 0.0, 100.0)
+        player.stamina = clampf(float(save_data.get("stamina", 100.0)), 0.0, 100.0)
+        player.supplies = maxi(0, int(save_data.get("supplies", 0)))
+        player.scrap = maxi(0, int(save_data.get("scrap", 0)))
+        var saved_position: Variant = save_data.get("position", null)
+        if saved_position is Array and saved_position.size() == 3:
+            player.position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
+    player.stats_changed.emit()
+    player.inventory_changed.emit()
 
 func _build_infected() -> void:
     var positions := [Vector3(-9, 1, -2), Vector3(11, 1, -17), Vector3(-31, 1, -22), Vector3(17, 1, -42)]
@@ -119,11 +133,14 @@ func _build_pickups() -> void:
     _spawn_pickup("Scrap_01", Vector3(-12, 0.3, 8), "scrap", "Scrap")
 
 func _spawn_pickup(node_name: String, pos: Vector3, kind: String, title: String) -> void:
+    if collected_pickup_ids.has(node_name):
+        return
     var pickup: AfterfallPickup = PICKUP_SCRIPT.new()
     pickup.name = node_name
     pickup.position = pos
     pickup.pickup_kind = kind
     pickup.display_name = title
+    pickup.collected.connect(_on_pickup_collected)
     add_child(pickup)
 
 func _build_extraction() -> void:
@@ -237,16 +254,36 @@ func _on_interact_requested() -> void:
         nearest.interact(player)
         _refresh_hud()
 
+func _on_pickup_collected(pickup_id: String, _kind: String) -> void:
+    if not collected_pickup_ids.has(pickup_id):
+        collected_pickup_ids.append(pickup_id)
+    _save_progress()
+
+func _save_progress() -> void:
+    if player == null:
+        return
+    AfterfallSaveManager.save_run({
+        "position": [player.global_position.x, player.global_position.y, player.global_position.z],
+        "health": player.health,
+        "stamina": player.stamina,
+        "supplies": player.supplies,
+        "scrap": player.scrap,
+        "collected_pickup_ids": collected_pickup_ids,
+        "completed": completed
+    })
+
 func _on_extraction_entered(body: Node3D) -> void:
     if body != player or completed or failed:
         return
     if player.supplies >= supply_goal:
         completed = true
+        _save_progress()
         _refresh_hud()
     else:
         objective_label.text = "EXTRACTION LOCKED — %d more caches required." % (supply_goal - player.supplies)
 
 func _on_player_died() -> void:
     failed = true
+    _save_progress()
     _refresh_hud()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
