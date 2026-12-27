@@ -54,7 +54,7 @@ func _build_greybox_district() -> void:
     var ruin := Node3D.new()
     ruin.name = "POI_RuinBlockA_Greybox"
     add_child(ruin)
-    _add_static_box("RuinBase", Vector3(-18, 0.0, -18), Vector3(19, 0.45, 18), Color(0.31, 0.31, 0.29), ruin)
+    _add_static_box("RuinBase", Vector3(-18, -0.1, -18), Vector3(19, 0.2, 18), Color(0.31, 0.31, 0.29), ruin)
     for floor_index in range(3):
         var y := 3.1 * float(floor_index + 1)
         _add_static_box("FloorSlab_%d" % floor_index, Vector3(-18, y, -18), Vector3(18, 0.35, 17), Color(0.38, 0.38, 0.35), ruin)
