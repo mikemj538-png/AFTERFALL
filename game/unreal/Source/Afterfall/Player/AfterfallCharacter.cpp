@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
+#include "Math/RotationMatrix.h"
 #include "UObject/ConstructorHelpers.h"
 
 AAfterfallCharacter::AAfterfallCharacter()
@@ -82,11 +83,11 @@ void AAfterfallCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 
     PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AAfterfallCharacter::MoveForward);
     PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AAfterfallCharacter::MoveRight);
-    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &APawn::AddControllerYawInput);
-    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &APawn::AddControllerPitchInput);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AAfterfallCharacter::Turn);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AAfterfallCharacter::LookUp);
 
-    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
-    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &AAfterfallCharacter::HandleJumpPressed);
+    PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &AAfterfallCharacter::HandleJumpReleased);
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AAfterfallCharacter::StartSprinting);
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AAfterfallCharacter::StopSprinting);
     PlayerInputComponent->BindAction(TEXT("ToggleCamera"), IE_Pressed, this, &AAfterfallCharacter::ToggleCameraPerspective);
@@ -137,9 +138,28 @@ void AAfterfallCharacter::MoveRight(const float Value)
     }
 }
 
+void AAfterfallCharacter::Turn(const float Value)
+{
+    AddControllerYawInput(Value);
+}
+
+void AAfterfallCharacter::LookUp(const float Value)
+{
+    AddControllerPitchInput(Value);
+}
+
+void AAfterfallCharacter::HandleJumpPressed()
+{
+    Jump();
+}
+
+void AAfterfallCharacter::HandleJumpReleased()
+{
+    StopJumping();
+}
+
 void AAfterfallCharacter::StartSprinting()
 {
-    bIsSprinting = true;
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
         Movement->MaxWalkSpeed = SprintSpeed;
@@ -148,7 +168,6 @@ void AAfterfallCharacter::StartSprinting()
 
 void AAfterfallCharacter::StopSprinting()
 {
-    bIsSprinting = false;
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
         Movement->MaxWalkSpeed = WalkSpeed;
