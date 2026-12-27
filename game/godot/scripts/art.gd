@@ -48,6 +48,10 @@ static func model_bounds(model: Node3D) -> AABB:
     return bounds
 
 static func tint_model(model: Node3D, tint: Color) -> void:
+    # Per-instance material overrides are visual-only. Godot's dummy
+    # backend cannot reliably free them on scene reload.
+    if DisplayServer.get_name() == "headless":
+        return
     for child in model.find_children("*", "MeshInstance3D", true, false):
         var mesh := child as MeshInstance3D
         if mesh.mesh == null:
@@ -69,8 +73,10 @@ static func box_collision(parent: Node3D, center: Vector3, extent: Vector3) -> S
     shape.size = extent
     collision.shape = shape
     body.add_child(collision)
-    parent.add_child(body)
+    # Assign the transform before entering the physics world. Otherwise
+    # first-frame overlap queries can hit the collider at the origin.
     body.position = center
+    parent.add_child(body)
     return body
 
 static func character(parent: Node3D, variant: String, tint: Color) -> Node3D:
@@ -101,3 +107,42 @@ static func animate(anim: AnimationPlayer, clip: String, speed := 1.0) -> void:
     anim.speed_scale = speed
     if anim.current_animation != clip:
         anim.play(clip, 0.13)
+
+# Reuse vendor meshes in chunked MultiMeshes. The temporary source scene is
+# discarded after extracting each mesh transform; no fabricated model files.
+static func batch(parent: Node3D, asset: String, placements: Array, tint: Color) -> void:
+    if placements.is_empty():
+        return
+    if not _scenes.has(asset):
+        _scenes[asset] = load(ROOT + asset + ".glb")
+    var source := (_scenes[asset] as PackedScene).instantiate() as Node3D
+    parent.add_child(source)
+    var bounds := model_bounds(source)
+    var center := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+    for child in source.find_children("*", "MeshInstance3D", true, false):
+        var item := child as MeshInstance3D
+        if item.mesh == null:
+            continue
+        var relative := source.global_transform.affine_inverse() * item.global_transform
+        var mm := MultiMesh.new()
+        mm.transform_format = MultiMesh.TRANSFORM_3D
+        mm.mesh = item.mesh
+        mm.instance_count = placements.size()
+        for i in range(placements.size()):
+            var p: Array = placements[i]
+            var size: Vector3 = p[1]
+            var scale_by := size / Vector3(maxf(bounds.size.x, 0.001), maxf(bounds.size.y, 0.001), maxf(bounds.size.z, 0.001))
+            var fit := Transform3D(Basis.from_scale(scale_by), -center * scale_by)
+            mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, p[2]), p[0]) * fit * relative)
+        var batch_node := MultiMeshInstance3D.new()
+        batch_node.name = asset.get_file().replace("-", "_")
+        batch_node.multimesh = mm
+        var material := item.get_active_material(0) as StandardMaterial3D
+        if DisplayServer.get_name() != "headless" and material != null and item.mesh.get_surface_count() == 1:
+            var toned := material.duplicate() as StandardMaterial3D
+            toned.albedo_color *= tint
+            batch_node.material_override = toned
+        batch_node.visibility_range_end = 225.0
+        batch_node.visibility_range_end_margin = 25.0
+        parent.add_child(batch_node)
+    source.free()

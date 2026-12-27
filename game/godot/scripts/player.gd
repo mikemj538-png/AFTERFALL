@@ -5,6 +5,8 @@ signal stats_changed
 signal interact_requested
 signal inventory_changed
 signal player_died
+signal camp_requested
+signal rest_requested
 
 const WALK_SPEED := 4.4
 const SPRINT_SPEED := 7.1
@@ -18,6 +20,15 @@ var health := MAX_HEALTH
 var stamina := MAX_STAMINA
 var supplies := 0
 var scrap := 0
+var wood := 0
+var rations := 1
+var water := 1
+var energy := 100.0
+var hydration := 100.0
+var map_open := false
+var first_person := false
+var is_sprinting := false
+var _deprivation_timer := 0.0
 var crouched := false
 var inventory_open := false
 var _camera_pitch := -0.12
@@ -74,7 +85,7 @@ func _build_character() -> void:
     camera.current = true
     camera.fov = 70.0
     camera.near = 0.08
-    camera.far = 160.0
+    camera.far = 420.0
     spring_arm.add_child(camera)
 
     interact_area = Area3D.new()
@@ -92,21 +103,41 @@ func _build_character() -> void:
 func _unhandled_input(event: InputEvent) -> void:
     if _dead:
         return
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not inventory_open:
+    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not inventory_open and not map_open:
         rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
         _camera_pitch = clampf(_camera_pitch - event.relative.y * MOUSE_SENSITIVITY, -0.95, 0.45)
         camera_pivot.rotation.x = _camera_pitch
-    if event.is_action_pressed("interact") and not inventory_open:
+    if event.is_action_pressed("interact") and not inventory_open and not map_open:
         interact_requested.emit()
-    if event.is_action_pressed("crouch") and not inventory_open:
+    if event.is_action_pressed("crouch") and not inventory_open and not map_open:
         _crouch_requested = true
     if event.is_action_pressed("inventory"):
+        map_open = false
         inventory_open = not inventory_open
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if inventory_open else Input.MOUSE_MODE_CAPTURED
         inventory_changed.emit()
+    if event.is_action_pressed("world_map"):
+        inventory_open = false
+        map_open = not map_open
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_open else Input.MOUSE_MODE_CAPTURED
+        inventory_changed.emit()
+    if event.is_action_pressed("camera_mode") and not inventory_open and not map_open:
+        first_person = not first_person
+        visual_root.visible = not first_person
+        spring_arm.spring_length = 0.0 if first_person else 4.5
+        camera_pivot.position.x = 0.0 if first_person else 0.35
+    if event.is_action_pressed("consume_food") and not map_open:
+        consume("food")
+    if event.is_action_pressed("consume_water") and not map_open:
+        consume("water")
+    if event.is_action_pressed("build_camp") and not inventory_open and not map_open:
+        camp_requested.emit()
+    if event.is_action_pressed("rest_camp") and not inventory_open and not map_open:
+        rest_requested.emit()
     if event.is_action_pressed("ui_cancel"):
-        if inventory_open:
+        if inventory_open or map_open:
             inventory_open = false
+            map_open = false
             Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
             inventory_changed.emit()
         else:
@@ -118,16 +149,19 @@ func _physics_process(delta: float) -> void:
     if _crouch_requested:
         _crouch_requested = false
         _toggle_crouch()
-    camera_pivot.position.y = lerpf(camera_pivot.position.y, 1.12 if crouched else 1.48, minf(delta * 12.0, 1.0))
+    var eye_height := (1.13 if crouched else 1.65) if first_person else (1.12 if crouched else 1.48)
+    camera_pivot.position.y = lerpf(camera_pivot.position.y, eye_height, minf(delta * 12.0, 1.0))
     if not is_on_floor():
         velocity.y -= 18.0 * delta
-    elif Input.is_action_just_pressed("jump") and not crouched and not inventory_open:
+    elif Input.is_action_just_pressed("jump") and not crouched and not inventory_open and not map_open:
         velocity.y = JUMP_VELOCITY
 
-    var input_dir := Vector2.ZERO if inventory_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    var input_dir := Vector2.ZERO if inventory_open or map_open else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
     var sprinting := Input.is_action_pressed("sprint") and not crouched and stamina > 1.0 and input_dir.length() > 0.1
+    is_sprinting = sprinting
     var speed := CROUCH_SPEED if crouched else (SPRINT_SPEED if sprinting else WALK_SPEED)
+    _update_survival(delta, sprinting)
     if sprinting:
         stamina = maxf(0.0, stamina - 24.0 * delta)
     else:
@@ -187,7 +221,38 @@ func collect_supply(kind: String) -> void:
         health = minf(MAX_HEALTH, health + 25.0)
     elif kind == "scrap":
         scrap += 1
+    elif kind == "wood":
+        wood += 1
+    elif kind == "food":
+        rations += 1
+    elif kind == "water":
+        water += 1
     else:
         supplies += 1
     inventory_changed.emit()
     stats_changed.emit()
+
+# These are fictional survival-game meters, not real nutritional guidance.
+func _update_survival(delta: float, sprinting: bool) -> void:
+    energy = maxf(0.0, energy-delta*(0.14 if sprinting else 0.065))
+    hydration = maxf(0.0, hydration-delta*(0.25 if sprinting else 0.10))
+    if energy <= 0.0 or hydration <= 0.0:
+        _deprivation_timer += delta
+        if _deprivation_timer >= 5.0:
+            _deprivation_timer = 0.0
+            take_damage(3.0)
+    else:
+        _deprivation_timer = 0.0
+
+func consume(kind: String) -> bool:
+    if kind == "food" and rations > 0 and energy < 99.0:
+        rations -= 1
+        energy = minf(100.0,energy+42.0)
+    elif kind == "water" and water > 0 and hydration < 99.0:
+        water -= 1
+        hydration = minf(100.0,hydration+48.0)
+    else:
+        return false
+    inventory_changed.emit()
+    stats_changed.emit()
+    return true

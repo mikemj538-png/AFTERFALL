@@ -7,6 +7,9 @@ var attack_cooldown := 0.0
 var alert_range := 17.0
 var home_position := Vector3.ZERO
 var wander_phase := 0.0
+var wander_radius := 1.2
+var last_seen := Vector3.ZERO
+var pursuit_memory := 0.0
 var _animator: AnimationPlayer
 var _visual: Node3D
 var variant := "character-male-a"
@@ -38,13 +41,25 @@ func _physics_process(delta: float) -> void:
     var to_player := target.global_position - global_position
     to_player.y = 0.0
     var distance := to_player.length()
-    var detect := alert_range if not target.crouched else 8.0
+    if distance > 100.0 and is_on_floor():
+        velocity = Vector3.ZERO
+        AfterfallArt.animate(_animator,"idle")
+        return
+    var detect := 25.0 if target.is_sprinting else (alert_range if not target.crouched else 8.0)
     var desired := Vector3.ZERO
-    if distance < detect:
+    var space := get_world_3d().direct_space_state
+    var sight := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*1.0,target.global_position+Vector3.UP*1.0,AfterfallArt.WORLD_LAYER)
+    if distance < detect and (target.is_sprinting or space.intersect_ray(sight).is_empty()):
+        last_seen = target.global_position
+        pursuit_memory = 4.0
         desired = to_player.normalized()
+    elif pursuit_memory > 0.0:
+        pursuit_memory -= delta
+        desired = (last_seen-global_position)*Vector3(1,0,1)
+        desired = desired.normalized()
     else:
         wander_phase += delta * 0.55
-        var offset := Vector3(sin(wander_phase), 0.0, cos(wander_phase)) * 1.2
+        var offset := Vector3(sin(wander_phase), 0.0, cos(wander_phase)) * wander_radius
         desired = (home_position + offset - global_position).normalized()
 
     if distance < 1.35 and absf(target.global_position.y - global_position.y) < 1.4 and attack_cooldown <= 0.0:
@@ -56,6 +71,15 @@ func _physics_process(delta: float) -> void:
             AfterfallArt.animate(_animator, "attack-melee-right", 0.8)
 
     if desired.length() > 0.05:
+        # Local obstacle steering. This is not a full navigation mesh.
+        var probe := PhysicsRayQueryParameters3D.create(global_position+Vector3.UP*0.8,global_position+Vector3.UP*0.8+desired*1.6,AfterfallArt.WORLD_LAYER)
+        if not space.intersect_ray(probe).is_empty():
+            for turn in [0.9,-0.9,1.65,-1.65]:
+                var sidestep := desired.rotated(Vector3.UP,turn)
+                probe.to = probe.from+sidestep*1.7
+                if space.intersect_ray(probe).is_empty():
+                    desired = sidestep
+                    break
         velocity.x = desired.x * move_speed
         velocity.z = desired.z * move_speed
         if distance > 0.9:

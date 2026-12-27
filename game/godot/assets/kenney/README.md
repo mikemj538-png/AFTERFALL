@@ -23,3 +23,14 @@ from the pinned mirror instead and used the above listings to corroborate the
 CC0 declaration. No paid assets, AI-generated meshes, or assets extracted from
 commercial games were used. The older Batch 01 candidates remain separate and
 unverified.
+
+Frontier expansion adds models from the same pinned CC0 mirror in Nature Kit,
+City Kit (Suburban), Food Kit and Survival Kit. The new files and texture
+dependencies are enumerated with hashes in the manifest. Level geometry,
+terrain material shading and placement are AFTERFALL code; no vendor GLBs
+were generated or altered.
+
+Additional pack references (creator pages, not newly live-verified):
+- [Nature Kit](https://kenney.nl/assets/nature-kit)
+- [City Kit (Suburban)](https://kenney.nl/assets/city-kit-suburban)
+- [Food Kit](https://kenney.nl/assets/food-kit)

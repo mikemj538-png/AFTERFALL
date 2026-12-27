@@ -1,70 +1,78 @@
-# AFTERFALL — Godot client MVP
+# AFTERFALL — Frontier sandbox
 
-**Client target:** Godot 4.8, GDScript, GL Compatibility renderer.  
-**Backend:** existing TypeScript API + PostgreSQL remain separate.  
-**Scope:** local, single-player Ashen District field test. This is not yet online multiplayer or a production open world.
+**Godot 4.8 / GDScript / GL Compatibility**. Original single-player survival
+sandbox, not a clone of another game. The separate TypeScript/PostgreSQL
+backend is unchanged and is not connected to this local client.
 
 ## Run
 
-1. Install Godot 4.8 Standard from https://godotengine.org/download/.
-2. Open `game/godot/project.godot` in Godot.
-3. Press F5 or click Run Project.
-
-No add-ons or paid plugins are required.
+Open `game/godot/project.godot` using Godot 4.8 Standard, wait for assets to
+import, and press F5. No add-ons or paid plugins required.
 
 ## Controls
 
-- WASD: move
-- Mouse: camera look
-- Left Shift: sprint (uses stamina)
-- C: crouch (slower, reduced infected detection)
-- Space: jump
-- E: interact with nearby cache
-- I: open/close inventory
-- Escape: close inventory or release/capture mouse
-- R: start a new run after failure or extraction (clears local progress)
+| Key | Action |
+|---|---|
+| WASD / mouse | Move / look |
+| Left Shift / C / Space | Sprint / crouch / jump |
+| E | Collect nearby loot |
+| I | Field inventory |
+| 1 / 2 | Consume a ration / drink water |
+| V | First-person / third-person camera |
+| M | Field map |
+| B | Pitch one camp (requires 2 wood and 1 scrap, clear natural ground) |
+| H | Rest at your camp (cooldown; not when infected are nearby) |
+| Escape | Close inventory/map or release/capture mouse |
+| R | New run after failure or extraction (clears local progress) |
 
-## Play loop
+## Frontier region
 
-Recover three supply caches in the district, avoid infected, use medical supplies and reach the green extraction beacon. The west-side ruin has sourced wall modules, a walkable first-floor deck and a stair/ramp; the upper silhouette is not a complete explorable interior. Imported animated Kenney characters replace the old capsule visuals. They remain stylized prototypes, not final realistic survivor/infected meshes.
+The world expands from the 120 × 130 m district to a contiguous **600 × 600 m**
+region (360,000 m², about 23× the previous playable surface). The original
+Ashen District, cache coordinates, stairway and extraction are preserved.
+Six new named locations connect through a road network: North Relay,
+Pinewatch, Ironhaven Depot, Briarfield, East Junction and South Refuge.
+The terrain has rolling hills, woodland, rocks, grass and open roads.
+Imported assets form solid exterior buildings and six open walk-in shelters;
+most other buildings are exterior-only. MultiMesh batches group vegetation
+in spatial chunks; distant infected stop movement and the renderer remains
+GL Compatibility for modest PCs.
 
-## MVP status
+## Survival
 
-Implemented in this client scaffold:
-- Third-person CharacterBody3D movement, camera, sprint, stamina and crouch.
-- Infected proximity AI with patrol, detection, pursuit and contact damage.
-- Interactable supply, medical and scrap pickups.
-- Basic inventory panel and extraction objective.
-- Textured modular streets, industrial buildings, props and vegetation; directional shadows, fog and sky.
-- Solid world collision, swept camera, functioning capsule crouch and a walkable ruin deck.
-- Condition/stamina bars, objective, nearby pickup prompt, inventory, extraction bearing/distance, and restart.
-- Imported character animation clips for idle, walking, sprinting, crouching and other states.
-- Local save compatibility with prior pickup IDs and a safe-position recovery for obsolete saved locations.
-- Asset provenance manifest with exact source-file hashes and separate pending candidates.
+Recover the original three supply caches and extract, or remain and explore.
+There are 33 additional loot points containing rations, water, wood and scrap
+in addition to the five original pickups. Energy and hydration drain as
+gameplay meters; consuming stocks restores them. Build one persistent camp
+from salvaged resources, then rest there when safe. The map charts all seven
+locations, roads, visited settlements, player heading and camp position.
+Daylight cycles over 30 real minutes. There are 22 infected using line-of-sight,
+noise-aware pursuit, local obstacle steering and wandering, not full navmesh AI.
+Local saves use backward-compatible defaults and record survival resources,
+visited regions, time, camp, pickups and the player's location. The client
+autosaves and saves at key interactions.
 
-Not implemented/verified:
-- No network multiplayer or authoritative dedicated server connection.
-- No account/session authentication.
-- No persistence to PostgreSQL from the client.
-- No weapon assets or combat feature in this intake.
-- The original three Batch 01 candidates remain unimported. The new art uses 30 different sourced GLBs under CC0, plus their textures.
-- No production-realistic character art, full interiors, navmesh pathfinding, audio or packaged release build. Infected still use the original proximity pursuit.
+## Art and limitations
 
-## Backend boundary
-
-Do not connect the client directly to PostgreSQL. The client must call authenticated backend APIs. Runtime movement, infected simulation and hit validation belong on an authoritative regional game server when multiplayer is introduced. This local prototype deliberately does not pretend to provide that authority.
-
-## Asset intake
-
-See [assets/README.md](assets/README.md) and [assets/asset-manifest.json](assets/asset-manifest.json). Imported art is credited in [assets/kenney/README.md](assets/kenney/README.md); source files, licensing references and SHA-256 hashes are recorded separately from the unverified Batch 01 candidates.
+See [asset provenance](assets/kenney/README.md) and
+[asset manifest](assets/asset-manifest.json). All imported props/characters are
+original CC0 Kenney GLB files copied from a pinned mirror, not generated or
+extracted from another game. Terrain is original procedural level geometry.
+The art is still low-poly/stylized, not final realistic production character
+or environmental art. There is no fully editable base-building, combat
+equipment, multiplayer/account login, connected backend, navmesh AI, audio,
+weather system, final interior set or console/exported release yet. No
+photorealism or performance target on specific hardware is claimed.
 
 ## Validation
-
-The GitHub workflow performs a headless Godot 4.8 import, runtime smoke launch, automated gameplay regression and rendered screenshot capture. Linux local regression (uses isolated save data):
 
 ```sh
 godot --headless --editor --path game/godot --quit
 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path game/godot --script res://scripts/test_gameplay.gd
 ```
 
-The tests cover movement, sprint, crouch clearance, collision, staircase, pickup access, healing, scrap, extraction and persisted progress. They do not replace visual or gameplay-balance testing on your PC.
+GitHub Actions imports and launches the project, runs the isolated regression
+suite and captures actual rendered gameplay/map previews using a display.
+Tests cover the original loop and the new world boundary, loot, camera,
+survival, camp and saved distant player position. They are not a substitute
+for gameplay/visual balancing on hardware.

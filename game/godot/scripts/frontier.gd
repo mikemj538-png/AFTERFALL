@@ -1,0 +1,266 @@
+extends Node3D
+class_name AfterfallFrontier
+
+const ART = preload("res://scripts/art.gd")
+const HALF := 300.0
+const STEP := 4.0
+const ASH := Color(0.76, 0.79, 0.73)
+const METAL := Color(0.69, 0.73, 0.68)
+const URBAN := "retro-urban/"
+const SURVIVAL := "survival/"
+# All coordinates are authored for this original world. The central district
+# retains its old coordinates, so existing saves and the recovery quest work.
+const LOCATIONS := [
+    ["Ashen District", Vector2(0, -10)],
+    ["North Relay", Vector2(0, -207)],
+    ["Pinewatch", Vector2(-160, -145)],
+    ["Ironhaven Depot", Vector2(160, -145)],
+    ["Briarfield", Vector2(-160, 80)],
+    ["East Junction", Vector2(160, 80)],
+    ["South Refuge", Vector2(0, 213)]
+]
+const ROADS := [
+    [Vector2(0,-275), Vector2(0,260)],
+    [Vector2(-210,-145), Vector2(210,-145)],
+    [Vector2(-215,80), Vector2(215,80)],
+    [Vector2(-160,-145), Vector2(-160,80)],
+    [Vector2(160,-145), Vector2(160,80)]
+]
+
+func _ready() -> void:
+    _terrain()
+    _road_details()
+    _settlements()
+    _woodlands()
+
+static func distance_to_road(p: Vector2) -> float:
+    var best := INF
+    for road in ROADS:
+        var closest := Geometry2D.get_closest_point_to_segment(p, road[0], road[1])
+        best = minf(best, p.distance_to(closest))
+    return best
+
+static func height_at(x: float, z: float) -> float:
+    var p := Vector2(x,z)
+    var hills := 8.0 + sin(x * 0.019 + z * 0.006) * 7.5 + cos(z * 0.024 - x * 0.007) * 5.5
+    hills += sin(x * 0.048 + z * 0.035) * 2.0 + cos(z * 0.062 - x * 0.025) * 1.4
+    # Preserve the old flat district. Smooth transitions around roads and sites.
+    var core_dist := maxf(absf(x) - 61.0, absf(z + 10.0) - 67.0)
+    var mask := smoothstep(0.0, 36.0, core_dist)
+    mask *= smoothstep(6.0, 34.0, distance_to_road(p))
+    for location in LOCATIONS:
+        if location[0] == "Ashen District":
+            continue
+        mask *= smoothstep(27.0, 65.0, p.distance_to(location[1]))
+    # Outer ridge hides the far edge naturally behind the atmospheric haze.
+    var ridge := smoothstep(263.0, HALF, maxf(absf(x), absf(z))) * 12.0
+    return hills * mask + ridge
+
+static func nearest_location(p: Vector2) -> String:
+    var closest := ""
+    var dist := 55.0
+    for location in LOCATIONS:
+        var d := p.distance_to(location[1])
+        if d < dist:
+            closest = location[0]
+            dist = d
+    return closest if not closest.is_empty() else "The Backcountry"
+
+func _terrain() -> void:
+    var columns := int(HALF * 2 / STEP) + 1
+    var v := PackedVector3Array()
+    var normals := PackedVector3Array()
+    var uv := PackedVector2Array()
+    var colors := PackedColorArray()
+    var idx := PackedInt32Array()
+    for iz in range(columns):
+        var z := -HALF + iz * STEP
+        for ix in range(columns):
+            var x := -HALF + ix * STEP
+            var h := height_at(x,z)
+            v.append(Vector3(x,h,z))
+            var dx := (height_at(x+0.8,z)-height_at(x-0.8,z))/1.6
+            var dz := (height_at(x,z+0.8)-height_at(x,z-0.8))/1.6
+            normals.append(Vector3(-dx,1,-dz).normalized())
+            uv.append(Vector2(x,z) * 0.29)
+            var variation := 0.5 + 0.5 * sin(x*0.13+z*0.14)*cos(z*0.09-x*0.12)
+            var turf := Color(0.42,0.48,0.32).lerp(Color(0.60,0.60,0.47),variation)
+            var road := 1.0 - smoothstep(3.2,7.0,distance_to_road(Vector2(x,z)))
+            var core := 1.0-smoothstep(58.0,80.0,maxf(absf(x),absf(z+10.0)))
+            turf = turf.lerp(Color(0.55,0.57,0.49),core)
+            colors.append(turf.lerp(Color(0.38,0.39,0.35),road))
+            if ix < columns-1 and iz < columns-1:
+                var a := iz*columns+ix
+                idx.append_array(PackedInt32Array([a,a+1,a+columns,a+1,a+columns+1,a+columns]))
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = v
+    arrays[Mesh.ARRAY_NORMAL] = normals
+    arrays[Mesh.ARRAY_TEX_UV] = uv
+    arrays[Mesh.ARRAY_COLOR] = colors
+    arrays[Mesh.ARRAY_INDEX] = idx
+    var terrain_mesh := ArrayMesh.new()
+    terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    var material: Material
+    if DisplayServer.get_name() == "headless":
+        # The dummy rendering backend cannot manage a custom shader material.
+        var fallback := StandardMaterial3D.new()
+        fallback.albedo_texture = preload("res://assets/kenney/retro-urban/Textures/dirt.png")
+        fallback.vertex_color_use_as_albedo = true
+        material = fallback
+    else:
+        var terrain_material := ShaderMaterial.new()
+        terrain_material.shader = load("res://shaders/terrain.gdshader") as Shader
+        terrain_material.set_shader_parameter("source_dirt",preload("res://assets/kenney/retro-urban/Textures/dirt.png"))
+        material = terrain_material
+    var ground := MeshInstance3D.new()
+    ground.name = "FrontierTerrain"
+    ground.mesh = terrain_mesh
+    ground.material_override = material
+    add_child(ground)
+    var body := StaticBody3D.new()
+    body.name = "TerrainCollision"
+    body.collision_layer = ART.WORLD_LAYER
+    body.collision_mask = 0
+    var shape := CollisionShape3D.new()
+    shape.shape = terrain_mesh.create_trimesh_shape()
+    body.add_child(shape)
+    add_child(body)
+    for side in [-HALF, HALF]:
+        ART.box_collision(self,Vector3(side,16,0),Vector3(0.5,60, HALF*2))
+        ART.box_collision(self,Vector3(0,16,side),Vector3(HALF*2,60,0.5))
+
+func _road_details() -> void:
+    # Extend the district's existing asphalt into the countryside. Junction
+    # cross routes are dirt tracks visible in the terrain's material.
+    for z in range(-264,-75,12):
+        ART.instance(self, URBAN+"road-asphalt-straight", Vector3(0,0.015,z), Vector3(8,0.018,12), 0, ASH)
+    for z in range(58,255,12):
+        ART.instance(self, URBAN+"road-asphalt-straight", Vector3(0,0.015,z), Vector3(8,0.018,12), 0, ASH)
+    for z in [-178,-112,105,180]:
+        ART.instance(self, URBAN+"detail-light-single",Vector3(6,0,z),Vector3(0.44,5.6,1.3),PI/2,METAL)
+    for p in [Vector3(-5,0,-123),Vector3(5,0,133),Vector3(-132,0,84),Vector3(189,0,-150)]:
+        ART.instance(self,"car/van",p,Vector3(2.4,2.4,4.8),0.3,ASH,true)
+
+func _site(name_value: String, pos: Vector3) -> Node3D:
+    var site := Node3D.new()
+    site.name = name_value.replace(" ","")
+    site.position = pos
+    add_child(site)
+    return site
+
+func _house(site: Node3D, asset: String, pos: Vector3, size: Vector3, yaw: float) -> void:
+    ART.instance(site,"city-suburban/"+asset,pos,size,yaw,Color(0.78,0.75,0.68),true)
+
+func _shelter(site: Node3D, pos: Vector3) -> void:
+    # A real walk-in space, assembled from imported wall/roof/floor assets.
+    # South side is a wide open entrance; the 3 closed walls have colliders.
+    var hut := Node3D.new()
+    site.add_child(hut)
+    hut.position = pos
+    for x in [-2.0,2.0]:
+        for z in [-2.0,2.0]:
+            ART.instance(hut,SURVIVAL+"floor-old",Vector3(x,0.04,z),Vector3(4,0.10,4),0,ASH)
+        ART.instance(hut,SURVIVAL+"structure-metal-wall",Vector3(x,0,-4),Vector3(4,3,0.30),0,METAL,true)
+        ART.instance(hut,SURVIVAL+"structure-metal-wall",Vector3(-4,0,x),Vector3(4,3,0.30),PI/2,METAL,true)
+        ART.instance(hut,SURVIVAL+"structure-metal-wall",Vector3(4,0,x),Vector3(4,3,0.30),PI/2,METAL,true)
+    ART.instance(hut,SURVIVAL+"structure-metal-roof",Vector3(0,3,0),Vector3(8.4,1.2,8.4),0,METAL)
+    ART.box_collision(hut,Vector3(0,3.25,0),Vector3(8,0.4,8))
+    ART.instance(hut,SURVIVAL+"workbench",Vector3(-2,0.12,-2.5),Vector3(1.6,1.1,0.7),0,ASH,true)
+    ART.instance(hut,SURVIVAL+"bedroll",Vector3(2.0,0.13,-2.1),Vector3(0.8,0.2,1.8),0,ASH)
+
+func _settlements() -> void:
+    var north := _site("North Relay",Vector3(0,0,-207))
+    ART.instance(north,"city-industrial/building-n",Vector3(12,0,-8),Vector3(12,14,12),0,METAL,true)
+    _shelter(north,Vector3(-14,0,4))
+    ART.instance(north,URBAN+"detail-barrier-strong-damaged",Vector3(-7,0,-4),Vector3(3,0.9,0.7),0,ASH,true)
+    ART.instance(north,URBAN+"truck-grey",Vector3(12,0,10),Vector3(2.6,3,5.5),0.15,METAL,true)
+
+    var pine := _site("Pinewatch",Vector3(-160,0,-145))
+    _house(pine,"building-type-a",Vector3(-13,0,-14),Vector3(12,7,10),0)
+    _house(pine,"building-type-c",Vector3(14,0,-14),Vector3(12,8,10),PI)
+    _shelter(pine,Vector3(-15,0,14))
+    ART.instance(pine,SURVIVAL+"resource-wood",Vector3(-23,0,8),Vector3(3,1.2,1.7),0,ASH,true)
+    ART.instance(pine,SURVIVAL+"barrel",Vector3(12,0,12),Vector3(0.8,1.1,0.8),0,ASH,true)
+
+    var depot := _site("Ironhaven Depot",Vector3(160,0,-145))
+    for entry in [[Vector3(-15,0,-14),"building-a",Vector3(17,10,13)],[Vector3(14,0,-14),"building-f",Vector3(16,13,13)]]:
+        ART.instance(depot,"city-industrial/"+entry[1],entry[0],entry[2],PI,METAL,true)
+    _shelter(depot,Vector3(14,0,15))
+    for x in [-20.0,-16.0,-12.0]:
+        ART.instance(depot,SURVIVAL+"box-large",Vector3(x,0,14),Vector3(2.7,2.3,2.7),0,METAL,true)
+    ART.instance(depot,URBAN+"truck-grey",Vector3(-12,0,6),Vector3(2.6,3.0,5.5),PI/2,ASH,true)
+
+    var briar := _site("Briarfield",Vector3(-160,0,80))
+    for entry in [[Vector3(-15,0,-14),"building-type-f"],[Vector3(15,0,-14),"building-type-j"],[Vector3(-14,0,15),"building-type-a"]]:
+        _house(briar,entry[1],entry[0],Vector3(13,8,11),0)
+    _shelter(briar,Vector3(14,0,15))
+    for x in [-21.0,-17.0,-13.0]:
+        ART.instance(briar,"city-suburban/fence-low",Vector3(x,0,6),Vector3(4,1.2,0.25),0,ASH,true)
+    ART.instance(briar,"car/sedan",Vector3(9,0,4),Vector3(2.1,1.65,4.4),0.3,ASH,true)
+
+    var east := _site("East Junction",Vector3(160,0,80))
+    _house(east,"building-type-c",Vector3(-15,0,-14),Vector3(12,8,11),PI)
+    ART.instance(east,"city-industrial/building-a",Vector3(15,0,-14),Vector3(16,10,12),0,METAL,true)
+    _shelter(east,Vector3(14,0,15))
+    ART.instance(east,URBAN+"detail-dumpster-closed",Vector3(-13,0,10),Vector3(2.4,1.5,1.4),0,METAL,true)
+    ART.instance(east,"car/van",Vector3(-15,0,17),Vector3(2.4,2.4,4.8),0.2,ASH,true)
+
+    var south := _site("South Refuge",Vector3(0,0,213))
+    for x in [-16.0,12.0]:
+        ART.instance(south,SURVIVAL+"tent-canvas",Vector3(x,0,-7),Vector3(5.6,3.0,5.5),0,ASH)
+        ART.instance(south,SURVIVAL+"bedroll",Vector3(x,0.04,-7),Vector3(0.8,0.2,1.8),0,ASH)
+    _shelter(south,Vector3(-15,0,15))
+    ART.instance(south,SURVIVAL+"campfire-pit",Vector3(12,0,10),Vector3(1.7,0.5,1.7),0,ASH)
+    ART.instance(south,SURVIVAL+"workbench",Vector3(16,0,11),Vector3(1.7,1.1,0.7),0,ASH,true)
+
+func _woodlands() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 2042
+    var placements := {}
+    var count := 0
+    for i in range(2500):
+        var x := rng.randf_range(-286,286)
+        var z := rng.randf_range(-286,286)
+        var p := Vector2(x,z)
+        if absf(x)<65 and absf(z+10)<72:
+            continue
+        if distance_to_road(p)<8.5:
+            continue
+        var near_site := false
+        for site in LOCATIONS:
+            if p.distance_to(site[1]) < 32.0:
+                near_site = true
+                break
+        if near_site:
+            continue
+        var h := height_at(x,z)
+        var forest := sin(x*0.036)*cos(z*0.026) > -0.28
+        var roll := rng.randf()
+        var asset: String
+        var size: Vector3
+        var tree := false
+        if forest and roll<0.33 and count<520:
+            tree = true
+            count += 1
+            var ht := rng.randf_range(5.8,11.8)
+            asset = "nature/tree_pineTallA_detailed" if roll<0.16 else ("nature/tree_pineTallC_detailed" if roll<0.29 else "nature/tree_oak_dark")
+            size = Vector3(ht*0.43,ht,ht*0.43)
+        elif roll<0.48:
+            asset = "nature/plant_bushDetailed"
+            size = Vector3(1.6,0.95,1.6)*rng.randf_range(0.6,1.5)
+        elif roll<0.62:
+            asset = "nature/rock_largeA" if roll<0.55 else "nature/rock_largeC"
+            size = Vector3(2.2,1.2,1.9)*rng.randf_range(0.7,1.8)
+        else:
+            asset = "nature/grass_leafsLarge"
+            size = Vector3(0.75,0.48,0.75)*rng.randf_range(0.7,1.5)
+        var chunk := Vector2i(int(floor((x+HALF)/100.0)),int(floor((z+HALF)/100.0)))
+        var key := "%s:%d:%d" % [asset,chunk.x,chunk.y]
+        if not placements.has(key):
+            placements[key]=[asset,[]]
+        placements[key][1].append([Vector3(x,h-0.12,z),size,rng.randf_range(0,TAU)])
+        if tree:
+            ART.box_collision(self,Vector3(x,h+1.65,z),Vector3(0.55,3.5,0.55))
+    for bucket in placements.values():
+        ART.batch(self,bucket[0],bucket[1],Color(0.70,0.76,0.64))

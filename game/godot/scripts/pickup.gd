@@ -1,7 +1,7 @@
 extends Area3D
 class_name AfterfallPickup
 
-@export_enum("supply", "medical", "scrap") var pickup_kind := "supply"
+@export_enum("supply", "medical", "scrap", "wood", "food", "water") var pickup_kind := "supply"
 @export var display_name := "Supply cache"
 signal collected(pickup_id: String, kind: String)
 
@@ -15,9 +15,28 @@ func _ready() -> void:
     sphere.radius = 1.0
     shape.shape = sphere
     add_child(shape)
-    var asset := "survival/resource-planks" if pickup_kind == "scrap" else "survival/box-large"
-    var tint := Color(1.0, 0.91, 0.67) if pickup_kind == "supply" else (Color(0.58, 1.0, 0.81) if pickup_kind == "medical" else Color(0.84, 0.89, 0.94))
-    AfterfallArt.instance(self, asset, Vector3(0, -0.25, 0), Vector3(0.8, 0.65 if pickup_kind != "scrap" else 0.22, 0.75), 0.2, tint)
+    var asset := "survival/box-large"
+    var scale := Vector3(0.8,0.65,0.75)
+    var tint := Color(1.0,0.91,0.67)
+    match pickup_kind:
+        "medical":
+            tint = Color(0.58,1.0,0.81)
+        "scrap":
+            asset = "survival/resource-planks"
+            scale = Vector3(0.8,0.22,0.75)
+            tint = Color(0.84,0.89,0.94)
+        "wood":
+            asset = "survival/resource-wood"
+            scale = Vector3(0.85,0.4,0.65)
+        "food":
+            asset = "food/bread"
+            scale = Vector3(0.36,0.18,0.25)
+            tint = Color(0.95,0.85,0.63)
+        "water":
+            asset = "survival/bottle-large"
+            scale = Vector3(0.22,0.5,0.22)
+            tint = Color(0.60,0.82,1.0)
+    AfterfallArt.instance(self, asset, Vector3(0,-0.25,0),scale,0.2,tint)
     var marker := Label3D.new()
     marker.text = "◆"
     marker.font_size = 44
@@ -26,7 +45,7 @@ func _ready() -> void:
     marker.position.y = 1.0
     marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     marker.pixel_size = 0.008
-    marker.visibility_range_end = 23.0
+    marker.visibility_range_end = 15.0
     marker.visibility_range_end_margin = 4.0
     add_child(marker)
 

@@ -79,7 +79,7 @@
     "source_commit": "3694c6879e487c108f55677be7dd2ca75b07cc3b",
     "engine_import_validated": "Godot 4.8 stable (headless import and gameplay tests)",
     "status": "imported_runtime_used",
-    "notes": "Original source files byte-for-byte, relative texture references preserved. Visual scale/tint in code; separate physics shapes. Stylized art, not the pending Batch 01 models.",
+    "notes": "Original source files byte-for-byte; relative texture references preserved. Instance scaling/tint and separately authored terrain, collisions and level layout are in code. Frontier environment expands the same CC0 art library. Stylized art, not the pending Batch 01 models.",
     "files": [
       {
         "path": "res://assets/kenney/car/Textures/colormap.png",
@@ -130,6 +130,42 @@
         "bytes": 108852
       },
       {
+        "path": "res://assets/kenney/city-suburban/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-suburban/Textures/colormap.png",
+        "sha256": "9b5de86078c25ef02351a80d35ff3c978693a1044565b73eedd9ae9b5b80665d",
+        "bytes": 11784
+      },
+      {
+        "path": "res://assets/kenney/city-suburban/building-type-a.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-suburban/building-type-a.glb",
+        "sha256": "49f32e20b9dcd24b1c8f6d6488807b8c8cb684cbb595bfb0bb36ad903e470faa",
+        "bytes": 98604
+      },
+      {
+        "path": "res://assets/kenney/city-suburban/building-type-c.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-suburban/building-type-c.glb",
+        "sha256": "86a69f30f1a09461283e158514945ae5cc9d56357b0ddc83a9a3f0eecd113591",
+        "bytes": 99592
+      },
+      {
+        "path": "res://assets/kenney/city-suburban/building-type-f.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-suburban/building-type-f.glb",
+        "sha256": "6f778f50d7f03c86f9a018e428cf8ffdd9e918df09954c0651d1c9559584a22b",
+        "bytes": 138536
+      },
+      {
+        "path": "res://assets/kenney/city-suburban/building-type-j.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-suburban/building-type-j.glb",
+        "sha256": "fbdce9cb6bb6cf60a861bab36a896403aff604afbf2cb2b86676ae6f49fa2de3",
+        "bytes": 99512
+      },
+      {
+        "path": "res://assets/kenney/city-suburban/fence-low.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/city-suburban/fence-low.glb",
+        "sha256": "fe0272d73820bb4c8db3bed408a28cbd5c042da1373142bd13122a1ac9d1a168",
+        "bytes": 18552
+      },
+      {
         "path": "res://assets/kenney/factory/Textures/colormap.png",
         "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/factory/Textures/colormap.png",
         "sha256": "35d7bd6900dde0208429eeaec87fa17fbf024ed59f3f4eab54bc92802eba9dd7",
@@ -146,6 +182,18 @@
         "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/factory/floor-large.glb",
         "sha256": "6d4cf453bcacd653389a4a3071468ae1167b98c2b13f042aba55e8fe3de21db0",
         "bytes": 1804
+      },
+      {
+        "path": "res://assets/kenney/food/Textures/colormap.png",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/food/Textures/colormap.png",
+        "sha256": "75baf74d9483a0fc56ac21ceba346fbe16fc24a2a1bf0524c53e6bbe802e1153",
+        "bytes": 10715
+      },
+      {
+        "path": "res://assets/kenney/food/bread.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/food/bread.glb",
+        "sha256": "9bd9db117db654cf1157439d1257a8fc5915ea77a94fb876a5056522b9e49f46",
+        "bytes": 9468
       },
       {
         "path": "res://assets/kenney/mini-characters/Textures/colormap.png",
@@ -170,6 +218,48 @@
         "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/mini-characters/character-male-d.glb",
         "sha256": "dd12b2e75ffb1cdb45aaec3916c3d6e732929ccb4a8b89b946f69baaabfa64da",
         "bytes": 245184
+      },
+      {
+        "path": "res://assets/kenney/nature/grass_leafsLarge.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/grass_leafsLarge.glb",
+        "sha256": "a68b9b3d9639afaeb4ace840d5a8e3f21ffc4e8afc1eab15566500fbb2bee3e3",
+        "bytes": 13988
+      },
+      {
+        "path": "res://assets/kenney/nature/plant_bushDetailed.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/plant_bushDetailed.glb",
+        "sha256": "2e0487020d68ccf664435db9d829c78ae00e6d2785ee3ec10b9f89cc70a10406",
+        "bytes": 10172
+      },
+      {
+        "path": "res://assets/kenney/nature/rock_largeA.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/rock_largeA.glb",
+        "sha256": "6dd15390fd96501dcd1454765a17ba61dbbd8d47705dfe5149c8dd92b353ce25",
+        "bytes": 7552
+      },
+      {
+        "path": "res://assets/kenney/nature/rock_largeC.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/rock_largeC.glb",
+        "sha256": "23aee8b727adeaf260207af3e0615dc69aa766c6d87de1d44cbc8c2711d74dd1",
+        "bytes": 7004
+      },
+      {
+        "path": "res://assets/kenney/nature/tree_oak_dark.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/tree_oak_dark.glb",
+        "sha256": "f2c455bb433fe98522d1b9391d5b587e7324176ecaee29ceefe55350a7e3fd47",
+        "bytes": 14648
+      },
+      {
+        "path": "res://assets/kenney/nature/tree_pineTallA_detailed.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/tree_pineTallA_detailed.glb",
+        "sha256": "9ba6337460e718b8baf165b23c02f39455e3d5757b1911505410c46bc88a86b5",
+        "bytes": 10708
+      },
+      {
+        "path": "res://assets/kenney/nature/tree_pineTallC_detailed.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/tree_pineTallC_detailed.glb",
+        "sha256": "b538e229a9fb8cbbb579fa2a0df784d5354c8a70faa115fa80f8190f2e6bef47",
+        "bytes": 11588
       },
       {
         "path": "res://assets/kenney/retro-urban/Textures/asphalt.png",
@@ -358,10 +448,34 @@
         "bytes": 34256
       },
       {
+        "path": "res://assets/kenney/survival/bedroll.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/bedroll.glb",
+        "sha256": "2ad9baa2d800845195c7c92bd8423b0d99519530dee0afd3bd0ac4b2e255d728",
+        "bytes": 14036
+      },
+      {
+        "path": "res://assets/kenney/survival/bottle-large.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/bottle-large.glb",
+        "sha256": "be7c0c52633c76bb7d00fd23878726d40651e5b38a87f2d4c4a03b0b2ead749a",
+        "bytes": 10484
+      },
+      {
         "path": "res://assets/kenney/survival/box-large.glb",
         "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/box-large.glb",
         "sha256": "69b4052f32b7b27e5d2ee27041b091a07d4a2dd4d877168a701607a97609f0f6",
         "bytes": 14072
+      },
+      {
+        "path": "res://assets/kenney/survival/campfire-pit.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/campfire-pit.glb",
+        "sha256": "a78ce38de408456649146077e1917d70bb39f7c87c3c7370276d809d2409b0ab",
+        "bytes": 26468
+      },
+      {
+        "path": "res://assets/kenney/survival/floor-old.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/floor-old.glb",
+        "sha256": "a66581f16641c7da6c67de84f64c36c35c5b18367640e44aada5a9c6a62487aa",
+        "bytes": 10056
       },
       {
         "path": "res://assets/kenney/survival/resource-planks.glb",
@@ -374,6 +488,36 @@
         "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/resource-stone.glb",
         "sha256": "c0ad4ecc890f99dc7c62da067824e31de0f0515de4437e73d8690136bd06e3c0",
         "bytes": 5464
+      },
+      {
+        "path": "res://assets/kenney/survival/resource-wood.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/resource-wood.glb",
+        "sha256": "1d5f559da9432f89bd323731ef76b60372e0deb261a96d0da8d5af570c485d80",
+        "bytes": 7272
+      },
+      {
+        "path": "res://assets/kenney/survival/structure-metal-roof.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/structure-metal-roof.glb",
+        "sha256": "7dbcfa227640df53dcd2f54dd9198413b78d5cd26f3ea062c9371be4284709f3",
+        "bytes": 40704
+      },
+      {
+        "path": "res://assets/kenney/survival/structure-metal-wall.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/structure-metal-wall.glb",
+        "sha256": "7577a371dde174ba48b59187f3ce0ed2dd9e20c1cca130f38cecafe2d485f5fb",
+        "bytes": 10172
+      },
+      {
+        "path": "res://assets/kenney/survival/tent-canvas.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/tent-canvas.glb",
+        "sha256": "efc4bca46a22e4cc4fe391aeafba161c24bc39bfa75e192c57eaacaf686f9717",
+        "bytes": 16864
+      },
+      {
+        "path": "res://assets/kenney/survival/workbench.glb",
+        "source_url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/survival/workbench.glb",
+        "sha256": "bf72d2d535fa29127e5078a6c4c2023a74fa5cd7d02d91ad550e897e088e1dc8",
+        "bytes": 26104
       }
     ]
   }

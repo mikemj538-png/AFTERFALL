@@ -74,4 +74,4 @@ See docs/phase-1-checklist.md for the remaining work before the foundation can b
 
 ## Native client — Godot 4.8
 
-The first native playable client is being developed in [game/godot](game/godot/README.md). It is a local Ashen District survival field test; the TypeScript + PostgreSQL backend remains engine-neutral. The Unreal scaffold and browser prototypes are retained as historical/parallel prototypes and are not the active native client target.
+The first native playable client is being developed in [game/godot](game/godot/README.md). It is a local 600 × 600 m Frontier survival sandbox containing Ashen District and six additional settlements; the TypeScript + PostgreSQL backend remains engine-neutral. The Unreal scaffold and browser prototypes are retained as historical/parallel prototypes and are not the active native client target.

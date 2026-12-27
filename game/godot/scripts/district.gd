@@ -35,41 +35,25 @@ func _lighting() -> void:
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.fog_enabled = true
     env.fog_light_color = Color(0.49, 0.55, 0.55)
-    env.fog_density = 0.013
+    env.fog_density = 0.0048
     env.fog_sky_affect = 0.45
     var world := WorldEnvironment.new()
+    world.name = "WorldEnvironment"
     world.environment = env
     add_child(world)
     var sun := DirectionalLight3D.new()
+    sun.name = "Sun"
     sun.rotation_degrees = Vector3(-28.0, -42.0, 0.0)
     sun.light_color = Color(1.0, 0.88, 0.70)
     sun.light_energy = 1.2
     sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 90.0
+    sun.directional_shadow_max_distance = 115.0
     add_child(sun)
 
 func _terrain() -> void:
-    # Retain the original continuous terrain foundation. Visual road tiles don't
-    # introduce physics seams. The texture is from the same vendor pack.
-    var ground := ART.box_collision(self, Vector3(0, -0.5, -10), Vector3(120, 1, 130))
-    ground.name = "DistrictGround"
-    var surface := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = Vector3(120, 1, 130)
-    surface.mesh = mesh
-    var material := StandardMaterial3D.new()
-    material.albedo_texture = preload("res://assets/kenney/retro-urban/Textures/dirt.png")
-    material.albedo_color = Color(0.55, 0.57, 0.49)
-    material.uv1_triplanar = true
-    material.uv1_scale = Vector3(0.32, 0.32, 0.32)
-    material.roughness = 1.0
-    surface.material_override = material
-    ground.add_child(surface)
-    # Invisible map edges: prevent walking off the existing finite ground.
-    for x in [-60.0, 60.0]:
-        ART.box_collision(self, Vector3(x, 2, -10), Vector3(0.4, 4, 130))
-    for z in [-75.0, 55.0]:
-        ART.box_collision(self, Vector3(0, 2, z), Vector3(120, 4, 0.4))
+    var frontier := AfterfallFrontier.new()
+    frontier.name = "Frontier"
+    add_child(frontier)
 
 func _street() -> void:
     # A single continuous route connects the original spawn and extraction.

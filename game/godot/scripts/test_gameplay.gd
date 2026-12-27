@@ -114,6 +114,77 @@ func _run() -> void:
     root.add_child(game)
     await frames(5)
     check(game.completed and game.player.supplies == 3 and not game.has_node("SupplyCache_02"), "Saved run reloads with collected items and completion intact")
+    player = game.player
+    for infected in game.get_children():
+        if infected is AfterfallInfected:
+            infected.set_physics_process(false)
+    check(AfterfallFrontier.HALF == 300.0 and AfterfallFrontier.LOCATIONS.size() == 7, "Frontier spans 600 m and includes seven named regions")
+    check(game.get_node("AshenDistrict/Frontier").find_children("*","MultiMeshInstance3D",true,false).size()>50, "Woodland is batched for rendering")
+    await teleport(Vector3(0,0.05,51))
+    Input.action_press("move_back")
+    await frames(130)
+    Input.action_release("move_back")
+    check(player.global_position.z>58.0 and player.is_on_floor(), "Former district boundary opens into continuous countryside")
+    # Every new pickup can be reached and collected using the original interaction loop.
+    var new_points := []
+    for child in game.get_children():
+        if child is AfterfallPickup:
+            new_points.append([child.name,child.global_position])
+    var inaccessible := []
+    for point in new_points:
+        var pos: Vector3 = point[1]
+        await teleport(Vector3(pos.x,AfterfallFrontier.height_at(pos.x,pos.z)+0.05,pos.z))
+        if not is_instance_valid(game._nearest_pickup) or game._nearest_pickup.name != point[0]:
+            inaccessible.append(point[0])
+            continue
+        game._on_interact_requested()
+        await frames(2)
+        if game.has_node(NodePath(point[0])):
+            inaccessible.append(point[0])
+    check(new_points.size()==33 and inaccessible.is_empty(), "All 33 Frontier loot points are accessible after extraction: %s" % str(inaccessible))
+    check(player.rations>1 and player.water>1 and player.wood>=2 and player.scrap>=1, "Scavenging stores food, water, wood and scrap")
+    player.energy=45.0
+    player.hydration=40.0
+    var old_rations := player.rations
+    var old_water := player.water
+    check(player.consume("food") and player.consume("water") and player.energy>80.0 and player.hydration>80.0 and player.rations==old_rations-1 and player.water==old_water-1, "Food and water consumption updates meters and stock")
+    var action := InputEventAction.new()
+    action.action="camera_mode"
+    action.pressed=true
+    player._unhandled_input(action)
+    check(player.first_person and not player.visual_root.visible and player.spring_arm.spring_length==0.0, "First person switches camera and hides body")
+    player._unhandled_input(action)
+    check(not player.first_person and player.visual_root.visible and player.spring_arm.spring_length==4.5, "Third person restores camera and body")
+    action.action="world_map"
+    player._unhandled_input(action)
+    await frames(14)
+    check(player.map_open and game.world_map.visible, "World map toggles open")
+    player._unhandled_input(action)
+    await frames(2)
+    check(not player.map_open, "World map toggles closed")
+    await teleport(Vector3(35,0.05,51))
+    player.rotation.y=0
+    var old_wood := player.wood
+    var old_scrap := player.scrap
+    check(game._try_build_camp() and game.has_node("SurvivorCamp") and player.wood==old_wood-2 and player.scrap==old_scrap-1, "Camp crafting consumes resources and places shelter on valid ground")
+    check(not game._try_build_camp(), "Only one persistent camp may be pitched")
+    if game.camp_position is Vector3:
+        var camp: Vector3=game.camp_position
+        await teleport(camp+Vector3(0,0.05,2.0))
+        player.health=60.0
+        player.stamina=50.0
+        check(game._try_rest() and player.health==70.0 and player.stamina==100.0, "Camp rest restores condition and stamina")
+        check(not game._try_rest(), "Camp rest has a cooldown")
+    await teleport(Vector3(0,0.05,195))
+    game._save_progress()
+    save = AfterfallSaveManager.load_run()
+    check(save.get("camp_position",null) is Array and save.get("wood",0)==player.wood and save.get("position",[])[2]>190.0, "Frontier save records camp, resources and distant position")
+    game.queue_free()
+    await frames(3)
+    game=(load("res://scenes/main.tscn") as PackedScene).instantiate()
+    root.add_child(game)
+    await frames(8)
+    check(game.player.global_position.z>190.0 and game.has_node("SurvivorCamp") and game.player.wood==save.get("wood"), "Frontier save restores distant position and persistent camp (pos=%s camp=%s wood=%s)" % [str(game.player.global_position),str(game.has_node("SurvivorCamp")),str(game.player.wood)])
     game.queue_free()
     await frames(3)
     AfterfallSaveManager.delete_run()

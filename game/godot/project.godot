@@ -4,7 +4,7 @@ config_version=5
 
 [application]
 config/name="AFTERFALL"
-config/description="AFTERFALL — Ashen District playable client prototype"
+config/description="AFTERFALL — Frontier survival sandbox"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
@@ -28,3 +28,10 @@ sprint={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":4194325
 interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
 crouch={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":67)]}
 inventory={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":73)]}
+
+world_map={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":77)]}
+camera_mode={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":86)]}
+consume_food={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":49)]}
+consume_water={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":50)]}
+build_camp={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":66)]}
+rest_camp={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":72)]}
