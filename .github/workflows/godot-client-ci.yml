@@ -17,13 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Godot 4.6
-        uses: firebelley/setup-godot@v1
-        with:
-          version: "4.6"
-          use-dotnet: false
-          install-templates: false
+      - name: Install Godot 4.8 stable
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip \
+            --output /tmp/godot.zip
+          mkdir -p "$RUNNER_TEMP/godot"
+          unzip -q /tmp/godot.zip -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
       - name: Import and parse project
-        run: godot --headless --editor --path game/godot --quit
+        run: Godot_v4.8-stable_linux.x86_64 --headless --editor --path game/godot --quit
       - name: Launch main scene smoke test
-        run: godot --headless --path game/godot --quit-after 5
+        run: Godot_v4.8-stable_linux.x86_64 --headless --path game/godot --quit-after 5
