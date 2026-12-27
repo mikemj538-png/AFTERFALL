@@ -24,7 +24,8 @@ const requiredFiles = [
   'Source/Afterfall/Player/AfterfallCharacter.cpp',
   'Source/Afterfall/World/AfterfallGameMode.h',
   'Source/Afterfall/World/AfterfallGameMode.cpp',
-  'Config/DefaultEngine.ini'
+  'Config/DefaultEngine.ini',
+  'Config/DefaultInput.ini'
 ];
 for (const file of requiredFiles) await exists(file);
 
@@ -55,6 +56,15 @@ assert.ok(characterSource.includes('ToggleCameraPerspective'), 'Camera perspecti
 assert.ok(characterSource.includes('BindKey(EKeys::V'), 'Temporary perspective input binding is missing.');
 assert.ok(characterSource.includes('CreateDefaultSubobject<USpringArmComponent>'), 'Third-person camera boom is missing.');
 assert.ok(characterSource.includes('CreateDefaultSubobject<UCameraComponent>'), 'Follow camera is missing.');
+assert.ok(characterSource.includes('ProxyTorso') && characterSource.includes('ProxyHead'), 'Visible placeholder survivor body is missing.');
+assert.ok(characterSource.includes('BindAxis(TEXT("MoveForward")'), 'Forward movement input is missing.');
+assert.ok(characterSource.includes('BindAxis(TEXT("MoveRight")'), 'Strafe movement input is missing.');
+assert.ok(characterSource.includes('StartSprinting') && characterSource.includes('StopSprinting'), 'Sprint input implementation is missing.');
+assert.ok(characterSource.includes('BindAction(TEXT("Jump")'), 'Jump input is missing.');
+const inputConfig = await read('Config/DefaultInput.ini');
+for (const key of ['Key=W', 'Key=A', 'Key=S', 'Key=D', 'Key=MouseX', 'Key=MouseY', 'Key=SpaceBar', 'Key=LeftShift', 'Key=V']) {
+  assert.ok(inputConfig.includes(key), `Input mapping ${key} is missing.`);
+}
 
 const gameModeHeader = await read('Source/Afterfall/World/AfterfallGameMode.h');
 const gameModeSource = await read('Source/Afterfall/World/AfterfallGameMode.cpp');
