@@ -1,4 +1,5 @@
 name: Unreal Scaffold and Browser Prototype Validation
+# Browser field-test syntax is checked in the same lightweight CI job.
 
 on:
   push:
