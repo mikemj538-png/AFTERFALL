@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERFALL — Ashen District Field Test</title>
+<style>
+:root{color-scheme:dark;--ink:#e9eee9;--muted:#8e9a94;--acid:#b8d68a;--panel:rgba(10,15,14,.88);--line:rgba(206,224,210,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e0d;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#game{display:block;width:100vw;height:100vh;background:#111918}
+.hud{position:fixed;inset:0;pointer-events:none;display:none}
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 12px 40px #0007}
+.status{position:absolute;left:24px;top:22px;padding:14px 16px;width:260px}
+.kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--acid);font-weight:800}
+.statline{display:flex;justify-content:space-between;align-items:center;margin:10px 0 5px;font-size:11px;letter-spacing:.12em;color:#cbd3cd}
+.track{height:6px;background:#28312d;overflow:hidden;border-radius:10px}.fill{height:100%;width:100%;transition:width .12s}
+#healthFill{background:linear-gradient(90deg,#b36e5e,#d2a07a)}#staminaFill{background:linear-gradient(90deg,#87a66e,#c3d993)}
+.objective{position:absolute;left:24px;top:162px;padding:12px 16px;min-width:260px}
+.objective strong{display:block;font-size:12px;letter-spacing:.1em;margin:6px 0;color:#f1f2ec}
+.objective small{color:var(--muted);font-size:11px}
+.minimap{position:absolute;right:24px;top:22px;width:180px;height:130px;padding:8px}
+#map{width:100%;height:100%}
+.bottom{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;font-size:12px;letter-spacing:.06em;color:#dfe5df;white-space:nowrap}
+.toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:10px 16px;font-size:12px;letter-spacing:.08em;color:var(--acid);opacity:0;transition:opacity .2s}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(30,43,38,.58),rgba(4,8,8,.94));z-index:5}
+.card{width:min(540px,calc(100vw - 36px));padding:36px;border:1px solid rgba(208,225,211,.2);background:rgba(8,13,12,.91);box-shadow:0 28px 100px #000a}
+.brand{font-size:clamp(42px,8vw,72px);font-weight:950;letter-spacing:.12em;line-height:.95;margin:14px 0 8px}
+.sub{color:#aab6ae;letter-spacing:.22em;font-size:11px;text-transform:uppercase}
+.rule{height:1px;background:var(--line);margin:24px 0}
+.desc{color:#b9c3bc;font-size:14px;line-height:1.7;max-width:430px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:22px 0;color:#aeb9b1;font-size:12px}
+kbd{display:inline-block;min-width:25px;padding:4px 7px;margin-right:6px;text-align:center;border:1px solid #536158;background:#1a2420;color:#f0f4ef;font-size:10px}
+button{pointer-events:auto;border:0;background:var(--acid);color:#111710;padding:14px 22px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;width:100%;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.note{margin-top:14px;color:#728078;font-size:10px;letter-spacing:.08em;line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:600px){.status{left:10px;top:10px;width:210px;padding:10px}.objective{left:10px;top:145px;min-width:205px}.minimap{right:10px;top:10px;width:120px;height:90px}.bottom{bottom:12px;font-size:10px}.card{padding:24px}.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="AFTERFALL survival game canvas"></canvas>
+<div class="hud" id="hud">
+  <div class="status panel">
+    <div class="kicker">AFTERFALL // FIELD TEST 01</div>
+    <div class="statline"><span>CONDITION</span><b id="healthText">100 / 100</b></div><div class="track"><div class="fill" id="healthFill"></div></div>
+    <div class="statline"><span>STAMINA</span><b id="staminaText">100%</b></div><div class="track"><div class="fill" id="staminaFill"></div></div>
+    <div class="statline"><span>SUPPLY CACHE</span><b id="supplyText">0 / 3</b></div>
+  </div>
+  <div class="objective panel"><div class="kicker">Current objective</div><strong id="objectiveText">Locate 3 supply caches</strong><small id="objectiveHint">Search marked crates. Keep moving.</small></div>
+  <div class="minimap panel"><canvas id="map" width="300" height="200"></canvas></div>
+  <div class="bottom panel" id="prompt">WASD move · SHIFT sprint · E scavenge · ESC pause</div>
+  <div class="toast panel" id="toast"></div>
+</div>
+<div class="overlay" id="start">
+ <div class="card">
+  <div class="kicker">A PERSISTENT WORLD SURVIVAL PROJECT</div>
+  <div class="brand">AFTERFALL</div>
+  <div class="sub">THE WORLD ENDED. YOUR STORY DIDN'T.</div>
+  <div class="rule"></div>
+  <p class="desc">ASHEN DISTRICT // FIELD TEST 01<br>You're cut off inside the quarantine line. Recover three supply caches, avoid the infected, and reach the extraction beacon.</p>
+  <div class="controls">
+   <div><kbd>W A S D</kbd> Move</div><div><kbd>SHIFT</kbd> Sprint</div>
+   <div><kbd>E</kbd> Scavenge nearby</div><div><kbd>ESC</kbd> Pause</div>
+  </div>
+  <button id="startBtn">Enter the district</button>
+  <div class="note">PROTOTYPE BUILD · TOP-DOWN GAMEPLAY TEST · NO ACCOUNT REQUIRED</div>
+ </div>
+</div>
+<div class="overlay hidden" id="pause">
+ <div class="card"><div class="kicker">FIELD TEST PAUSED</div><div class="brand" style="font-size:46px">HOLD POSITION</div><p class="desc">The district is still waiting. Take a moment, then continue the run.</p><button id="resumeBtn">Resume</button></div>
+</div>
+<div class="overlay hidden" id="end">
+ <div class="card"><div class="kicker" id="endKicker">FIELD TEST COMPLETE</div><div class="brand" id="endTitle" style="font-size:48px">EXTRACTED</div><p class="desc" id="endDesc">You made it out.</p><button id="restartBtn">Run it again</button></div>
+</div>
+<script>
+(()=>{
+"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),mini=document.getElementById("map"),mctx=mini.getContext("2d");
+const $=id=>document.getElementById(id);
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener("resize",resize);resize();
+const world={w:3200,h:2200};
+const player={x:330,y:1100,r:15,health:100,stamina:100,speed:190,dir:0,invuln:0};
+const extraction={x:2860,y:1090,r:95};
+const keys={};let running=false,paused=false,ended=false,last=0,toastTimer=0,damageFlash=0,supplies=0,elapsed=0;
+const camera={x:0,y:0};
+const buildings=[
+[620,360,420,260],[1180,300,300,420],[1780,380,480,300],[2380,280,360,440],
+[520,1530,380,330],[1110,1450,460,300],[1780,1510,380,390],[2380,1500,460,310],
+[920,900,210,170],[2020,920,240,190]
+];
+const walls=buildings.map(([x,y,w,h])=>({x,y,w,h}));
+const debris=[];
+for(let i=0;i<110;i++){let x=100+(i*271)%3000,y=100+(i*397)%2000;debris.push({x,y,s:3+(i%9),a:(i*7)%6.28})}
+const caches=[
+{x:900,y:690,type:"cache",taken:false},{x:1570,y:1120,type:"cache",taken:false},
+{x:2270,y:760,type:"cache",taken:false},{x:770,y:1760,type:"med",taken:false},
+{x:1900,y:1790,type:"med",taken:false},{x:2600,y:1260,type:"med",taken:false}
+];
+const infected=[];
+for(let i=0;i<9;i++){let p=[[820,1120],[1450,680],[1850,1200],[2450,1080],[1300,1750],[2700,600],[500,700],[2200,1800],[1650,400]][i];infected.push({x:p[0],y:p[1],r:13,speed:52+(i%3)*8,attack:0,phase:i*.8})}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function rectHit(x,y,r,b){let nx=clamp(x,b.x,b.x+b.w),ny=clamp(y,b.y,b.y+b.h);return (x-nx)**2+(y-ny)**2<r*r}
+function blocked(x,y,r){if(x<r||y<r||x>world.w-r||y>world.h-r)return true;return walls.some(b=>rectHit(x,y,r,b))}
+function moveCircle(o,dx,dy,r){let nx=o.x+dx;if(!blocked(nx,o.y,r))o.x=nx;let ny=o.y+dy;if(!blocked(o.x,ny,r))o.y=ny}
+function worldToScreen(x,y){return{x:x-camera.x+W/2,y:y-camera.y+H/2}}
+function toast(msg){$("toast").textContent=msg;$("toast").style.opacity=1;toastTimer=2.2}
+function updateHud(){
+ $("healthText").textContent=Math.ceil(player.health)+" / 100";$("healthFill").style.width=player.health+"%";
+ $("staminaText").textContent=Math.ceil(player.stamina)+"%";$("staminaFill").style.width=player.stamina+"%";
+ $("supplyText").textContent=supplies+" / 3";
+ $("objectiveText").textContent=supplies>=3?"Reach the extraction beacon":"Locate 3 supply caches";
+ $("objectiveHint").textContent=supplies>=3?"Beacon unlocked. Get there alive.":"Search marked crates. Keep moving.";
+}
+function interact(){
+ let nearest=null,dist=65;
+ for(const item of caches){if(item.taken)continue;let d=Math.hypot(item.x-player.x,item.y-player.y);if(d<dist){nearest=item;dist=d}}
+ if(!nearest){toast("NO SUPPLIES IN REACH");return}
+ nearest.taken=true;
+ if(nearest.type==="cache"){supplies++;toast("SUPPLY CACHE SECURED");}
+ else{player.health=clamp(player.health+28,0,100);toast("MEDICAL SUPPLIES USED · CONDITION RESTORED");}
+ updateHud();
+}
+function start(){reset();$("start").classList.add("hidden");$("hud").style.display="block";running=true;paused=false;last=performance.now();requestAnimationFrame(loop)}
+function reset(){
+ player.x=330;player.y=1100;player.health=100;player.stamina=100;player.invuln=0;supplies=0;elapsed=0;ended=false;paused=false;damageFlash=0;
+ caches.forEach(c=>c.taken=false);
+ infected.forEach((z,i)=>{const p=[[820,1120],[1450,680],[1850,1200],[2450,1080],[1300,1750],[2700,600],[500,700],[2200,1800],[1650,400]][i];z.x=p[0];z.y=p[1];z.attack=0});
+ updateHud();
+}
+function finish(win){
+ ended=true;running=false;$("hud").style.display="none";$("end").classList.remove("hidden");
+ $("endKicker").textContent=win?"FIELD TEST COMPLETE":"FIELD TEST FAILED";
+ $("endTitle").textContent=win?"EXTRACTED":"SIGNAL LOST";
+ $("endDesc").textContent=win?("You recovered "+supplies+" caches and reached the extraction zone in "+Math.floor(elapsed/60)+"m "+Math.floor(elapsed%60)+"s. The district is only the beginning."):"The district overwhelmed the run. Recover supplies earlier, manage stamina, and keep your distance.";
+}
+function update(dt){
+ elapsed+=dt;player.invuln=Math.max(0,player.invuln-dt);damageFlash=Math.max(0,damageFlash-dt*1.8);toastTimer=Math.max(0,toastTimer-dt);if(toastTimer===0)$("toast").style.opacity=0;
+ let ax=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ay=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(ax,ay);
+ if(len){ax/=len;ay/=len;player.dir=Math.atan2(ay,ax)}
+ const sprint=(keys.shift&&len>0&&player.stamina>1);const speed=player.speed*(sprint?1.65:1);
+ if(sprint)player.stamina=Math.max(0,player.stamina-31*dt);else player.stamina=Math.min(100,player.stamina+19*dt);
+ moveCircle(player,ax*speed*dt,ay*speed*dt,player.r);
+ for(const z of infected){
+  const dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy)||1;
+  if(d>25){const pace=z.speed*(d<260?1.1:1);moveCircle(z,dx/d*pace*dt,dy/d*pace*dt,z.r);z.phase+=dt*3}
+  if(d<31&&z.attack<=0&&player.invuln<=0){player.health=Math.max(0,player.health-9);player.invuln=.8;z.attack=1.05;damageFlash=.65;toast("INFECTED TOO CLOSE — MOVE!")}
+  z.attack=Math.max(0,z.attack-dt);
+ }
+ camera.x=clamp(player.x, W/2,world.w-W/2);camera.y=clamp(player.y,H/2,world.h-H/2);
+ if(world.w<W)camera.x=world.w/2;if(world.h<H)camera.y=world.h/2;
+ const nearCache=caches.some(c=>!c.taken&&Math.hypot(c.x-player.x,c.y-player.y)<65);
+ const nearExtract=supplies>=3&&Math.hypot(extraction.x-player.x,extraction.y-player.y)<extraction.r;
+ $("prompt").textContent=nearCache?"PRESS E TO SCAVENGE":nearExtract?"EXTRACTION ZONE — HOLD POSITION":"WASD MOVE · SHIFT SPRINT · E SCAVENGE · ESC PAUSE";
+ if(supplies>=3&&Math.hypot(extraction.x-player.x,extraction.y-player.y)<extraction.r)finish(true);
+ if(player.health<=0)finish(false);
+ updateHud();
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#17211e";ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2-camera.x,H/2-camera.y);
+ // Ground texture and faded district grid.
+ ctx.fillStyle="#202b27";ctx.fillRect(0,0,world.w,world.h);
+ for(let x=0;x<world.w;x+=100){ctx.strokeStyle=x%500===0?"#2d3933":"#25312c";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}
+ for(let y=0;y<world.h;y+=100){ctx.strokeStyle=y%500===0?"#2d3933":"#25312c";ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}
+ // Main cracked roads.
+ ctx.fillStyle="#303a35";ctx.fillRect(0,1010,world.w,180);ctx.fillRect(1510,0,180,world.h);
+ ctx.strokeStyle="#667066";ctx.globalAlpha=.24;ctx.setLineDash([32,28]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,1100);ctx.lineTo(world.w,1100);ctx.moveTo(1600,0);ctx.lineTo(1600,world.h);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+ for(const d of debris){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.fillStyle="#536057";ctx.globalAlpha=.45;ctx.fillRect(-d.s,-d.s/2,d.s*2,d.s);ctx.restore()}
+ // Buildings with roof, shadow and subtle windows.
+ for(let i=0;i<buildings.length;i++){const [x,y,w,h]=buildings[i];ctx.fillStyle="#0b100f";ctx.fillRect(x+18,y+22,w,h);ctx.fillStyle=i%2?"#39433d":"#424a43";ctx.fillRect(x,y,w,h);ctx.fillStyle="#4e5a50";ctx.fillRect(x+8,y+8,w-16,10);ctx.fillStyle="#222c28";for(let wx=x+25;wx<x+w-20;wx+=70)for(let wy=y+38;wy<y+h-20;wy+=68)ctx.fillRect(wx,wy,22,15);ctx.strokeStyle="#687269";ctx.globalAlpha=.25;ctx.strokeRect(x,y,w,h);ctx.globalAlpha=1}
+ // Rubble and barricade fragments.
+ for(let i=0;i<28;i++){let x=300+(i*191)%2600,y=200+(i*317)%1800;ctx.fillStyle=i%2?"#697269":"#7b7c6d";ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+18,y-5);ctx.lineTo(x+24,y+13);ctx.lineTo(x+4,y+18);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
+ // Extraction beacon.
+ ctx.save();ctx.globalAlpha=.16;ctx.fillStyle="#b8d68a";ctx.beginPath();ctx.arc(extraction.x,extraction.y,extraction.r*1.55,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.strokeStyle=supplies>=3?"#c5e69a":"#7a8778";ctx.lineWidth=3;ctx.setLineDash([12,10]);ctx.beginPath();ctx.arc(extraction.x,extraction.y,extraction.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle=supplies>=3?"#c5e69a":"#849184";ctx.fillRect(extraction.x-6,extraction.y-65,12,65);ctx.beginPath();ctx.arc(extraction.x,extraction.y-70,13,0,Math.PI*2);ctx.fill();
+ // Pickups.
+ for(const c of caches){if(c.taken)continue;ctx.save();ctx.translate(c.x,c.y);ctx.shadowBlur=18;ctx.shadowColor=c.type==="med"?"#b8d68a":"#d5b77e";ctx.fillStyle=c.type==="med"?"#9fbd80":"#b9a174";ctx.fillRect(-13,-11,26,22);ctx.shadowBlur=0;ctx.strokeStyle="#26332a";ctx.strokeRect(-13,-11,26,22);ctx.fillStyle="#27332b";ctx.fillRect(-4,-7,8,14);ctx.fillRect(-8,-2,16,4);ctx.restore()}
+ // Infected silhouettes.
+ for(const z of infected){ctx.save();ctx.translate(z.x,z.y);ctx.fillStyle="#080d0c";ctx.beginPath();ctx.ellipse(2,8,13,17,.15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#526057";ctx.beginPath();ctx.arc(0,-7,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d19b79";ctx.fillRect(-5,-9,3,2);ctx.fillRect(3,-9,3,2);ctx.strokeStyle="#111916";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,5);ctx.lineTo(-16,16);ctx.moveTo(8,5);ctx.lineTo(16,14);ctx.stroke();ctx.restore()}
+ // Player with facing cone.
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.dir);ctx.fillStyle="#c5d59c";ctx.globalAlpha=.12;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,125,-.48,.48);ctx.closePath();ctx.fill();ctx.globalAlpha=1;ctx.fillStyle="#080d0b";ctx.beginPath();ctx.ellipse(0,5,15,18,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#c2d0b4";ctx.beginPath();ctx.arc(0,-5,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d5dfc9";ctx.fillRect(7,-3,11,5);if(player.invuln>0&&Math.floor(elapsed*16)%2===0){ctx.strokeStyle="#e2b49a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.stroke()}ctx.restore();
+ ctx.restore();
+ // Screen vignette and damage tint.
+ const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.48)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(damageFlash>0){ctx.fillStyle="rgba(158,77,58,"+(damageFlash*.16)+")";ctx.fillRect(0,0,W,H)}
+ drawMini();
+}
+function drawMini(){
+ const w=mini.width,h=mini.height,sx=w/world.w,sy=h/world.h;mctx.clearRect(0,0,w,h);mctx.fillStyle="#17211d";mctx.fillRect(0,0,w,h);
+ mctx.fillStyle="#3b463e";for(const b of buildings)mctx.fillRect(b[0]*sx,b[1]*sy,b[2]*sx,b[3]*sy);
+ mctx.fillStyle="#a9c784";mctx.beginPath();mctx.arc(extraction.x*sx,extraction.y*sy,5,0,Math.PI*2);mctx.fill();
+ mctx.fillStyle="#c9a17f";for(const z of infected){mctx.beginPath();mctx.arc(z.x*sx,z.y*sy,2.5,0,Math.PI*2);mctx.fill()}
+ mctx.fillStyle="#eef3df";mctx.beginPath();mctx.arc(player.x*sx,player.y*sy,4,0,Math.PI*2);mctx.fill();
+ mctx.strokeStyle="#829087";mctx.strokeRect(0,0,w,h);
+}
+function loop(t){if(!running)return;const dt=Math.min((t-last)/1000,.04);last=t;if(!paused&&!ended)update(dt);draw();if(running)requestAnimationFrame(loop)}
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();keys[k]=true;if(k==="e"&&running&&!paused&&!ended)interact();if(k==="escape"&&running&&!ended){paused=!paused;$("pause").classList.toggle("hidden",!paused);if(paused)running=false;else{running=true;last=performance.now();requestAnimationFrame(loop)}}});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+$("startBtn").addEventListener("click",start);
+$("resumeBtn").addEventListener("click",()=>{paused=false;$("pause").classList.add("hidden");running=true;last=performance.now();requestAnimationFrame(loop)});
+$("restartBtn").addEventListener("click",()=>{$("end").classList.add("hidden");$("hud").style.display="block";start()});
+draw();
+})();
+</script>
+</body>
+</html>
