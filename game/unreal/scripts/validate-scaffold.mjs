@@ -22,8 +22,12 @@ const requiredFiles = [
   'Source/Afterfall/Afterfall.cpp',
   'Source/Afterfall/Player/AfterfallCharacter.h',
   'Source/Afterfall/Player/AfterfallCharacter.cpp',
+  'Source/Afterfall/Player/AfterfallTestInfected.h',
+  'Source/Afterfall/Player/AfterfallTestInfected.cpp',
   'Source/Afterfall/World/AfterfallGameMode.h',
   'Source/Afterfall/World/AfterfallGameMode.cpp',
+  'Source/Afterfall/World/AfterfallGreyboxWorld.h',
+  'Source/Afterfall/World/AfterfallGreyboxWorld.cpp',
   'Config/DefaultEngine.ini',
   'Config/DefaultInput.ini'
 ];
@@ -61,6 +65,10 @@ assert.ok(characterSource.includes('BindAxis(TEXT("MoveForward")'), 'Forward mov
 assert.ok(characterSource.includes('BindAxis(TEXT("MoveRight")'), 'Strafe movement input is missing.');
 assert.ok(characterSource.includes('StartSprinting') && characterSource.includes('StopSprinting'), 'Sprint input implementation is missing.');
 assert.ok(characterSource.includes('BindAction(TEXT("Jump")'), 'Jump input is missing.');
+assert.ok(characterHeader.includes('TakeDamage(') && characterSource.includes('CurrentHealth - AppliedDamage'), 'Survivor health/damage handling is missing.');
+const infectedSource = await read('Source/Afterfall/Player/AfterfallTestInfected.cpp');
+assert.ok(infectedSource.includes('AddMovementInput') && infectedSource.includes('GetPlayerCharacter'), 'Test infected chase behavior is missing.');
+assert.ok(infectedSource.includes('ApplyDamage'), 'Test infected attack behavior is missing.');
 const inputConfig = await read('Config/DefaultInput.ini');
 for (const key of ['Key=W', 'Key=A', 'Key=S', 'Key=D', 'Key=MouseX', 'Key=MouseY', 'Key=SpaceBar', 'Key=LeftShift', 'Key=V']) {
   assert.ok(inputConfig.includes(key), `Input mapping ${key} is missing.`);
@@ -70,6 +78,10 @@ const gameModeHeader = await read('Source/Afterfall/World/AfterfallGameMode.h');
 const gameModeSource = await read('Source/Afterfall/World/AfterfallGameMode.cpp');
 assert.ok(gameModeHeader.includes('AAfterfallGameMode'), 'Game mode class declaration is missing.');
 assert.ok(gameModeSource.includes('DefaultPawnClass = AAfterfallCharacter::StaticClass()'), 'Game mode must use the AFTERFALL survivor character.');
+assert.ok(gameModeSource.includes('SpawnActor<AAfterfallGreyboxWorld>'), 'Game mode must spawn the greybox world.');
+const greyboxSource = await read('Source/Afterfall/World/AfterfallGreyboxWorld.cpp');
+assert.ok(greyboxSource.includes('BuildTestDistrict') && greyboxSource.includes('AddInstance'), 'Procedural greybox district is missing.');
+assert.ok(greyboxSource.includes('SpawnActor<AAfterfallTestInfected>'), 'Greybox must spawn a test infected.');
 
 const gameModeConfig = await read('Config/DefaultEngine.ini');
 assert.ok(
