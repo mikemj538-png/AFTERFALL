@@ -1,9 +1,9 @@
 # AFTERFALL — 3D Survivor Field Test
 
-A browser-playable third-person 3D prototype that follows the successful top-down field test. It uses procedural placeholder geometry and Three.js; it is not the final Unreal build or final character art.
+A browser-playable third-person 3D prototype that follows the successful top-down field test. It uses Three.js, procedural fallback geometry, and selected externally hosted CC0 GLB assets; it is not the final Unreal build or final character art.
 
 ## Run
-Open `index.html` in a modern desktop browser with an internet connection. Three.js is loaded from jsDelivr.
+Open `index.html` in a modern desktop browser with an internet connection. Three.js and selected CC0 models are loaded from their CDNs. If a model CDN is unavailable, the prototype keeps its procedural fallback geometry.
 
 ## Controls
 - WASD / arrow keys: move relative to camera
@@ -66,3 +66,16 @@ Four gear caches are placed around the district. Approach a cache and press **E*
 - Utility pack: improves stamina recovery.
 
 Gear is reset with each new run. The current effects are lightweight prototype modifiers, not a final RPG stat or durability system.
+
+
+## Imported free 3D assets
+
+The prototype now loads two CC0 model sources at runtime:
+- **Zombie Quarantine Streets** — a modular checkpoint/safehouse scene from 3DAssets.dev, CC0 1.0. The imported scene is placed in the outer district as a new landmark. Source: https://3dassets.dev/packs/zombie-quarantine-streets
+- **Character Zombie** — Kenney's Graveyard Kit zombie, served as a GLB by Verdagris, CC0 1.0. It replaces the temporary infected meshes when the model loads; the infected movement logic remains prototype AI. Source: https://3d.verdagris.com/assets/character-zombie
+
+These models are loaded remotely for this browser test and are not yet vendored into the Unreal project. A network/CDN failure leaves the procedural fallback in place. The imported zombie's animation is selected from the model's available clips; final retargeted locomotion and combat animation are still pending.
+
+The survivor equipment update now changes visible meshes when you equip it: reinforced outerwear adds armor plates, the helmet replaces the cap, the utility pack adds a larger pack, and trail boots use a distinct boot mesh. These are visible prototype attachments, not final fitted character clothing.
+
+Asset policy: use assets with a clear reusable licence (prefer CC0/public-domain), keep source/licence records, and check model scale, rig, texture quality and runtime compatibility before adoption. Additional survivor, clothing, backpack, medical-prop, street and building assets will be integrated in stages rather than treating every downloaded model as production-ready.
