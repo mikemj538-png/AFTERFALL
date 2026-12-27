@@ -37,6 +37,12 @@ const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness}
 const groundMat=mat(0x454d43),concrete=mat(0x656a60),dark=mat(0x252d29),metal=mat(0x3e4944,.65),cloth=mat(0x56624f),skin=mat(0xb58f73),accent=mat(0x9eb77e);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const grid=new THREE.GridHelper(180,36,0x657064,0x505b51);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
+// Suspended ash and wind-blown dust give the district depth without external assets.
+const ashCount=420,ashPositions=new Float32Array(ashCount*3),ashDrift=new Float32Array(ashCount);
+for(let i=0;i<ashCount;i++){ashPositions[i*3]=(Math.random()-.5)*150;ashPositions[i*3+1]=1+Math.random()*22;ashPositions[i*3+2]=(Math.random()-.5)*150;ashDrift[i]=.25+Math.random()*.65}
+const ashGeo=new THREE.BufferGeometry();ashGeo.setAttribute('position',new THREE.BufferAttribute(ashPositions,3));
+const ash=new THREE.Points(ashGeo,new THREE.PointsMaterial({color:0xd5d5bd,size:.09,transparent:true,opacity:.3,depthWrite:false}));scene.add(ash);
+
 const obstacles=[];function box(x,y,z,w,h,d,material,collide=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,w,d});return m}
 function building(x,z,w,d,h){box(x,-.2,z,w,h,d,concrete);box(x,h-.2,z,w+.5,.35,d+.5,dark,false);for(let px=x-w/2+2;px<x+w/2-1;px+=3.2){const win=box(px,1.7,z-d/2-.04,1.1,1.15,.08,metal,false);win.material=metal}box(x-w/2+.4,0,z,0.45,h*.75,d+.1,dark,false)}
 [[-24,-20,17,14,8],[-2,-26,13,18,10],[23,-20,17,14,7],[-27,17,16,18,9],[-3,22,19,13,8],[25,17,17,18,10],[-42,-2,11,18,7],[43,1,12,18,8]].forEach(v=>building(...v));
