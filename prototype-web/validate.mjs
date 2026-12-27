@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
-assert.ok(match, 'Playable prototype must include its game loop script.');
-new Function(match[1]);
+const scriptStart = html.indexOf('<script>');
+const scriptEnd = html.indexOf('</script>', scriptStart + 8);
+assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'Playable prototype must include its game loop script.');
+new Function(html.slice(scriptStart + 8, scriptEnd));
 
 for (const feature of [
   'AFTERFALL', 'ASHEN DISTRICT', 'Locate 3 supply caches',
@@ -15,4 +16,4 @@ for (const feature of [
   assert.ok(html.includes(feature), `Browser prototype is missing: ${feature}`);
 }
 
-process.stdout.write('AFTERFALL browser field test syntax and feature validation passed.\\n');
+process.stdout.write('AFTERFALL browser field test syntax and feature validation passed.\n');
