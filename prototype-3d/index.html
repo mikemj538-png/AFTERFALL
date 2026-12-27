@@ -134,7 +134,7 @@ function renderInventory(){
  $('gearSlots').innerHTML=slotCard('OUTERWEAR','EQUIPPED','Weathered field jacket')+slotCard('BACKPACK','EQUIPPED','Standard carry pack')+slotCard('FOOTWEAR','EQUIPPED','Reinforced boots')+slotCard('HEADGEAR','EQUIPPED','Protective cap');
 }
 function toggleInventory(force){
- const open=force===undefined?$('inventory').classList.contains('hidden'):!force;
+ const open=force===undefined?$('inventory').classList.contains('hidden'):force;
  $('inventory').classList.toggle('hidden',!open);
  if(open){renderInventory();keys.w=keys.a=keys.s=keys.d=keys.shift=false;document.exitPointerLock?.()}
  else if(active){renderer.domElement.requestPointerLock?.()}
