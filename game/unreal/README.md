@@ -5,7 +5,9 @@ This directory contains the Phase 1 C++ project scaffold for AFTERFALL. The GDD 
 ## Included
 - Game, Editor, and Dedicated Server target definitions.
 - Runtime module and game-mode bootstrap.
-- Reusable survivor character base with movement defaults.
+- Reusable survivor character base with WASD movement, mouse look, jump, sprint, and camera switching.
+- Temporary visible low-poly survivor proxy assembled from Unreal engine primitive meshes; replaceable with a rigged character asset later.
+- Default input mappings for keyboard and mouse.
 - Third-person camera boom and a temporary V-key first-/third-person perspective toggle.
 - Default game-mode configuration.
 
@@ -30,7 +32,8 @@ Example Developer PowerShell commands (adjust $Engine to your UE 5.9 installatio
 - This is a source scaffold; it has not yet been compiled in Unreal Editor 5.9.
 - No finished .umap level asset is committed yet. A temporary test level must be created in the editor.
 - The first-person camera is a functional starting point, not a finished animation/weapon camera.
-- Input currently uses V as a temporary prototype binding; production input mapping and rebinding are later work.
+- Input mappings are prototype defaults in Config/DefaultInput.ini; production Enhanced Input mapping, rebinding, animation and accessibility work remain later tasks.
+- The visible survivor is a static primitive proxy, not a rigged/animated production character.
 - No real combat, weapons, enemy AI, replicated multiplayer, matchmaking, persistence, anti-cheat, or production dedicated-server deployment is included yet.
 
 See docs/phase-1-foundation.md and docs/phase-1-checklist.md for the phase gates and validation procedure.
