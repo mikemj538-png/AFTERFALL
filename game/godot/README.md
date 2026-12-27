@@ -73,3 +73,20 @@ suite and captures actual rendered gameplay/map previews using a display.
 Tests cover the original loop and the new world boundary, loot, camera,
 survival, camp and saved distant player position. They are not a substitute
 for gameplay/visual balancing on hardware.
+
+## Field kit
+
+Press **I** to open the field inventory. Nearby lists only reachable, visible
+loot; select an item to collect it through the same persisted pickup system.
+The backpack shows live quantities, authentic imported item thumbnails where
+available, and item details. Select food or water and use the action button,
+or press **1** / **2**. The center displays the actual imported survivor and
+its fixed outfit. This is a stack inventory: removable gear, physical hands
+slots, item dropping, and drag-and-drop packing are not implemented yet.
+The inventory does not pause the live world. Press **I**, **Esc**, or Close to
+return to play.
+
+Character fitting now evaluates the actual rest-pose skinned vertices,
+including inverse bind transforms, and normalizes to the existing 1.80 m
+survivor and 1.75 m infected collision heights without replacing import
+root transforms. Bounds are cached per model slot, not computed per frame.

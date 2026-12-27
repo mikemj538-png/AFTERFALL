@@ -48,6 +48,8 @@ func _run() -> void:
 
     if AfterfallArt._scene("character/survivor") != null:
         check(player._animator != null, "Installed survivor drives the player animation controller")
+        var survivor_bounds := AfterfallArt.character_bounds(player.visual_root)
+        check(absf(survivor_bounds.size.y - 1.8) < 0.02 and absf(survivor_bounds.position.y) < 0.02, "Actual skinned survivor is 1.8m and grounded: %s" % str(survivor_bounds))
         for clip in ["idle", "walk", "sprint", "crouch", "jump", "fall", "die"]:
             var actual := AfterfallArt._clip_name(player._animator, clip)
             check(actual != "" and player._animator.get_animation(actual).get_track_count() > 0, "Survivor has animated " + clip)
@@ -57,6 +59,8 @@ func _run() -> void:
             if infected is AfterfallInfected:
                 found_infected = true
                 check(infected._animator != null, "Installed infected drives its animation controller")
+                var infected_bounds := AfterfallArt.character_bounds(infected._visual)
+                check(absf(infected_bounds.size.y - 1.75) < 0.02 and absf(infected_bounds.position.y) < 0.02, "Actual skinned infected matches its 1.75m collision capsule")
                 for clip in ["idle", "walk", "attack-melee-right", "die"]:
                     var actual := AfterfallArt._clip_name(infected._animator, clip)
                     check(actual != "" and infected._animator.get_animation(actual).get_track_count() > 0, "Infected has animated " + clip)
@@ -118,8 +122,28 @@ func _run() -> void:
     # Every original cache remains accessible and interactable by the normal path.
     await teleport(Vector3(6, 0.05, 5))
     check(is_instance_valid(game._nearest_pickup), "First supply cache is in interaction range")
-    game._on_interact_requested()
+    var inventory_action := InputEventAction.new()
+    inventory_action.action = "inventory"
+    inventory_action.pressed = true
+    player._unhandled_input(inventory_action)
+    await frames(30)
+    check(game.inventory_panel.visible and not game._hud_shell.visible, "Field inventory opens and suppresses the gameplay HUD")
+    check(game.inventory_panel._character_view != null and game.inventory_panel._tiles.size() == 5, "Character preview and all five real item stacks exist")
+    check(game.inventory_panel._nearby.get_child_count() > 0 and game._nearby_inventory.has(game.get_node("SupplyCache_01")), "Nearby inventory lists reachable loot")
+    game._on_inventory_take(game.get_node("SupplyCache_02"))
+    check(player.supplies == 0 and game.has_node("SupplyCache_02"), "Inventory cannot collect an out-of-range item")
+    player.energy = 45.0
+    var inventory_rations := player.rations
+    game.inventory_panel._use.pressed.emit()
+    check(player.rations == inventory_rations - 1 and player.energy > 80.0, "Inventory use button consumes a ration and restores game energy")
+    var loot_button := game.inventory_panel._nearby.get_child(0) as Button
+    check(loot_button != null, "Nearby loot has an actionable take button")
+    if loot_button != null:
+        loot_button.pressed.emit()
     await frames(3)
+    game.inventory_panel.close_requested.emit()
+    await frames(3)
+    check(not player.inventory_open and not game.inventory_panel.visible and game._hud_shell.visible, "Close inventory restores gameplay HUD")
     check(player.supplies == 1 and not game.has_node("SupplyCache_01"), "Collection updates inventory and removes cache")
     await teleport(Vector3(0, 0.05, -55))
     check(not game.completed and game.extraction_locked_until > 0, "Extraction is locked until three caches collected")

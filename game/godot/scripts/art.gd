@@ -6,6 +6,7 @@ const WORLD_LAYER := 4
 static var _scenes: Dictionary = {}
 static var _slots: Dictionary = {}
 static var _missing: Dictionary = {}
+static var _character_bounds_cache: Dictionary = {}
 
 static func slots() -> Dictionary:
     if _slots.is_empty():
@@ -196,23 +197,90 @@ static func box_collision(parent: Node3D, center: Vector3, extent: Vector3) -> S
     parent.add_child(body)
     return body
 
+# Raw mesh AABBs do not include the bind-pose transform. In particular, an
+# FBX-derived glTF may put a centimetre-scale skeleton (0.01) above meshes whose
+# inverse bind matrices include the reciprocal factor. Evaluate the skinned
+# rest vertices once per character slot; this also works in headless tests.
+static func character_bounds(reference: Node3D) -> AABB:
+    var result := AABB()
+    var first := true
+    for child in reference.find_children("*", "MeshInstance3D", true, false):
+        var mesh := child as MeshInstance3D
+        if mesh.mesh == null:
+            continue
+        var local := reference.global_transform.affine_inverse() * mesh.global_transform
+        var skeleton := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
+        if skeleton == null or mesh.skin == null:
+            var part := local * mesh.get_aabb()
+            result = part if first else result.merge(part)
+            first = false
+            continue
+        var bind_transforms: Array[Transform3D] = []
+        for i in range(mesh.skin.get_bind_count()):
+            var bone := mesh.skin.get_bind_bone(i)
+            if bone < 0:
+                bone = skeleton.find_bone(mesh.skin.get_bind_name(i))
+            var transform := Transform3D.IDENTITY
+            if bone >= 0 and bone < skeleton.get_bone_count():
+                transform = skeleton.get_bone_global_rest(bone) * mesh.skin.get_bind_pose(i)
+            bind_transforms.append(transform)
+        for surface in range(mesh.mesh.get_surface_count()):
+            var arrays := mesh.mesh.surface_get_arrays(surface)
+            var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+            if vertices.is_empty():
+                continue
+            var bones: Variant = arrays[Mesh.ARRAY_BONES]
+            var weights: Variant = arrays[Mesh.ARRAY_WEIGHTS]
+            var stride := 0 if bones == null or weights == null else int(bones.size() / float(vertices.size()))
+            for i in range(vertices.size()):
+                var point := vertices[i]
+                if stride > 0:
+                    var skinned := Vector3.ZERO
+                    var total := 0.0
+                    for j in range(stride):
+                        var index := i * stride + j
+                        var bind: int = bones[index]
+                        var weight: float = weights[index]
+                        if weight <= 0.0 or bind < 0 or bind >= bind_transforms.size():
+                            continue
+                        skinned += (bind_transforms[bind] * point) * weight
+                        total += weight
+                    if total > 0.0:
+                        point = skinned / total
+                point = local * point
+                result = AABB(point, Vector3.ZERO) if first else result.expand(point)
+                first = false
+    return result
+
 static func character(parent: Node3D, variant: String, _tint: Color) -> Node3D:
     var asset := "character/survivor" if variant == "character-male-c" else "character/infected"
+    var height := 1.8 if asset == "character/survivor" else 1.75
     var wrapper := Node3D.new()
     parent.add_child(wrapper)
     wrapper.set_meta("afterfall_slot", asset)
     wrapper.rotation_degrees.y = float(slots().get(asset, {}).get("yaw_degrees", 0.0))
     var packed := _scene(asset)
     if packed == null:
-        missing_marker(wrapper, asset, Vector3.ZERO, Vector3(0.65, 1.8, 0.45))
+        missing_marker(wrapper, asset, Vector3.ZERO, Vector3(0.65, height, 0.45))
         return wrapper
+    # A separate fit node preserves all authored root and skeleton transforms.
+    var fit := Node3D.new()
+    fit.name = "CharacterFit"
+    wrapper.add_child(fit)
     var model := packed.instantiate() as Node3D
-    wrapper.add_child(model)
+    fit.add_child(model)
     _disable_imported_collision(model)
-    var bounds := model_bounds(model)
-    var factor := 1.8 / maxf(bounds.size.y, 0.001)
-    model.scale = Vector3.ONE * factor
-    model.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
+    if not _character_bounds_cache.has(asset):
+        _character_bounds_cache[asset] = character_bounds(fit)
+    var bounds: AABB = _character_bounds_cache[asset]
+    if not bounds.size.is_finite() or bounds.size.y <= 0.001:
+        report_missing(asset, "invalid skinned bounds")
+        fit.free()
+        missing_marker(wrapper, asset, Vector3.ZERO, Vector3(0.65, height, 0.45))
+        return wrapper
+    var factor := height / bounds.size.y
+    fit.scale = Vector3.ONE * factor
+    fit.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
     return wrapper
 
 static func animator(model: Node3D) -> AnimationPlayer:
