@@ -9,7 +9,7 @@ const importEnd = source.indexOf(';');
 assert.ok(source.trimStart().startsWith('import '), 'Three.js module import is required.');
 source = source.slice(importEnd + 1);
 new Function(source);
-for (const feature of ['three.module.js', 'new THREE.WebGLRenderer', 'const survivor=new THREE.Group()', 'function update(dt)', 'function interact()', 'infected', 'SUPPLY CRATE SECURED', 'PRESS E TO EXTRACT', 'requestPointerLock', 'player.stamina', 'const workbench=new THREE.Group()', 'FIELD MEDICAL KIT CRAFTED', '4 SCRAP REQUIRED', 'nearWorkbench', 'function renderInventory()', 'SURVIVOR LOADOUT', 'missionSlots', 'resourceSlots', 'gearSlots', "k==='i'", 'closeInventory', 'const gearCatalog=', 'function makeGearPickup(', 'gearInventory', 'equipped[slotKey]', 'staminaGear', 'const armor=', 'PRESS E TO RECOVER GEAR']) {
+for (const feature of ['three.module.js', 'new THREE.WebGLRenderer', 'const survivor=new THREE.Group()', 'function update(dt)', 'function interact()', 'infected', 'SUPPLY CRATE SECURED', 'PRESS E TO EXTRACT', 'requestPointerLock', 'player.stamina', 'const workbench=new THREE.Group()', 'FIELD MEDICAL KIT CRAFTED', '4 SCRAP REQUIRED', 'nearWorkbench', 'function renderInventory()', 'SURVIVOR LOADOUT', 'missionSlots', 'resourceSlots', 'gearSlots', "k==='i'", 'closeInventory', 'const gearCatalog=', 'function makeGearPickup(', 'gearInventory', 'equipped[slotKey]', 'staminaGear', 'const armor=', 'PRESS E TO RECOVER GEAR', 'const visualGear=new THREE.Group()', 'function applyVisibleGear()', 'jacketVisual.visible=outer===', 'helmetVisual.visible=headGear===', 'trailL.visible=feet===']) {
   assert.ok(html.includes(feature), 'Missing 3D feature: ' + feature);
 }
 process.stdout.write('AFTERFALL 3D prototype syntax and feature validation passed.\\n');
