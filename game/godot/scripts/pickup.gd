@@ -3,6 +3,8 @@ class_name AfterfallPickup
 
 @export_enum("supply", "medical", "scrap") var pickup_kind := "supply"
 @export var display_name := "Supply cache"
+signal collected(pickup_id: String, kind: String)
+
 var collected := false
 
 func _ready() -> void:
@@ -29,4 +31,5 @@ func interact(player: AfterfallPlayer) -> void:
         return
     collected = true
     player.collect_supply(pickup_kind)
+    collected.emit(name, pickup_kind)
     queue_free()
