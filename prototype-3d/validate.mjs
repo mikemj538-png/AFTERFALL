@@ -9,7 +9,7 @@ const importEnd = source.indexOf(';');
 assert.ok(source.trimStart().startsWith('import '), 'Three.js module import is required.');
 source = source.slice(importEnd + 1);
 new Function(source);
-for (const feature of ['three.module.js', 'new THREE.WebGLRenderer', 'const survivor=new THREE.Group()', 'function update(dt)', 'function interact()', 'infected', 'SUPPLY CRATE SECURED', 'PRESS E TO EXTRACT', 'requestPointerLock', 'player.stamina']) {
+for (const feature of ['three.module.js', 'new THREE.WebGLRenderer', 'const survivor=new THREE.Group()', 'function update(dt)', 'function interact()', 'infected', 'SUPPLY CRATE SECURED', 'PRESS E TO EXTRACT', 'requestPointerLock', 'player.stamina', 'const workbench=new THREE.Group()', 'FIELD MEDICAL KIT CRAFTED', '4 SCRAP REQUIRED', 'nearWorkbench']) {
   assert.ok(html.includes(feature), 'Missing 3D feature: ' + feature);
 }
 process.stdout.write('AFTERFALL 3D prototype syntax and feature validation passed.\\n');
