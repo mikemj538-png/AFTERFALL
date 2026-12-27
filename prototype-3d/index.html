@@ -85,6 +85,42 @@ for(const s of [-1,1]){
  part(leg,new THREE.BoxGeometry(.3,.18,.48),rubber,0,-.99,.1);
  legRig.push(leg);
 }
+
+// Visible equipment layers. These are separate meshes so loadout changes are
+// reflected on the survivor immediately, not only in the inventory or stats.
+const visualGear=new THREE.Group();survivor.add(visualGear);
+const jacketVisual=new THREE.Group();visualGear.add(jacketVisual);
+part(jacketVisual,new THREE.BoxGeometry(.66,.52,.39),mat(0x66705a),0,1.34,.025);
+part(jacketVisual,new THREE.BoxGeometry(.7,.16,.4),mat(0x303b31),0,1.12,.02);
+const armorPlate=part(jacketVisual,new THREE.BoxGeometry(.48,.3,.09),mat(0x7b806b),0,1.42,.235);
+const shoulderL=part(jacketVisual,new THREE.BoxGeometry(.22,.18,.3),mat(0x858a70),-.39,1.53,0);
+const shoulderR=part(jacketVisual,new THREE.BoxGeometry(.22,.18,.3),mat(0x858a70),.39,1.53,0);
+const backpackVisual=new THREE.Group();visualGear.add(backpackVisual);
+const packShell=part(backpackVisual,new THREE.BoxGeometry(.52,.68,.27),mat(0x59634e),0,1.34,-.43);
+part(backpackVisual,new THREE.BoxGeometry(.38,.24,.12),mat(0x887957),0,1.22,-.61);
+const packRoll=part(backpackVisual,new THREE.CylinderGeometry(.12,.12,.48,10),mat(0x74775f),0,1.73,-.43);packRoll.rotation.z=Math.PI/2;
+const helmetVisual=new THREE.Group();visualGear.add(helmetVisual);
+part(helmetVisual,new THREE.SphereGeometry(.285,16,10,0,Math.PI*2,0,Math.PI*.62),mat(0x64705c),0,2.17,.015);
+part(helmetVisual,new THREE.BoxGeometry(.5,.075,.12),mat(0x303b31),0,2.13,.18);
+part(helmetVisual,new THREE.BoxGeometry(.12,.08,.25),mat(0x9b8a62),.2,2.19,-.02);
+const capVisual=new THREE.Group();visualGear.add(capVisual);
+part(capVisual,new THREE.SphereGeometry(.27,14,8,0,Math.PI*2,0,Math.PI*.5),mat(0x343e35),0,2.19,.015);
+part(capVisual,new THREE.BoxGeometry(.32,.045,.22),mat(0x343e35),0,2.14,.19);
+const bootVisual=new THREE.Group();visualGear.add(bootVisual);
+const bootL=part(bootVisual,new THREE.BoxGeometry(.34,.2,.5),mat(0x292e29),-.2,.1,.12);
+const bootR=part(bootVisual,new THREE.BoxGeometry(.34,.2,.5),mat(0x292e29),.2,.1,.12);
+const trailL=part(bootVisual,new THREE.BoxGeometry(.36,.23,.54),mat(0x7a775e),-.2,.11,.13); 
+const trailR=part(bootVisual,new THREE.BoxGeometry(.36,.23,.54),mat(0x7a775e),.2,.11,.13);
+function applyVisibleGear(){
+ const outer=player.equipped.outerwear,back=player.equipped.backpack,feet=player.equipped.footwear,headGear=player.equipped.headgear;
+ jacketVisual.visible=outer==='reinforced_jacket';
+ armorPlate.visible=jacketVisual.visible;shoulderL.visible=jacketVisual.visible;shoulderR.visible=jacketVisual.visible;
+ backpackVisual.visible=back==='utility_pack';
+ packShell.scale.set(back==='utility_pack'?1.2:1,back==='utility_pack'?1.15:1,back==='utility_pack'?1.15:1);
+ helmetVisual.visible=headGear==='protective_helmet';capVisual.visible=headGear==='cloth_cap';
+ bootL.visible=feet==='work_boots';bootR.visible=feet==='work_boots';
+ trailL.visible=feet==='trail_boots';trailR.visible=feet==='trail_boots';
+}
 survivor.position.set(0,0,8);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({color:0x0a100d,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;survivor.add(shadow);
 const crates=[];for(const [x,z] of [[-17,9],[12,-8],[34,9]]){const g=new THREE.Group();g.position.set(x,0,z);const c=new THREE.Mesh(new THREE.BoxGeometry(1.25,.8,.9),mat(0x9b835e));c.position.y=.4;c.castShadow=true;g.add(c);const band=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.94),dark);band.position.y=.45;g.add(band);scene.add(g);crates.push({group:g,taken:false})}
@@ -158,7 +194,7 @@ function interact(){
  let best=null,bd=2.8;for(const c of crates){if(c.taken)continue;const d=distXZ(survivor.position,c.group.position);if(d<bd){best=c;bd=d}}if(best){best.taken=true;best.group.visible=false;player.supplies++;toast('SUPPLY CRATE SECURED');hud();return}if(player.supplies===3&&distXZ(survivor.position,beacon.position)<4){finish(true);return}toast('NOTHING WITHIN REACH')}
 function useMedical(){if(player.medkits<1){toast("NO MEDICAL SUPPLIES");return}if(player.health>=100){toast("CONDITION ALREADY STABLE");return}player.medkits--;player.health=Math.min(100,player.health+35);toast("MEDICAL SUPPLIES USED · CONDITION RESTORED");hud()}
 function finish(win){ended=true;active=false;document.exitPointerLock?.();$('hud').style.display='none';$('end').classList.remove('hidden');$('endEyebrow').textContent=win?'FIELD TEST COMPLETE':'FIELD TEST FAILED';$('endTitle').textContent=win?'EXTRACTED':'SIGNAL LOST';$('endDesc').textContent=win?'You recovered all three crates and reached extraction. The district is only the beginning.':'The district overwhelmed the run. Manage distance, stamina and your route.'}
-function start(){player.health=100;player.stamina=100;player.supplies=0;player.scrap=0;player.medkits=0;player.gearInventory=['field_jacket','standard_pack','work_boots','cloth_cap'];player.equipped={outerwear:'field_jacket',backpack:'standard_pack',footwear:'work_boots',headgear:'cloth_cap'};gearPickups.forEach(g=>{g.taken=false;g.group.visible=true});pickups.forEach(p=>{p.taken=false;p.group.visible=true});player.vy=0;player.onGround=true;survivor.position.set(0,0,8);crates.forEach(c=>{c.taken=false;c.group.visible=true});infected.forEach((z,i)=>{z.group.position.copy(z.home);z.state="patrol";z.alert=0;z.attack=0;});hud();$('start').classList.add('hidden');$('end').classList.add('hidden');$('hud').style.display='block';active=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
+function start(){player.health=100;player.stamina=100;player.supplies=0;player.scrap=0;player.medkits=0;player.gearInventory=['field_jacket','standard_pack','work_boots','cloth_cap'];player.equipped={outerwear:'field_jacket',backpack:'standard_pack',footwear:'work_boots',headgear:'cloth_cap'};applyVisibleGear();gearPickups.forEach(g=>{g.taken=false;g.group.visible=true});pickups.forEach(p=>{p.taken=false;p.group.visible=true});player.vy=0;player.onGround=true;survivor.position.set(0,0,8);crates.forEach(c=>{c.taken=false;c.group.visible=true});infected.forEach((z,i)=>{z.group.position.copy(z.home);z.state="patrol";z.alert=0;z.attack=0;});hud();$('start').classList.add('hidden');$('end').classList.add('hidden');$('hud').style.display='block';active=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
 function tNow(){return performance.now()/1000}
 function update(dt){const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.d||keys.arrowright)move.add(right);if(keys.a||keys.arrowleft)move.sub(right);const moving=move.lengthSq()>0;if(moving)move.normalize();const sprint=moving&&keys.shift&&player.stamina>1;const speed=sprint?7.2:4.2;const staminaGear=gearCatalog[player.equipped.footwear].stamina+gearCatalog[player.equipped.backpack].stamina;if(sprint)player.stamina=Math.max(0,player.stamina-27*(1-staminaGear)*dt);else player.stamina=Math.min(100,player.stamina+(17*(1+staminaGear))*dt);
 const nx=survivor.position.x+move.x*speed*dt,nz=survivor.position.z+move.z*speed*dt;if(!blocked(nx,survivor.position.z))survivor.position.x=nx;if(!blocked(survivor.position.x,nz))survivor.position.z=nz;if(moving)survivor.rotation.y=Math.atan2(move.x,move.z);const gait=moving?Math.sin(performance.now()*.012)*(sprint?0.9:0.55):0;for(let i=0;i<2;i++){legRig[i].rotation.x=(i===0?1:-1)*gait;armRig[i].rotation.x=(i===0?-1:1)*gait*.65;}
@@ -192,7 +228,7 @@ hud()}
 function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.04);last=t;if(active&&!ended){for(const p of pickups)if(!p.taken){p.group.rotation.y+=dt*.5;p.group.position.y=.15+Math.sin(t/500+p.phase)*.06}update(dt);toastTimer=Math.max(0,toastTimer-dt);if(!toastTimer)$('toast').style.opacity=0}renderer.render(scene,camera)}
 $('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);
 $('closeInventory').addEventListener('click',()=>toggleInventory(false));
-$('gearSlots').addEventListener('click',e=>{const id=e.target?.dataset?.gearId;if(!id||!player.gearInventory.includes(id))return;const item=gearCatalog[id];const slotKey={OUTERWEAR:'outerwear',BACKPACK:'backpack',FOOTWEAR:'footwear',HEADGEAR:'headgear'}[item.slot];player.equipped[slotKey]=id;toast(item.name+' EQUIPPED');renderInventory();});
+$('gearSlots').addEventListener('click',e=>{const id=e.target?.dataset?.gearId;if(!id||!player.gearInventory.includes(id))return;const item=gearCatalog[id];const slotKey={OUTERWEAR:'outerwear',BACKPACK:'backpack',FOOTWEAR:'footwear',HEADGEAR:'headgear'}[item.slot];player.equipped[slotKey]=id;applyVisibleGear();toast(item.name+' EQUIPPED');renderInventory();});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='i'&&active){e.preventDefault();toggleInventory();return}if(k==='escape'&&active&&!$('inventory').classList.contains('hidden')){toggleInventory(false);return}if(!$('inventory').classList.contains('hidden'))return;keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='e'&&active)interact();if(k==='q'&&active)useMedical();if(k===' '&&active&&player.onGround){player.vy=7;player.onGround=false}if(k==='escape')document.exitPointerLock?.()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&active){mouseDown=true;prevX=e.clientX;prevY=e.clientY}});addEventListener('mouseup',()=>mouseDown=false);addEventListener('mousemove',e=>{if(!active)return;if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0025;player.pitch=clamp(player.pitch-e.movementY*.0015,-.65,.35)}else if(mouseDown){player.yaw-=(e.clientX-prevX)*.006;player.pitch=clamp(player.pitch-(e.clientY-prevY)*.004,-.65,.35);prevX=e.clientX;prevY=e.clientY}});
