@@ -56,11 +56,11 @@ func _build_greybox_district() -> void:
     add_child(ruin)
     _add_static_box("RuinBase", Vector3(-18, 0.0, -18), Vector3(19, 0.45, 18), Color(0.31, 0.31, 0.29), ruin)
     for floor_index in range(3):
-        var y := 3.1 * float(floor_index) + 1.6
+        var y := 3.1 * float(floor_index + 1)
         _add_static_box("FloorSlab_%d" % floor_index, Vector3(-18, y, -18), Vector3(18, 0.35, 17), Color(0.38, 0.38, 0.35), ruin)
         for col_x in [-26.0, -18.0, -10.0]:
             for col_z in [-24.0, -12.0]:
-                _add_static_box("Column_%d_%d_%d" % [floor_index, int(col_x), int(col_z)], Vector3(col_x, y + 1.4, col_z), Vector3(0.65, 2.8, 0.65), Color(0.35, 0.35, 0.33), ruin)
+                _add_static_box("Column_%d_%d_%d" % [floor_index, int(col_x), int(col_z)], Vector3(col_x, y - 1.55, col_z), Vector3(0.65, 2.8, 0.65), Color(0.35, 0.35, 0.33), ruin)
     _add_static_box("BrokenWall_A", Vector3(-27.0, 1.6, -18.0), Vector3(0.45, 3.2, 11.0), Color(0.35, 0.34, 0.31), ruin)
     _add_static_box("BrokenWall_B", Vector3(-9.0, 1.6, -22.0), Vector3(0.45, 3.2, 9.0), Color(0.35, 0.34, 0.31), ruin)
     _add_static_box("Rubble_01", Vector3(-29.0, 0.35, -7.0), Vector3(3.8, 0.7, 2.4), Color(0.4, 0.38, 0.34), ruin)
