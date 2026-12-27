@@ -1,5 +1,5 @@
 ; AFTERFALL Godot client MVP
-; Godot 4.6 stable line. No third-party plugins required.
+; Godot 4.8 stable line. No third-party plugins required.
 config_version=5
 
 [application]
