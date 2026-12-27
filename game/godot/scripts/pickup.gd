@@ -5,7 +5,7 @@ class_name AfterfallPickup
 @export var display_name := "Supply cache"
 signal collected(pickup_id: String, kind: String)
 
-var collected := false
+var is_collected := false
 
 func _ready() -> void:
     collision_layer = 2
@@ -27,9 +27,9 @@ func _ready() -> void:
     add_child(visual)
 
 func interact(player: AfterfallPlayer) -> void:
-    if collected:
+    if is_collected:
         return
-    collected = true
+    is_collected = true
     player.collect_supply(pickup_kind)
     collected.emit(name, pickup_kind)
     queue_free()
