@@ -1,0 +1,296 @@
+{
+  "building/ashen-ruined-landmark": {
+    "modular": false,
+    "path": "models/architecture/ashen_ruined_landmark/scene.glb",
+    "source": "https://sketchfab.com/3d-models/59e07941bab64d86a59d2e5f48a31837"
+  },
+  "building/ashen-warehouse-interior": {
+    "modular": false,
+    "path": "models/architecture/ashen_warehouse_interior/scene.glb",
+    "source": "https://sketchfab.com/3d-models/60bb7416774b414bbeecd27552753619"
+  },
+  "building/briarfield-shop": {
+    "modular": false,
+    "path": "models/architecture/briarfield_shop/scene.glb",
+    "source": "https://sketchfab.com/3d-models/3ed9c268d44d40a8b91fc04351fdd606"
+  },
+  "car/debris-tire": {
+    "modular": false,
+    "path": "models/props/tire/scene.glb",
+    "source": "https://polyhaven.com/a/rusted_wheel_rim_01"
+  },
+  "car/sedan": {
+    "modular": false,
+    "path": "models/vehicles/sedan/scene.glb",
+    "source": "https://sketchfab.com/3d-models/abandoned-generic-sedan-1-game-ready-6a2169dafc254f399387a679305bb1bf"
+  },
+  "car/van": {
+    "modular": false,
+    "path": "models/vehicles/van/scene.glb",
+    "source": ""
+  },
+  "character/infected": {
+    "animation_map": {},
+    "modular": false,
+    "path": "models/characters/infected/scene.glb",
+    "source": "https://sketchfab.com/3d-models/free-low-poly-zombie-rigged-ca7e773f9d4848179be7b22263967913",
+    "yaw_degrees": 0.0
+  },
+  "character/survivor": {
+    "animation_map": {},
+    "modular": false,
+    "path": "models/characters/survivor/scene.glb",
+    "scalar_roughness_materials": [
+      "AF_Eye_Dielectric",
+      "AF_Hair_Dielectric",
+      "AF_Lash_Dielectric"
+    ],
+    "source": "https://www.cgtrader.com/free-3d-models/character/man/survival-character",
+    "yaw_degrees": 0.0
+  },
+  "city-industrial/building-a": {
+    "modular": false,
+    "path": "models/architecture/warehouse/scene.glb",
+    "source": "https://sketchfab.com/3d-models/abandoned-warehouse-698a34300af34095ac6593f348585daa"
+  },
+  "city-industrial/building-f": {
+    "modular": false,
+    "path": "models/architecture/industrial_block/scene.glb",
+    "source": "https://sketchfab.com/3d-models/abandoned-brick-building-4f5ce406ce4e42ee8c8713259818953e"
+  },
+  "city-industrial/building-n": {
+    "modular": false,
+    "path": "models/architecture/industrial_tower/scene.glb",
+    "source": "https://sketchfab.com/3d-models/old-apartment-building-a2a27bec2e364496b34ae399ee93cb67"
+  },
+  "city-suburban/building-type-a": {
+    "modular": false,
+    "path": "models/architecture/farmhouse/scene.glb",
+    "source": "https://sketchfab.com/3d-models/abandoned-farm-house-a7e2881bd0e143a6aa768c75eae6aae8"
+  },
+  "city-suburban/building-type-c": {
+    "modular": false,
+    "path": "models/architecture/farmhouse_02/scene.glb",
+    "source": ""
+  },
+  "city-suburban/building-type-f": {
+    "modular": false,
+    "path": "models/architecture/rural_ruin/scene.glb",
+    "source": "https://sketchfab.com/3d-models/abandoned-barn-e6ccf88437b04bfa87143ea9f62f83a8"
+  },
+  "city-suburban/building-type-j": {
+    "modular": false,
+    "path": "models/architecture/rural_house/scene.glb",
+    "source": ""
+  },
+  "city-suburban/fence-low": {
+    "modular": true,
+    "path": "models/architecture/fence/scene.glb",
+    "source": "https://polyhaven.com/a/modular_chainlink_fence"
+  },
+  "factory/catwalk-stairs": {
+    "modular": true,
+    "path": "models/architecture/stairs/scene.glb",
+    "source": ""
+  },
+  "factory/floor-large": {
+    "modular": true,
+    "path": "models/architecture/concrete_slab/scene.glb",
+    "source": ""
+  },
+  "food/ration": {
+    "modular": false,
+    "path": "models/props/field_ration/scene.glb",
+    "source": "https://polyhaven.com/a/long_life_food"
+  },
+  "nature/grass_leafsLarge": {
+    "modular": false,
+    "path": "models/vegetation/grass/scene.glb",
+    "source": "https://polyhaven.com/a/grass_medium_01"
+  },
+  "nature/plant_bushDetailed": {
+    "modular": false,
+    "path": "models/vegetation/scrub/scene.glb",
+    "source": "https://polyhaven.com/a/wild_rooibos_bush"
+  },
+  "nature/rock_largeA": {
+    "modular": false,
+    "path": "models/vegetation/rock_01/scene.glb",
+    "source": "https://polyhaven.com/a/rock_07"
+  },
+  "nature/rock_largeC": {
+    "modular": false,
+    "path": "models/vegetation/rock_02/scene.glb",
+    "source": "https://polyhaven.com/a/rock_09"
+  },
+  "nature/tree_oak_dark": {
+    "modular": false,
+    "path": "models/vegetation/tree_03/scene.glb",
+    "source": "https://sketchfab.com/3d-models/spruce-trees-43b4157fe30245a88e07141ad39bec27"
+  },
+  "nature/tree_pineTallA_detailed": {
+    "modular": false,
+    "path": "models/vegetation/pine_01/scene.glb",
+    "source": "https://sketchfab.com/3d-models/spruce-trees-43b4157fe30245a88e07141ad39bec27"
+  },
+  "nature/tree_pineTallC_detailed": {
+    "modular": false,
+    "path": "models/vegetation/pine_02/scene.glb",
+    "source": "https://sketchfab.com/3d-models/spruce-trees-43b4157fe30245a88e07141ad39bec27"
+  },
+  "props/shipping-container": {
+    "modular": false,
+    "path": "models/props/shipping_container/scene.glb",
+    "source": "https://sketchfab.com/3d-models/post-apocalyptic-shipping-container-fa3e0b6d1b5d4756827ef06fd2c8516d"
+  },
+  "retro-urban/detail-barrier-strong-damaged": {
+    "modular": false,
+    "path": "models/props/road_barrier/scene.glb",
+    "source": "https://polyhaven.com/a/concrete_road_barrier"
+  },
+  "retro-urban/detail-dumpster-closed": {
+    "modular": false,
+    "path": "models/props/dumpster/scene.glb",
+    "source": ""
+  },
+  "retro-urban/detail-light-single": {
+    "modular": false,
+    "path": "models/props/street_lamp/scene.glb",
+    "source": "https://polyhaven.com/a/street_lamp_01"
+  },
+  "retro-urban/pallet": {
+    "modular": false,
+    "path": "models/props/scrap_wood/scene.glb",
+    "source": ""
+  },
+  "retro-urban/planks": {
+    "modular": false,
+    "path": "models/props/scrap_wood/scene.glb",
+    "source": ""
+  },
+  "retro-urban/tree-pine-large": {
+    "modular": false,
+    "path": "models/vegetation/pine_01/scene.glb",
+    "source": "https://sketchfab.com/3d-models/spruce-trees-43b4157fe30245a88e07141ad39bec27"
+  },
+  "retro-urban/tree-shrub": {
+    "modular": false,
+    "path": "models/vegetation/scrub/scene.glb",
+    "source": "https://polyhaven.com/a/wild_rooibos_bush"
+  },
+  "retro-urban/truck-grey": {
+    "modular": false,
+    "path": "models/vehicles/truck/scene.glb",
+    "source": "https://sketchfab.com/3d-models/truck-old-one-3c15fa1056164a539dbc3332933d52c3"
+  },
+  "retro-urban/wall-a-flat": {
+    "modular": true,
+    "path": "models/architecture/concrete_wall/scene.glb",
+    "source": ""
+  },
+  "retro-urban/wall-a-flat-window": {
+    "modular": true,
+    "path": "models/architecture/window_wall/scene.glb",
+    "source": ""
+  },
+  "retro-urban/wall-b-column": {
+    "modular": true,
+    "path": "models/architecture/concrete_column/scene.glb",
+    "source": ""
+  },
+  "retro-urban/wall-broken-type-a": {
+    "modular": true,
+    "path": "models/architecture/broken_wall/scene.glb",
+    "source": ""
+  },
+  "survival/barrel": {
+    "modular": false,
+    "path": "models/props/barrel/scene.glb",
+    "source": "https://polyhaven.com/a/barrel_03"
+  },
+  "survival/bedroll": {
+    "modular": false,
+    "path": "models/props/bedroll/scene.glb",
+    "source": ""
+  },
+  "survival/bottle-large": {
+    "modular": false,
+    "path": "models/props/water_bottle/scene.glb",
+    "source": "https://polyhaven.com/a/plastic_bottle_gallon"
+  },
+  "survival/box-large": {
+    "modular": false,
+    "path": "models/props/loot_crate/scene.glb",
+    "source": "https://polyhaven.com/a/old_military_crate"
+  },
+  "survival/campfire-pit": {
+    "modular": false,
+    "path": "models/props/firepit/scene.glb",
+    "source": ""
+  },
+  "survival/floor-old": {
+    "modular": true,
+    "path": "models/architecture/shelter_floor/scene.glb",
+    "source": ""
+  },
+  "survival/resource-planks": {
+    "modular": false,
+    "path": "models/props/scrap_wood/scene.glb",
+    "source": ""
+  },
+  "survival/resource-stone": {
+    "modular": false,
+    "path": "models/vegetation/rock_01/scene.glb",
+    "source": "https://polyhaven.com/a/rock_07"
+  },
+  "survival/resource-wood": {
+    "modular": false,
+    "path": "models/props/firewood/scene.glb",
+    "source": ""
+  },
+  "survival/structure-metal-roof": {
+    "modular": true,
+    "path": "models/architecture/corrugated_roof/scene.glb",
+    "source": ""
+  },
+  "survival/structure-metal-wall": {
+    "modular": true,
+    "path": "models/architecture/corrugated_wall/scene.glb",
+    "source": ""
+  },
+  "survival/tent-canvas": {
+    "modular": false,
+    "path": "models/props/tent/scene.glb",
+    "source": ""
+  },
+  "survival/workbench": {
+    "modular": false,
+    "path": "models/props/workbench/scene.glb",
+    "source": ""
+  },
+  "utility/portable_generator": {
+    "modular": false,
+    "path": "models/props/portable_generator/scene.gltf",
+    "source": "https://polyhaven.com/a/portable_generator"
+  },
+  "utility/power_box_01": {
+    "modular": false,
+    "path": "models/props/power_box_01/scene.gltf",
+    "source": "https://polyhaven.com/a/power_box_01"
+  },
+  "utility/utility_box_01": {
+    "modular": false,
+    "path": "models/props/utility_box_01/scene.gltf",
+    "source": "https://polyhaven.com/a/utility_box_01"
+  },
+  "utility/utility_box_02": {
+    "modular": false,
+    "path": "models/props/utility_box_02/scene.gltf",
+    "source": "https://polyhaven.com/a/utility_box_02"
+  },
+  "utility/water_manhole_cover": {
+    "modular": false,
+    "path": "models/props/water_manhole_cover/scene.gltf",
+    "source": "https://polyhaven.com/a/water_manhole_cover"
+  }
+}
