@@ -8,18 +8,31 @@ import numpy as np
 from PIL import Image
 import tifffile
 
-from convert_wasteland import GRID, convert
+from convert_wasteland import GRID, convert, find_file
 
 
 class TerrainConversionTests(unittest.TestCase):
+    def test_download_name_variants(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("Height Map.tif", "Height+Map.tif", "Height%20Map.tif"):
+                p = root / name
+                p.touch()
+                self.assertEqual(find_file(root, {"height map.tif"}), p)
+                p.unlink()
+            (root / "Height Map.tif").touch()
+            (root / "Height+Map.tif").touch()
+            with self.assertRaises(ValueError):
+                find_file(root, {"height map.tif"})
+
     def test_float_tiff_and_repeat_install(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             src = root / "input"
             src.mkdir()
             height = np.linspace(0, 1, 64 * 64, dtype=np.float32).reshape((64, 64))
-            tifffile.imwrite(src / "Hieght Map.tif", height)
-            tifffile.imwrite(src / "Base Color.tif", np.stack([height, 1-height, height*0.5], axis=-1), photometric="rgb")
+            tifffile.imwrite(src / "Hieght+Map.tif", height)
+            tifffile.imwrite(src / "Base+Color.tif", np.stack([height, 1-height, height*0.5], axis=-1), photometric="rgb")
             originals = {p.name: p.read_bytes() for p in src.iterdir()}
             output = root / "installed"
             convert(src, output, 2048, 24)

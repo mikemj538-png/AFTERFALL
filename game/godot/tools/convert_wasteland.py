@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+from urllib.parse import unquote_plus
 
 import numpy as np
 from PIL import Image
@@ -14,7 +15,13 @@ GRID = 513
 
 
 def find_file(folder, names):
-    choices = [f for f in folder.rglob("*") if f.is_file() and f.name.casefold() in names]
+    # CGTrader can save URL-encoded names such as Hieght+Map.tif.
+    # Normalize names for matching only; do not rename source files.
+    def normalized(name):
+        return " ".join(unquote_plus(name).casefold().split())
+
+    accepted = {normalized(name) for name in names}
+    choices = sorted(f for f in folder.rglob("*") if f.is_file() and normalized(f.name) in accepted)
     if len(choices) != 1:
         raise ValueError(f"Expected exactly one of {sorted(names)} in {folder}, found {choices}")
     return choices[0]
