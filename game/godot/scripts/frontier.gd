@@ -4,6 +4,49 @@ class_name AfterfallFrontier
 const ART = preload("res://scripts/art.gd")
 const HALF := 300.0
 const STEP := 4.0
+const WASTELAND_PATH := "res://public/assets/textures/wasteland/"
+const SOURCE_GRID := 513
+static var _source_checked := false
+static var _source_height := PackedByteArray()
+static var _source_range := 24.0
+static var _terrain_id := "starter"
+
+# Local, licensed, preprocessed TIFF elevation. No imported map is required
+# for the original MVP; a damaged or incomplete package is never used.
+static func has_imported_terrain() -> bool:
+    if not _source_checked:
+        _source_checked = true
+        if FileAccess.file_exists(WASTELAND_PATH + "terrain.json"):
+            var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(WASTELAND_PATH + "terrain.json"))
+            if info is Dictionary and int(info.get("version",0)) == 1 and int(info.get("grid",0)) == SOURCE_GRID and int(info.get("world_size_m",0)) == 600:
+                var elevation := float(info.get("height_range_m", 0))
+                var data := FileAccess.get_file_as_bytes(WASTELAND_PATH + "height.u16")
+                if elevation >= 12.0 and elevation <= 30.0 and data.size() == SOURCE_GRID * SOURCE_GRID * 2 and ResourceLoader.exists(WASTELAND_PATH + "base_color.jpg"):
+                    _source_height = data
+                    _source_range = elevation
+                    _terrain_id = FileAccess.get_file_as_string(WASTELAND_PATH + "terrain.json").sha256_text()
+                    print("AFTERFALL: imported wasteland heightfield active")
+            if _source_height.is_empty():
+                push_warning("Local wasteland terrain incomplete or invalid; keeping original terrain.")
+    return not _source_height.is_empty()
+
+static func terrain_id() -> String:
+    has_imported_terrain()
+    return _terrain_id
+
+static func source_height_at(x: float, z: float) -> float:
+    var uv := (Vector2(x,z) + Vector2.ONE * HALF) / (HALF * 2.0)
+    var p := uv.clamp(Vector2.ZERO,Vector2.ONE) * float(SOURCE_GRID - 1)
+    var x0 := int(floor(p.x))
+    var z0 := int(floor(p.y))
+    var x1 := mini(x0+1,SOURCE_GRID-1)
+    var z1 := mini(z0+1,SOURCE_GRID-1)
+    var a := float(_source_height.decode_u16((z0*SOURCE_GRID+x0)*2))
+    var b := float(_source_height.decode_u16((z0*SOURCE_GRID+x1)*2))
+    var c := float(_source_height.decode_u16((z1*SOURCE_GRID+x0)*2))
+    var d := float(_source_height.decode_u16((z1*SOURCE_GRID+x1)*2))
+    return lerpf(lerpf(a,b,p.x-x0),lerpf(c,d,p.x-x0),p.y-z0) / 65535.0 * _source_range
+
 const ASH := Color(0.76, 0.79, 0.73)
 const METAL := Color(0.69, 0.73, 0.68)
 const URBAN := "retro-urban/"
@@ -44,6 +87,8 @@ static func height_at(x: float, z: float) -> float:
     var p := Vector2(x,z)
     var hills := 8.0 + sin(x * 0.019 + z * 0.006) * 7.5 + cos(z * 0.024 - x * 0.007) * 5.5
     hills += sin(x * 0.048 + z * 0.035) * 2.0 + cos(z * 0.062 - x * 0.025) * 1.4
+    if has_imported_terrain():
+        hills = source_height_at(x,z)
     # Preserve the old flat district. Smooth transitions around roads and sites.
     var core_dist := maxf(absf(x) - 61.0, absf(z + 10.0) - 67.0)
     var mask := smoothstep(0.0, 36.0, core_dist)
@@ -54,7 +99,7 @@ static func height_at(x: float, z: float) -> float:
         mask *= smoothstep(27.0, 65.0, p.distance_to(location[1]))
     # Outer ridge hides the far edge naturally behind the atmospheric haze.
     var ridge := smoothstep(263.0, HALF, maxf(absf(x), absf(z))) * 12.0
-    return hills * mask + ridge
+    return hills * mask + ridge if not has_imported_terrain() else hills * mask
 
 static func nearest_location(p: Vector2) -> String:
     var closest := ""
@@ -67,16 +112,52 @@ static func nearest_location(p: Vector2) -> String:
     return closest if not closest.is_empty() else "The Backcountry"
 
 func _terrain() -> void:
-    var columns := int(HALF * 2 / STEP) + 1
+    var material: Material
+    var maps := {}
+    var complete := true
+    for layer in ["asphalt", "dirt", "mud", "dead_grass"]:
+        for channel in ["albedo", "normal_gl", "roughness"]:
+            var tex := ART.texture("textures/%s/%s.jpg" % [layer, channel])
+            maps[layer + "_" + channel] = tex
+            complete = complete and tex != null
+    if complete and DisplayServer.get_name() != "headless":
+        var terrain_material := ShaderMaterial.new()
+        terrain_material.shader = load("res://shaders/terrain.gdshader") as Shader
+        for key in maps:
+            terrain_material.set_shader_parameter(key, maps[key])
+        if has_imported_terrain():
+            terrain_material.set_shader_parameter("use_wasteland", true)
+            terrain_material.set_shader_parameter("wasteland_albedo", load(WASTELAND_PATH + "base_color.jpg"))
+        material = terrain_material
+    else:
+        # Neutral diagnostic geometry; do not pretend this is finished art.
+        var fallback := StandardMaterial3D.new()
+        fallback.albedo_color = Color(0.29, 0.29, 0.29)
+        fallback.roughness = 0.92
+        material = fallback
+        if not complete:
+            ART.report_missing("terrain", "install all four PBR texture sets")
+            ART._label(self, "terrain PBR maps", Vector3(0, 1, 42))
+    # 36 100m chunks, identical edge samples and collision. Original gameplay
+    # coordinates and road/shelter grading remain unchanged.
+    for cz in range(6):
+        for cx in range(6):
+            _terrain_chunk(Vector2(-HALF + cx * 100.0, -HALF + cz * 100.0), 25, material)
+    for side in [-HALF, HALF]:
+        ART.box_collision(self,Vector3(side,16,0),Vector3(0.5,60, HALF*2))
+        ART.box_collision(self,Vector3(0,16,side),Vector3(HALF*2,60,0.5))
+
+func _terrain_chunk(origin: Vector2, cells: int, material: Material) -> void:
+    var columns := cells + 1
     var v := PackedVector3Array()
     var normals := PackedVector3Array()
     var uv := PackedVector2Array()
     var tangents := PackedFloat32Array()
     var idx := PackedInt32Array()
     for iz in range(columns):
-        var z := -HALF + iz * STEP
+        var z := origin.y + iz * STEP
         for ix in range(columns):
-            var x := -HALF + ix * STEP
+            var x := origin.x + ix * STEP
             var h := height_at(x,z)
             v.append(Vector3(x,h,z))
             var dx := (height_at(x+0.8,z)-height_at(x-0.8,z))/1.6
@@ -97,45 +178,19 @@ func _terrain() -> void:
     arrays[Mesh.ARRAY_INDEX] = idx
     var terrain_mesh := ArrayMesh.new()
     terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-    var material: Material
-    var maps := {}
-    var complete := true
-    for layer in ["asphalt", "dirt", "mud", "dead_grass"]:
-        for channel in ["albedo", "normal_gl", "roughness"]:
-            var tex := ART.texture("textures/%s/%s.jpg" % [layer, channel])
-            maps[layer + "_" + channel] = tex
-            complete = complete and tex != null
-    if complete and DisplayServer.get_name() != "headless":
-        var terrain_material := ShaderMaterial.new()
-        terrain_material.shader = load("res://shaders/terrain.gdshader") as Shader
-        for key in maps:
-            terrain_material.set_shader_parameter(key, maps[key])
-        material = terrain_material
-    else:
-        # Neutral diagnostic geometry; do not pretend this is finished art.
-        var fallback := StandardMaterial3D.new()
-        fallback.albedo_color = Color(0.29, 0.29, 0.29)
-        fallback.roughness = 0.92
-        material = fallback
-        if not complete:
-            ART.report_missing("terrain", "install all four PBR texture sets")
-            ART._label(self, "terrain PBR maps", Vector3(0, 1, 42))
     var ground := MeshInstance3D.new()
-    ground.name = "FrontierTerrain"
+    ground.name = "FrontierTerrain_%d_%d" % [int(origin.x),int(origin.y)]
     ground.mesh = terrain_mesh
     ground.material_override = material
     add_child(ground)
     var body := StaticBody3D.new()
-    body.name = "TerrainCollision"
+    body.name = "TerrainCollision_%d_%d" % [int(origin.x),int(origin.y)]
     body.collision_layer = ART.WORLD_LAYER
     body.collision_mask = 0
     var shape := CollisionShape3D.new()
     shape.shape = terrain_mesh.create_trimesh_shape()
     body.add_child(shape)
     add_child(body)
-    for side in [-HALF, HALF]:
-        ART.box_collision(self,Vector3(side,16,0),Vector3(0.5,60, HALF*2))
-        ART.box_collision(self,Vector3(0,16,side),Vector3(HALF*2,60,0.5))
 
 func _road_details() -> void:
     # Road surfaces are handled by the terrain shader.

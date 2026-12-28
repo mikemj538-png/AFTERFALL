@@ -34,6 +34,18 @@ func _run() -> void:
     await frames(65)
     player = game.player
     check(player.is_on_floor() and absf(player.global_position.y) < 0.15, "Spawn settles on continuous terrain")
+    var frontier: Node3D = game.get_node("AshenDistrict/Frontier")
+    check(frontier.find_children("FrontierTerrain_*","MeshInstance3D",false,false).size() == 36, "World uses 36 independently culled terrain chunks")
+    var terrain_on := AfterfallFrontier.has_imported_terrain()
+    check(terrain_on == (AfterfallFrontier.terrain_id() != "starter"), "Terrain identity matches active local pack")
+    if terrain_on:
+        check(AfterfallFrontier.source_height_at(-300,-300) >= 0.0 and AfterfallFrontier.source_height_at(300,300) <= 30.0, "Source heightfield corner samples within configured elevation range")
+        check(absf(AfterfallFrontier.height_at(0,17)) < 0.001 and absf(AfterfallFrontier.height_at(-160,80)) < 0.001, "Imported terrain preserves district and village ground elevations")
+    for edge in [Vector2(100,-100),Vector2(-100,100),Vector2(0,100)]:
+        var cast := PhysicsRayQueryParameters3D.create(Vector3(edge.x,70,edge.y),Vector3(edge.x,-10,edge.y),AfterfallArt.WORLD_LAYER)
+        var hit: Dictionary = frontier.get_world_3d().direct_space_state.intersect_ray(cast)
+        check(not hit.is_empty(), "Continuous terrain collision at chunk seam " + str(edge))
+
     check(player.spring_arm.collision_mask == AfterfallArt.WORLD_LAYER and player.spring_arm.shape != null, "Camera sweeps world geometry, excluding actors")
     check(AfterfallArt.slots().has("character/survivor") and AfterfallArt.slots().has("retro-urban/wall-a-flat"), "Realistic asset slot registry loaded")
     check(game.get_node("AshenDistrict").find_children("*", "MeshInstance3D", true, false).size() > 100, "Environment has imported meshes or explicit diagnostic geometry")

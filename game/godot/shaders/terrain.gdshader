@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 varying vec3 world_pos;
+uniform bool use_wasteland = false;
+uniform sampler2D wasteland_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D asphalt_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_normal_gl : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -50,6 +52,12 @@ void fragment() {
     vec2 u = p*0.33;
     ALBEDO = texture(asphalt_albedo,u).rgb*w.x + texture(dirt_albedo,u).rgb*w.y
            + texture(mud_albedo,u).rgb*w.z + texture(dead_grass_albedo,u).rgb*w.w;
+    if (use_wasteland) {
+        vec3 macro_color = texture(wasteland_albedo, clamp((p + vec2(300.0)) / 600.0, vec2(0.0), vec2(1.0))).rgb;
+        // Source macro color on natural land; retain authored roads and PBR detail.
+        float natural = (1.0-asphalt)*(1.0-shoulder);
+        ALBEDO = mix(ALBEDO, macro_color * mix(vec3(0.8), ALBEDO, 0.30), natural*0.78);
+    }
     NORMAL_MAP = texture(asphalt_normal_gl,u).rgb*w.x + texture(dirt_normal_gl,u).rgb*w.y
                + texture(mud_normal_gl,u).rgb*w.z + texture(dead_grass_normal_gl,u).rgb*w.w;
     NORMAL_MAP_DEPTH = 0.85;

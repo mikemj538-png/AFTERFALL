@@ -288,3 +288,19 @@ idle, walk, sprint, crouch, jump, fall and die; the infected includes idle, walk
 attack-melee-right and die. Original high-detail survivor geometry is preserved
 to avoid damaging skin weights; further optimization and visual animation
 polish may be needed on lower-end hardware.
+
+## Optional: AL-Studios Large Scale wasteland terrain
+
+The supplied [CGTrader listing #4062305](https://www.cgtrader.com/free-3d-models/exterior/cityscape/large-scale-wasteland-terrain) offers 8K TIFF maps under its Royalty Free License (no AI). Keep all original and converted asset files local and retain the author's license. Conversion is deterministic image processing on your own computer, not AI generation. The listing does not specify a physical height or width; this first integration deliberately fits the existing 600 m playable world and uses a configurable 24 m elevation range, keeping seven settlements and roads graded for existing gameplay. This is not a 4 km expansion yet.
+
+Close Godot first. In PowerShell:
+
+```powershell
+cd D:\AFTERFALL-Godot
+git pull --ff-only
+powershell -NoProfile -ExecutionPolicy Bypass -File .\game\godot\install-wasteland-terrain.ps1 -Source 'D:\terrrain'
+```
+
+Python 3.10+ is required, and first-time setup installs NumPy, Pillow, tifffile and imagecodecs in an ignored local virtual environment. Put the unpacked original Height/Hieght Map.tif and Base Color.tif in the source folder (nested subfolders are supported). No need to upload or read the 768 MB normal/darker-color maps. The published normal is world-space, so the mesh uses elevation-derived normals and existing tangent-space PBR detail. Keep enough free disk space for TIFF decoding (several GB recommended).
+
+The converter validates dimensions, converts height to 513 x 513 little-endian U16 and 16-bit PNG, writes a 4K base-color JPEG (or use `-ColorSize 2048`), and writes provenance/scale metadata. Original TIFFs are never modified. Reopen Godot and let it import the JPEG. Install the CC0 terrain material package too if necessary. The 36 100 m terrain chunks share edge samples, each has matching collision, and the imported color uses the existing PBR terrain shader. The current low triangle count does not require distance LOD yet. If absent or invalid, the earlier terrain continues to load. To reinstall or revert, close Godot and move `game/godot/public/assets/textures/wasteland` outside the project (back it up). The runtime loads the converted pack only when all required files are available. Saved player and camp height re-ground when changing packs. Physical placement and appearance of the actual downloaded terrain remain subject to review on the user's PC.

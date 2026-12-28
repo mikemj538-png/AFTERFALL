@@ -50,6 +50,14 @@ func _ready() -> void:
     district = AfterfallDistrict.new()
     district.name = "AshenDistrict"
     add_child(district)
+    # When changing terrain packs, re-ground only the existing saved positions.
+    # Preserve horizontal coordinates, inventory, quest, and camp state.
+    if String(save_data.get("terrain_id","starter")) != AfterfallFrontier.terrain_id():
+        var restored: Variant = save_data.get("position",null)
+        if restored is Array and restored.size() == 3:
+            restored[1] = AfterfallFrontier.height_at(float(restored[0]),float(restored[2])) + 0.1
+        if camp_position is Vector3:
+            camp_position.y = AfterfallFrontier.height_at(camp_position.x,camp_position.z)
     _build_player()
     _build_infected()
     _build_pickups()
@@ -437,6 +445,7 @@ func _save_progress() -> void:
     if player == null:
         return
     AfterfallSaveManager.save_run({
+        "terrain_id": AfterfallFrontier.terrain_id(),
         "position": [player.global_position.x, player.global_position.y, player.global_position.z],
         "health": player.health,
         "stamina": player.stamina,

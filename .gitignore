@@ -42,3 +42,6 @@ game/godot/public/assets/textures/**
 game/godot/public/assets/hdri/**
 !game/godot/public/assets/hdri/**/
 !game/godot/public/assets/hdri/**/README.md
+
+# Local TIFF conversion dependencies
+game/godot/.terrain-venv/
