@@ -108,3 +108,13 @@ Frosted panels use a small screen-texture blur shader with 58% charcoal
 tint. The equipment/ammo display is modular and hidden until supplied by
 a real equipment system. No weapon, ammo or bleeding gameplay is added
 or simulated by this presentation-only change.
+
+## New terrain world
+
+The optional imported AL-Studios wasteland terrain now opens a separate 4 × 4 km playable map automatically. If the converted heightfield and base color are already installed, pull the project and run F5; no new conversion is needed. The new map retains the existing player, survival controller, infected AI and HUD, relocates the seven sites, routes roads based on terrain relief and keeps a separate save. See `ASSET_PIPELINE.md` for the installer, original map fallback and licensing notes.
+
+Headless checks with an installed test terrain and isolated user-data path:
+```bash
+XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script res://scripts/test_wasteland.gd
+XDG_DATA_HOME=$(mktemp -d) godot --headless --path . --script res://scripts/test_gameplay.gd -- --legacy-world
+```

@@ -8,6 +8,7 @@ const TACTICAL_HUD_SCRIPT = preload("res://scripts/tactical_hud.gd")
 
 var player: AfterfallPlayer
 var district: AfterfallDistrict
+var world_plan: AfterfallWorldPlan
 var world_map: AfterfallFrontierMap
 var notice_label: Label
 var explored: Array = []
@@ -47,17 +48,19 @@ func _ready() -> void:
     var camp: Variant = save_data.get("camp_position",null)
     if camp is Array and camp.size() == 3:
         camp_position = Vector3(float(camp[0]),float(camp[1]),float(camp[2]))
-    district = AfterfallDistrict.new()
+    district = AfterfallWasteland.new() if AfterfallWorldPlan.enabled() else AfterfallDistrict.new()
     district.name = "AshenDistrict"
     add_child(district)
+    if district is AfterfallWasteland:
+        world_plan = (district as AfterfallWasteland).plan
     # When changing terrain packs, re-ground only the existing saved positions.
     # Preserve horizontal coordinates, inventory, quest, and camp state.
-    if String(save_data.get("terrain_id","starter")) != AfterfallFrontier.terrain_id():
+    if not save_data.is_empty() and String(save_data.get("terrain_id","starter")) != _terrain_id():
         var restored: Variant = save_data.get("position",null)
         if restored is Array and restored.size() == 3:
-            restored[1] = AfterfallFrontier.height_at(float(restored[0]),float(restored[2])) + 0.1
+            restored[1] = _ground_height(float(restored[0]),float(restored[2])) + 0.1
         if camp_position is Vector3:
-            camp_position.y = AfterfallFrontier.height_at(camp_position.x,camp_position.z)
+            camp_position.y = _ground_height(camp_position.x,camp_position.z)
     _build_player()
     _build_infected()
     _build_pickups()
@@ -72,7 +75,7 @@ func _ready() -> void:
 func _build_player() -> void:
     player = PLAYER_SCRIPT.new()
     player.name = "Survivor"
-    player.position = Vector3(0, 1.0, 17.0)
+    player.position = _spawn_position()
     player.stats_changed.connect(_refresh_hud)
     player.inventory_changed.connect(_refresh_inventory)
     player.interact_requested.connect(_on_interact_requested)
@@ -80,6 +83,9 @@ func _build_player() -> void:
     player.camp_requested.connect(func(): _camp_request = true)
     player.rest_requested.connect(func(): _rest_request = true)
     add_child(player)
+    if world_plan != null:
+        var camera := player.find_children("*","Camera3D",true,false)[0] as Camera3D
+        camera.far = 2600.0
     if not save_data.is_empty():
         player.health = clampf(float(save_data.get("health", 100.0)), 0.0, 100.0)
         player.stamina = clampf(float(save_data.get("stamina", 100.0)), 0.0, 100.0)
@@ -97,6 +103,18 @@ func _build_player() -> void:
     player.stats_changed.emit()
     player.inventory_changed.emit()
 
+func _terrain_id() -> String:
+    return "wasteland-v2:"+AfterfallFrontier.terrain_id() if world_plan != null else AfterfallFrontier.terrain_id()
+
+func _ground_height(x: float,z: float) -> float:
+    return world_plan.height_at(x,z) if world_plan != null else AfterfallFrontier.height_at(x,z)
+
+func _world_half() -> float:
+    return AfterfallWorldPlan.HALF if world_plan != null else AfterfallFrontier.HALF
+
+func _spawn_position() -> Vector3:
+    return world_plan.position(world_plan.spawn,0.8) if world_plan != null else Vector3(0,1,17)
+
 func _build_infected() -> void:
     var positions := [Vector3(-9,1,-2),Vector3(11,1,-17),Vector3(-31,1,-22),Vector3(17,1,-42),
         Vector3(-7,1,-198),Vector3(15,1,-188),Vector3(-17,1,-220),
@@ -105,11 +123,18 @@ func _build_infected() -> void:
         Vector3(-147,1,84),Vector3(-178,1,79),Vector3(-161,1,95),
         Vector3(151,1,90),Vector3(174,1,73),Vector3(165,1,102),
         Vector3(8,1,201),Vector3(-7,1,224),Vector3(20,1,224)]
+    if world_plan != null:
+        positions.clear()
+        for site in world_plan.locations:
+            var center: Vector2 = site[1]
+            for offset in [Vector2(-19,-39),Vector2(20,7),Vector2(36,35)]:
+                var p: Vector2 = center + offset
+                positions.append(Vector3(p.x,1,p.y))
     for i in range(positions.size()):
         var infected: AfterfallInfected = INFECTED_SCRIPT.new()
         infected.name = "Infected_%02d" % (i + 1)
         infected.position = positions[i]
-        infected.position.y += AfterfallFrontier.height_at(infected.position.x,infected.position.z)
+        infected.position.y += _ground_height(infected.position.x,infected.position.z)
         infected.move_speed = 2.05 + (i % 3) * 0.16
         infected.wander_radius = 1.2 if i < 4 else 4.0
         infected.target = player
@@ -117,6 +142,9 @@ func _build_infected() -> void:
         add_child(infected)
 
 func _build_pickups() -> void:
+    if world_plan != null:
+        _build_wasteland_pickups()
+        return
     _spawn_pickup("SupplyCache_01", Vector3(6, 0.3, 5), "supply", "Medical crate")
     _spawn_pickup("SupplyCache_02", Vector3(-21, 0.3, -10), "supply", "Field supplies")
     _spawn_pickup("SupplyCache_03", Vector3(18, 0.3, -31), "supply", "Ration cache")
@@ -142,6 +170,22 @@ func _build_pickups() -> void:
     _spawn_pickup("StartWater",Vector3(-9,0.3,23),"water","Water bottle")
     _spawn_pickup("StartWood",Vector3(-11,0.3,25),"wood","Salvaged wood")
 
+func _build_wasteland_pickups() -> void:
+    for i in range(3):
+        var site: Array = world_plan.locations[[0,4,3][i]]
+        var p: Vector2 = site[1]+Vector2(-8,-24)
+        _spawn_pickup("SupplyCache_%02d"%[i+1],world_plan.position(p,0.3),"supply","Recovery cache")
+    var start: Vector2 = world_plan.locations[0][1]
+    _spawn_pickup("Medical_01",world_plan.position(start+Vector2(7,24),0.3),"medical","Medical supplies")
+    _spawn_pickup("Scrap_01",world_plan.position(start+Vector2(-7,24),0.3),"scrap","Scrap")
+    var kinds := ["food","water","wood","wood","scrap"]
+    var labels := ["Field ration","Water bottle","Salvaged wood","Salvaged wood","Metal scrap"]
+    var offsets := [Vector2(-8,11),Vector2(-8,14),Vector2(8,16),Vector2(8,20),Vector2(10,23)]
+    for site_index in range(7):
+        var site: Array = world_plan.locations[site_index]
+        for i in range(5):
+            _spawn_pickup("Wasteland_%d_%d"%[site_index,i],world_plan.position(site[1]+offsets[i],0.3),kinds[i],labels[i])
+
 func _spawn_pickup(node_name: String, pos: Vector3, kind: String, title: String) -> void:
     if collected_pickup_ids.has(node_name):
         return
@@ -156,7 +200,7 @@ func _spawn_pickup(node_name: String, pos: Vector3, kind: String, title: String)
 func _build_extraction() -> void:
     extraction_zone = Area3D.new()
     extraction_zone.name = "ExtractionZone"
-    extraction_zone.position = Vector3(0, 0.5, -55)
+    extraction_zone.position = world_plan.position(world_plan.extraction,0.5) if world_plan != null else Vector3(0,0.5,-55)
     extraction_zone.collision_layer = 0
     extraction_zone.collision_mask = 1
     var shape := CollisionShape3D.new()
@@ -273,6 +317,7 @@ func _build_hud() -> void:
     notice.visible = false
 
     world_map = AfterfallFrontierMap.new()
+    world_map.plan = world_plan
     ui.add_child(world_map)
     world_map.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
     world_map.offset_left = -350
@@ -401,11 +446,11 @@ func _validate_restored_position() -> void:
     query.transform = Transform3D(Basis.IDENTITY, pos + Vector3.UP * 1.04)
     query.collision_mask = AfterfallArt.WORLD_LAYER
     query.exclude = [player.get_rid()]
-    if not pos.is_finite() or absf(pos.x) > AfterfallFrontier.HALF-1.0 or absf(pos.z) > AfterfallFrontier.HALF-1.0 or pos.y < -12.0 or pos.y > 65.0:
-        player.global_position = Vector3(0, 1, 17)
+    if not pos.is_finite() or absf(pos.x) > _world_half()-1.0 or absf(pos.z) > _world_half()-1.0 or pos.y < -12.0 or pos.y > (340.0 if world_plan != null else 65.0):
+        player.global_position = _spawn_position()
         player.velocity = Vector3.ZERO
     elif not player.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
-        player.global_position = Vector3(0, 1, 17)
+        player.global_position = _spawn_position()
         player.velocity = Vector3.ZERO
 
 func _reachable_pickups() -> Array:
@@ -445,7 +490,7 @@ func _save_progress() -> void:
     if player == null:
         return
     AfterfallSaveManager.save_run({
-        "terrain_id": AfterfallFrontier.terrain_id(),
+        "terrain_id": _terrain_id(),
         "position": [player.global_position.x, player.global_position.y, player.global_position.z],
         "health": player.health,
         "stamina": player.stamina,
@@ -498,7 +543,8 @@ func _update_world_clock() -> void:
     environment.fog_light_color = Color(0.09,0.13,0.20).lerp(Color(0.45,0.49,0.51),day)
 
 func _discover_location() -> void:
-    var location := AfterfallFrontier.nearest_location(Vector2(player.global_position.x,player.global_position.z))
+    var p := Vector2(player.global_position.x,player.global_position.z)
+    var location := world_plan.nearest_location(p) if world_plan != null else AfterfallFrontier.nearest_location(p)
     tactical_hud.set_location(location, tactical_hud.clock)
     if location != "The Backcountry" and not explored.has(location):
         explored.append(location)
@@ -520,7 +566,8 @@ func _try_build_camp() -> bool:
         _notify("Camp requires 2 wood and 1 scrap.")
         return false
     var proposed := player.global_position-player.global_basis.z*5.5
-    if maxf(absf(proposed.x),absf(proposed.z)) > 290 or AfterfallFrontier.distance_to_road(Vector2(proposed.x,proposed.z))<8.0:
+    var road_distance := world_plan.distance_to_road(Vector2(proposed.x,proposed.z)) if world_plan != null else AfterfallFrontier.distance_to_road(Vector2(proposed.x,proposed.z))
+    if maxf(absf(proposed.x),absf(proposed.z)) > _world_half()-10.0 or road_distance<8.0:
         _notify("Find open ground away from the road.")
         return false
     var space := player.get_world_3d().direct_space_state
@@ -530,7 +577,7 @@ func _try_build_camp() -> bool:
         _notify("Find flatter ground for your camp.")
         return false
     var ground: Vector3 = hit.position
-    if absf(ground.y-AfterfallFrontier.height_at(ground.x,ground.z))>0.55:
+    if absf(ground.y-_ground_height(ground.x,ground.z))>0.55:
         _notify("Place your camp on natural ground.")
         return false
     var box := BoxShape3D.new()
